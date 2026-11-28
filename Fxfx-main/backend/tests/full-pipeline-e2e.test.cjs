@@ -33,7 +33,7 @@ const originalFetch = global.fetch
 const providerRequests = []
 let scenario = 'success'
 let selectedProvider = 'groq'
-let selectedModel = 'llama-3.3-70b-versatile'
+let selectedModel = 'openai/gpt-oss-120b'
 global.fetch = async (url, options) => {
   const providerUrl = String(url)
   if (!providerUrl.startsWith('https://api.groq.com/')) return originalFetch(url, options)
@@ -254,7 +254,7 @@ test.beforeEach(() => {
   resetProviderHealthForTests()
   scenario = 'success'
   selectedProvider = 'groq'
-  selectedModel = 'llama-3.3-70b-versatile'
+  selectedModel = 'openai/gpt-oss-120b'
   providerRequests.length = 0
   process.env.AI_RUN_BUDGET_USD = '0.75'
   process.env.AI_CALL_BUDGET_USD = '0.08'
@@ -545,7 +545,7 @@ test('provider HTTP 429/5xx and network errors return safe failures without retr
 test('missing usage metadata preserves successful output but charges the reservation estimate', async () => {
   scenario = 'missing-usage'
   selectedProvider = 'groq'
-  selectedModel = 'llama-3.3-70b-versatile'
+  selectedModel = 'openai/gpt-oss-120b'
   const response = await postPipeline()
   const body = await response.json()
   const requestId = response.headers.get('x-request-id')
@@ -572,7 +572,7 @@ test('run-budget exhaustion rejects before any provider fetch', async () => {
 test('client cancellation aborts pending provider calls and releases reservations', async () => {
   scenario = 'request-cancelled'
   selectedProvider = 'groq'
-  selectedModel = 'llama-3.3-70b-versatile'
+  selectedModel = 'openai/gpt-oss-120b'
   const controller = new AbortController()
   const pending = postPipelineWithSignal(controller.signal)
   const deadline = Date.now() + 2_000

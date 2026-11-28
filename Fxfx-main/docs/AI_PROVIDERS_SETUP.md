@@ -11,7 +11,7 @@ Never put credentials in frontend variables, source files, logs, or Git.
 
 | Setting | Default / behavior |
 |---|---|
-| `GROQ_MODEL` | `llama-3.3-70b-versatile` |
+| `GROQ_MODEL` | `openai/gpt-oss-120b` |
 | `GROQ_MODELS` | Optional comma-separated allow-list of model IDs |
 | `GROQ_MODEL_CANDIDATE_GENERATION` | Optional task-specific model |
 | `GROQ_MODEL_CRITIQUE` | Optional task-specific model |

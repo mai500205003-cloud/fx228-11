@@ -38,7 +38,7 @@ const {
   resetProviderHealthForTests,
 } = require('../dist/gateway/llm-gateway.js')
 
-function providerResponse({ text = 'Groq response', model = 'llama-3.3-70b-versatile', finishReason = 'stop', usage } = {}) {
+function providerResponse({ text = 'Groq response', model = 'openai/gpt-oss-120b', finishReason = 'stop', usage } = {}) {
   const payload = {
     model,
     choices: [{ message: { content: text }, finish_reason: finishReason }],
@@ -90,9 +90,19 @@ test('configured credentials are reported as unverified until a successful provi
   assert.equal(getActiveProviderLabel(), 'Groq')
 })
 
+test('default Groq model is openai/gpt-oss-120b when no model override is configured', async () => {
+  process.env.GROQ_API_KEY = 'groq-test-secret'
+  fetchResponse = providerResponse()
+
+  const response = await callLLM('default model prompt', 'system prompt', createGatewayBudgetContext('groq-default-model'))
+
+  assert.equal(JSON.parse(requests[0].options.body).model, 'openai/gpt-oss-120b')
+  assert.equal(response.model, 'openai/gpt-oss-120b')
+})
+
 test('successful generation authenticates only to Groq with the selected model and configured limits', async () => {
   process.env.GROQ_API_KEY = 'groq-test-secret'
-  process.env.GROQ_MODEL = 'llama-3.3-70b-versatile'
+  process.env.GROQ_MODEL = 'openai/gpt-oss-120b'
   process.env.AI_TEMPERATURE = '0.25'
   fetchResponse = providerResponse({ text: 'actual fixture completion' })
 
@@ -107,13 +117,13 @@ test('successful generation authenticates only to Groq with the selected model a
     { role: 'system', content: 'system prompt' },
     { role: 'user', content: 'user prompt' },
   ])
-  assert.equal(body.model, 'llama-3.3-70b-versatile')
+  assert.equal(body.model, 'openai/gpt-oss-120b')
   assert.equal(body.temperature, 0.25)
   assert.equal(body.max_tokens, 128)
   assert.equal(request.options.body.includes('groq-test-secret'), false)
   assert.equal(response.text, 'actual fixture completion')
   assert.equal(response.provider, 'Groq')
-  assert.equal(response.model, 'llama-3.3-70b-versatile')
+  assert.equal(response.model, 'openai/gpt-oss-120b')
   assert.deepEqual(response.usage, { promptTokens: 11, completionTokens: 7, totalTokens: 18 })
   assert.equal(getProviderRuntimeStatus()[0].health, 'healthy')
 })
@@ -177,10 +187,10 @@ test('invalid, empty, truncated, and incomplete Groq responses fail instead of s
   const malformedResponses = [
     { body: 'not json', message: /Groq returned invalid JSON/ },
     { body: JSON.stringify([]), message: /Groq returned an invalid response/ },
-    { body: JSON.stringify({ model: 'llama-3.3-70b-versatile', choices: [] }), message: /incomplete \(finish reason: unknown\)/ },
-    { body: JSON.stringify({ model: 'llama-3.3-70b-versatile', choices: [{ message: { content: '' }, finish_reason: 'stop' }] }), message: /Groq returned no text/ },
+    { body: JSON.stringify({ model: 'openai/gpt-oss-120b', choices: [] }), message: /incomplete \(finish reason: unknown\)/ },
+    { body: JSON.stringify({ model: 'openai/gpt-oss-120b', choices: [{ message: { content: '' }, finish_reason: 'stop' }] }), message: /Groq returned no text/ },
     { body: JSON.stringify({ choices: [{ message: { content: 'text' }, finish_reason: 'stop' }] }), message: /omitted the model name/ },
-    { body: JSON.stringify({ model: 'llama-3.3-70b-versatile', choices: [{ message: { content: 'partial' }, finish_reason: 'length' }] }), message: /truncated/ },
+    { body: JSON.stringify({ model: 'openai/gpt-oss-120b', choices: [{ message: { content: 'partial' }, finish_reason: 'length' }] }), message: /truncated/ },
   ]
 
   for (const [index, fixture] of malformedResponses.entries()) {
@@ -196,7 +206,7 @@ test('invalid, empty, truncated, and incomplete Groq responses fail instead of s
 
 test('only approved Groq models are selectable and non-Groq providers are rejected before fetch', async () => {
   process.env.GROQ_API_KEY = 'groq-test-secret'
-  process.env.GROQ_MODELS = 'llama-3.3-70b-versatile,custom-groq-model'
+  process.env.GROQ_MODELS = 'openai/gpt-oss-120b,custom-groq-model'
 
   await assert.rejects(
     callLLM('prompt', 'system', createGatewayBudgetContext('groq-bad-model', { providerId: 'groq', model: 'unknown-model' })),

@@ -17,7 +17,7 @@ global.fetch = async (url, options) => {
 test.after(() => { global.fetch = originalFetch })
 
 process.env.GROQ_API_KEY = 'test-groq-key'
-process.env.GROQ_MODEL = 'llama-3.3-70b-versatile'
+process.env.GROQ_MODEL = 'openai/gpt-oss-120b'
 process.env.AI_TEMPERATURE = '0.25'
 process.env.AI_MAX_OUTPUT_TOKENS = '128'
 
@@ -27,7 +27,7 @@ test('Groq gateway routes requests and counts cache hits and in-flight deduplica
   const context = createGatewayBudgetContext('cache-run')
   const first = await gateway.generateCreativeText('same prompt', 'system rules', context)
   assert.equal(first.text, 'generated:same prompt')
-  assert.equal(first.model, 'llama-3.3-70b-versatile')
+  assert.equal(first.model, 'openai/gpt-oss-120b')
 
   const cached = await callLLM('same prompt', 'system rules', context)
   assert.equal(cached.text, first.text)

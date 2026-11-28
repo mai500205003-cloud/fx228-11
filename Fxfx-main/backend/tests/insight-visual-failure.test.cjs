@@ -66,6 +66,6 @@ test('visual provider failure rejects instead of returning a synthetic prompt', 
     target: 'KSA and UAE audiences',
     language: 'en',
     provider,
-    providerConfig: { runId: 'visual-provider-failure', runBudgetUsd: 8, callBudgetUsd: 1.5, providerId: 'groq', model: 'llama-3.3-70b-versatile', task: 'candidate-generation' },
+    providerConfig: { runId: 'visual-provider-failure', runBudgetUsd: 8, callBudgetUsd: 1.5, providerId: 'groq', model: 'openai/gpt-oss-120b', task: 'candidate-generation' },
   }), /Groq request failed \(HTTP 503\)/)
 })

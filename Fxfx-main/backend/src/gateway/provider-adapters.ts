@@ -37,7 +37,7 @@ export interface ProviderErrorMetadata {
 
 const LABEL: ProviderLabel = 'Groq'
 const ENDPOINT = 'https://api.groq.com/openai/v1/chat/completions'
-const DEFAULT_MODEL = 'llama-3.3-70b-versatile'
+const DEFAULT_MODEL = 'openai/gpt-oss-120b'
 const TASK_SUFFIX: Record<string, string> = {
   'candidate-generation': 'CANDIDATE_GENERATION',
   critique: 'CRITIQUE',

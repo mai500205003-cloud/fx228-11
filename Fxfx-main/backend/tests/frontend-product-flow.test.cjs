@@ -17,7 +17,7 @@ const viteCli = path.resolve(path.dirname(require.resolve('vite', { paths: [appR
 const testApiKey = 'browser-test-server-only-key'
 
 const providers = [
-  { id: 'groq', label: 'Groq', configured: true, models: ['llama-3.3-70b-versatile'] },
+  { id: 'groq', label: 'Groq', configured: true, models: ['openai/gpt-oss-120b'] },
 ]
 
 const fixtures = {
@@ -36,7 +36,7 @@ const fixtures = {
       emotionalTruth: 'small moments endure',
       creativeMethod: 'five lenses',
       evidenceReferences: [],
-      generation: { mode: 'Groq', providers: ['Groq'], models: ['llama-3.3-70b-versatile'] },
+      generation: { mode: 'Groq', providers: ['Groq'], models: ['openai/gpt-oss-120b'] },
     }
   },
   concept() {
@@ -44,7 +44,7 @@ const fixtures = {
       title: 'The Living Archive', tagline: 'Keep what grows', coreIdea: 'A garden stores small daily moments.',
       visualNotes: 'Seed packets become photographs.', creativeDevice: 'Time-lapse garden',
       emotionalArc: 'From hurried to present', targetParadox: 'Preserve by letting grow',
-      evidenceReferences: [], generation: { mode: 'Groq', providers: ['Groq'], models: ['llama-3.3-70b-versatile'] },
+      evidenceReferences: [], generation: { mode: 'Groq', providers: ['Groq'], models: ['openai/gpt-oss-120b'] },
     }
   },
   script() {
@@ -52,7 +52,7 @@ const fixtures = {
       script: 'A hand plants a seed. Seasons pass. The garden becomes a memory wall.',
       beats: ['Plant', 'Wait', 'Remember'], cameraLanguage: 'Macro to wide',
       narrativeStrategy: 'Time-lapse reveal', emotionalTurning: 'The garden is the archive',
-      evidenceReferences: [], generation: { mode: 'Groq', providers: ['Groq'], models: ['llama-3.3-70b-versatile'] },
+      evidenceReferences: [], generation: { mode: 'Groq', providers: ['Groq'], models: ['openai/gpt-oss-120b'] },
     }
   },
 }
@@ -212,7 +212,7 @@ test('proxy keeps the API key server-side and provider selection flows through a
     await page.locator('.model-picker-trigger').click()
     await page.getByRole('option', { name: /^Groq\b/ }).click()
     await page.locator('.model-picker-trigger').click()
-    await page.getByRole('combobox', { name: 'Model Groq' }).selectOption('llama-3.3-70b-versatile')
+    await page.getByRole('combobox', { name: 'Model Groq' }).selectOption('openai/gpt-oss-120b')
 
     await page.getByRole('button', { name: 'Ignite Insight' }).click()
     await page.locator('.insight-hero').getByText('INSIGHT FOR FIRST BRIEF').waitFor()
@@ -227,7 +227,7 @@ test('proxy keeps the API key server-side and provider selection flows through a
       assert.equal(request.authorization, undefined)
       assert.match(request.cookie || '', /textfx_session=browser-test-session/)
       assert.equal(request.body.provider, 'groq')
-      assert.equal(request.body.model, 'llama-3.3-70b-versatile')
+      assert.equal(request.body.model, 'openai/gpt-oss-120b')
     }
     assert.ok(rendererAuthHeaders.every(value => value === undefined), 'renderer requests must not carry the backend key')
     assert.equal((await page.locator('body').innerText()).includes(testApiKey), false)
@@ -272,7 +272,7 @@ test('provider picker routes Groq and its selected model to the backend', async 
   const { page } = await openApp()
   try {
     const briefInput = page.getByRole('textbox', { name: 'The Brief' })
-    const selections = [{ id: 'groq', label: 'Groq', model: 'llama-3.3-70b-versatile' }]
+    const selections = [{ id: 'groq', label: 'Groq', model: 'openai/gpt-oss-120b' }]
     for (const selection of selections) {
       await briefInput.fill(`provider ${selection.id}`)
       await page.locator('.model-picker-trigger').click()

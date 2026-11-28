@@ -46,7 +46,7 @@ test.after(() => {
 })
 
 process.env.GROQ_API_KEY = 'budget-test-key'
-process.env.GROQ_MODEL = 'llama-3.3-70b-versatile'
+process.env.GROQ_MODEL = 'openai/gpt-oss-120b'
 process.env.AI_MAX_OUTPUT_TOKENS = '128'
 process.env.AI_PROVIDER_TIMEOUT_MS = '1000'
 
@@ -282,7 +282,7 @@ test('agent HTTP route requires an explicit provider when a model is selected', 
   const response = await fetch(`http://127.0.0.1:${server.address().port}/api/agent/run`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ goal: 'Provider pin validation', provider: 'auto', model: 'llama-3.3-70b-versatile' }),
+    body: JSON.stringify({ goal: 'Provider pin validation', provider: 'auto', model: 'openai/gpt-oss-120b' }),
   })
 
   assert.equal(response.status, 400)

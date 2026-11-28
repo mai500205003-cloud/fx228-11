@@ -2,7 +2,7 @@
 
 The backend has one production generation connector: Groq's
 OpenAI-compatible chat-completions API. The default model is
-`llama-3.3-70b-versatile`. A configured key is not evidence of a live
+`openai/gpt-oss-120b`. A configured key is not evidence of a live
 connection; health remains unverified until a real request succeeds.
 
 ## Credentials and model selection

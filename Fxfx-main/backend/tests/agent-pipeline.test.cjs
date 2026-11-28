@@ -62,11 +62,11 @@ test('agent provider selection is pinned and recorded in execution metadata', as
   const result = await runAgentWithDependencies({
     ...request,
     provider: 'groq',
-    model: 'llama-3.3-70b-versatile',
+    model: 'openai/gpt-oss-120b',
   }, deps)
 
   assert.equal(capturedProviderConfig.providerId, 'groq')
-  assert.equal(capturedProviderConfig.model, 'llama-3.3-70b-versatile')
+  assert.equal(capturedProviderConfig.model, 'openai/gpt-oss-120b')
   assert.equal(result.mode, 'Groq')
   assert.equal(result.creativeIR.provenance.provider, 'Groq')
 })
@@ -104,7 +104,7 @@ test('failed pinned Groq runs retain provider, model, and safe response provenan
     runAgentWithDependencies({
       ...request,
       provider: 'groq',
-      model: 'llama-3.3-70b-versatile',
+      model: 'openai/gpt-oss-120b',
     }, {
       skipConfigurationCheck: true,
       runtime: { mode: 'Groq', provider: gateway, providerConfig: null },
@@ -113,7 +113,7 @@ test('failed pinned Groq runs retain provider, model, and safe response provenan
       assert.match(error.message, /Groq request failed \(HTTP 402\)/)
       assert.equal(typeof error.runId, 'string')
       assert.equal(error.provider, 'Groq')
-      assert.equal(error.model, 'llama-3.3-70b-versatile')
+      assert.equal(error.model, 'openai/gpt-oss-120b')
       assert.equal(typeof error.requestId, 'string')
       return true
     },
@@ -123,13 +123,13 @@ test('failed pinned Groq runs retain provider, model, and safe response provenan
   assert.ok(failedRun)
   assert.equal(failedRun.mode, 'Groq')
   assert.equal(failedRun.modelCalls[0].provider, 'Groq')
-  assert.equal(failedRun.modelCalls[0].model, 'llama-3.3-70b-versatile')
+  assert.equal(failedRun.modelCalls[0].model, 'openai/gpt-oss-120b')
   assert.equal(failedRun.modelCalls[0].task, 'utility')
   assert.deepEqual(failedRun.modelCalls[0].providerResponse, { status: 402, code: 'insufficient_credits', type: 'payment_required' })
   const failedEvent = failedRun.trace.at(-1)
   assert.equal(failedEvent.message, 'Groq agent run failed')
   assert.equal(failedEvent.meta.provider, 'Groq')
-  assert.equal(failedEvent.meta.model, 'llama-3.3-70b-versatile')
+  assert.equal(failedEvent.meta.model, 'openai/gpt-oss-120b')
   assert.equal(failedEvent.meta.requestId, failedRun.modelCalls[0].requestId)
   assert.deepEqual(failedEvent.meta.providerResponse, failedRun.modelCalls[0].providerResponse)
 })
