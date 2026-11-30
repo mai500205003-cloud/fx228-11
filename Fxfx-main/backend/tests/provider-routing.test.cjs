@@ -4,6 +4,8 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 
 const environmentNames = [
+  'AI_PROVIDER', 'OPENROUTER_API_KEY', 'OPENROUTER_MODEL',
+  'OPENROUTER_INPUT_COST_USD_PER_1K', 'OPENROUTER_OUTPUT_COST_USD_PER_1K',
   'GROQ_API_KEY', 'GROQ_MODEL', 'GROQ_MODELS',
   'GROQ_MODEL_CANDIDATE_GENERATION', 'GROQ_MODEL_CRITIQUE',
   'GROQ_MODEL_FINAL_ARTIFACT', 'GROQ_MODEL_UTILITY',
@@ -36,6 +38,7 @@ const {
   getProviderRuntimeStatus,
   getProviderStatus,
   resetProviderHealthForTests,
+  withGatewayTask,
 } = require('../dist/gateway/llm-gateway.js')
 
 function providerResponse({ text = 'Groq response', model = 'openai/gpt-oss-120b', finishReason = 'stop', usage } = {}) {
@@ -78,7 +81,10 @@ test('missing Groq credentials fail clearly before any provider request', async 
     },
   )
   assert.equal(requests.length, 0)
-  assert.deepEqual(getProviderStatus().map(({ id, configured }) => ({ id, configured })), [{ id: 'groq', configured: false }])
+  assert.deepEqual(getProviderStatus().map(({ id, configured }) => ({ id, configured })), [
+    { id: 'groq', configured: false },
+    { id: 'openrouter', configured: false },
+  ])
   assert.equal(getProviderRuntimeStatus()[0].health, 'not-configured')
   assert.equal(getActiveProviderLabel(), 'Groq (not configured)')
 })
@@ -98,6 +104,104 @@ test('default Groq model is openai/gpt-oss-120b when no model override is config
 
   assert.equal(JSON.parse(requests[0].options.body).model, 'openai/gpt-oss-120b')
   assert.equal(response.model, 'openai/gpt-oss-120b')
+})
+
+test('AI_PROVIDER=openrouter overrides request provider and model and routes only to OpenRouter', async () => {
+  process.env.AI_PROVIDER = 'openrouter'
+  process.env.OPENROUTER_API_KEY = 'openrouter-test-secret'
+  process.env.OPENROUTER_MODEL = 'provider/model-test'
+  process.env.GROQ_API_KEY = 'groq-must-not-be-used'
+  process.env.GROQ_MODEL = 'groq/model-must-not-be-used'
+  fetchResponse = providerResponse({ model: 'provider/model-test', text: 'OpenRouter response' })
+
+  const tasks = ['candidate-generation', 'critique', 'final-artifact', 'utility']
+  for (const task of tasks) {
+    fetchResponse = providerResponse({ model: 'provider/model-test', text: `OpenRouter response ${task}` })
+    const context = withGatewayTask(
+      createGatewayBudgetContext(`openrouter-active-${task}`, { providerId: 'groq', model: 'groq/request-model' }),
+      task,
+    )
+    const response = await callLLM(`user prompt ${task}`, 'system prompt', context)
+    assert.equal(response.provider, 'OpenRouter')
+    assert.equal(response.model, 'provider/model-test')
+  }
+  assert.ok(requests.every(request => request.url === 'https://openrouter.ai/api/v1/chat/completions'))
+  assert.ok(requests.every(request => request.options.headers.Authorization === 'Bearer openrouter-test-secret'))
+  assert.ok(requests.every(request => JSON.parse(request.options.body).model === 'provider/model-test'))
+  assert.deepEqual(JSON.parse(requests[0].options.body).response_format, { type: 'json_object' })
+  assert.ok(requests.slice(1).every(request => JSON.parse(request.options.body).response_format === undefined))
+  assert.equal(getActiveProviderLabel(), 'OpenRouter')
+  assert.equal(getProviderRuntimeStatus().find(provider => provider.id === 'openrouter').health, 'healthy')
+  assert.equal(requests.length, tasks.length)
+  assert.equal(requests.some(item => item.url.includes('api.groq.com')), false)
+})
+
+test('OpenRouter response formatting is isolated by generation task in the cache key', async () => {
+  process.env.AI_PROVIDER = 'openrouter'
+  process.env.OPENROUTER_API_KEY = 'openrouter-test-secret'
+  process.env.OPENROUTER_MODEL = 'provider/model-test'
+  fetchResponse = providerResponse({ model: 'provider/model-test' })
+  const budget = createGatewayBudgetContext('openrouter-task-cache')
+
+  await callLLM('same prompt', 'same system', withGatewayTask(budget, 'candidate-generation'))
+  fetchResponse = providerResponse({ model: 'provider/model-test' })
+  await callLLM('same prompt', 'same system', withGatewayTask(budget, 'utility'))
+
+  assert.equal(requests.length, 2)
+  assert.deepEqual(JSON.parse(requests[0].options.body).response_format, { type: 'json_object' })
+  assert.equal(JSON.parse(requests[1].options.body).response_format, undefined)
+})
+
+test('OpenRouter configuration errors do not fall back to configured Groq credentials', async () => {
+  process.env.AI_PROVIDER = 'openrouter'
+  process.env.GROQ_API_KEY = 'groq-must-not-be-used'
+  process.env.GROQ_MODEL = 'openai/gpt-oss-120b'
+
+  await assert.rejects(
+    callLLM('prompt', 'system', createGatewayBudgetContext('openrouter-missing-key')),
+    error => {
+      assert.equal(error.code, 'PROVIDER_NOT_CONFIGURED')
+      assert.match(error.message, /OPENROUTER_API_KEY/)
+      return true
+    },
+  )
+  assert.equal(requests.length, 0)
+})
+
+test('OpenRouter requires its configured model and never defaults to a Groq model', async () => {
+  process.env.AI_PROVIDER = 'openrouter'
+  process.env.OPENROUTER_API_KEY = 'openrouter-test-secret'
+  process.env.GROQ_API_KEY = 'groq-must-not-be-used'
+  process.env.GROQ_MODEL = 'openai/gpt-oss-120b'
+
+  await assert.rejects(
+    callLLM('prompt', 'system', createGatewayBudgetContext('openrouter-missing-model')),
+    /OPENROUTER_MODEL must be set/,
+  )
+  assert.equal(requests.length, 0)
+})
+
+test('OpenRouter provider errors never retry through Groq', async () => {
+  process.env.AI_PROVIDER = 'openrouter'
+  process.env.OPENROUTER_API_KEY = 'openrouter-test-secret'
+  process.env.OPENROUTER_MODEL = 'provider/model-test'
+  process.env.GROQ_API_KEY = 'groq-must-not-be-used'
+  fetchResponse = new Response(JSON.stringify({ error: { code: 'upstream_error', type: 'server_error' } }), {
+    status: 503,
+    headers: { 'Content-Type': 'application/json', 'Retry-After': '3' },
+  })
+
+  await assert.rejects(
+    callLLM('prompt', 'system', createGatewayBudgetContext('openrouter-no-fallback')),
+    error => {
+      assert.equal(error.provider, 'OpenRouter')
+      assert.equal(error.status, 503)
+      assert.equal(error.responseMetadata.retryAfter, '3')
+      return true
+    },
+  )
+  assert.equal(requests.length, 1)
+  assert.equal(requests[0].url, 'https://openrouter.ai/api/v1/chat/completions')
 })
 
 test('successful generation authenticates only to Groq with the selected model and configured limits', async () => {
@@ -139,7 +243,7 @@ test('legacy provider credentials and routing settings never enable another adap
     callLLM('prompt', 'system', createGatewayBudgetContext('no-legacy-credentials')),
     /GROQ_API_KEY/,
   )
-  assert.deepEqual(getProviderStatus().map(provider => provider.id), ['groq'])
+  assert.deepEqual(getProviderStatus().map(provider => provider.id), ['groq', 'openrouter'])
   assert.equal(requests.length, 0)
 })
 

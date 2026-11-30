@@ -1,5 +1,16 @@
 export type GenerationLanguage = 'en' | 'ar'
 
+export class InvalidProviderOutputError extends Error {
+  readonly code = 'PROVIDER_OUTPUT_INVALID'
+  readonly status = 502
+
+  constructor(label: string, cause: unknown) {
+    const detail = cause instanceof Error ? cause.message : 'Unexpected provider output.'
+    super(`${label}: provider returned an invalid response. ${detail}`)
+    this.name = 'InvalidProviderOutputError'
+  }
+}
+
 export function resolveLanguage(text: string, requested?: string): GenerationLanguage {
   const letters = text.match(/[A-Za-z\u0600-\u06FF]/g) || []
   const arabicLetters = text.match(/[\u0621-\u064A\u066E-\u06D3\u06FA-\u06FC]/g) || []

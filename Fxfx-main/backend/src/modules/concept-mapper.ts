@@ -1,5 +1,5 @@
 import { LateralThinkingContext, getLateralThinkingSystemPrompt } from './lateral-thinking-agent'
-import { assertLanguageMatch, parseJsonObject, resolveLanguage } from '../utils/generation'
+import { assertLanguageMatch, InvalidProviderOutputError, parseJsonObject, resolveLanguage } from '../utils/generation'
 import { withGatewayTask } from '../gateway/llm-gateway'
 import { extractEvidenceReferences, formatUntrustedEvidence } from '../browser/reference-context'
 
@@ -36,18 +36,22 @@ export async function mapConcept(insight: any, context?: LateralThinkingContext)
     `${getLateralThinkingSystemPrompt(generationContext)}\n\nSpecific task: Create a distinctive strategic concept, including visual aesthetics and the emotional paradox.`,
     withGatewayTask(context.providerConfig, 'candidate-generation')
   )
-  const parsed = parseJsonObject<ConceptOutput>(response.text, 'Concept generation')
-  const requiredText = ['title', 'tagline', 'coreIdea', 'visualNotes', 'creativeDevice', 'emotionalArc', 'targetParadox'] as const
-  for (const field of requiredText) {
-    if (typeof parsed[field] !== 'string' || !parsed[field].trim()) {
-      throw new Error(`Concept generation: provider omitted required field "${field}".`)
+  try {
+    const parsed = parseJsonObject<ConceptOutput>(response.text, 'Concept generation')
+    const requiredText = ['title', 'tagline', 'coreIdea', 'visualNotes', 'creativeDevice', 'emotionalArc', 'targetParadox'] as const
+    for (const field of requiredText) {
+      if (typeof parsed[field] !== 'string' || !parsed[field].trim()) {
+        throw new Error(`Concept generation: provider omitted required field "${field}".`)
+      }
     }
+    if (!Array.isArray(parsed.lateralThinkingTechniques)
+        || !parsed.lateralThinkingTechniques.length
+        || !parsed.lateralThinkingTechniques.every(value => typeof value === 'string' && value.trim())) {
+      throw new Error('Concept generation: provider omitted lateralThinkingTechniques.')
+    }
+    assertLanguageMatch(parsed, language, 'Concept generation')
+    return { ...parsed, evidenceReferences }
+  } catch (error) {
+    throw new InvalidProviderOutputError('Concept generation', error)
   }
-  if (!Array.isArray(parsed.lateralThinkingTechniques)
-      || !parsed.lateralThinkingTechniques.length
-      || !parsed.lateralThinkingTechniques.every(value => typeof value === 'string' && value.trim())) {
-    throw new Error('Concept generation: provider omitted lateralThinkingTechniques.')
-  }
-  assertLanguageMatch(parsed, language, 'Concept generation')
-  return { ...parsed, evidenceReferences }
 }

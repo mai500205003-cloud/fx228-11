@@ -1,10 +1,10 @@
 /**
- * TextFX v5 — Groq LLM Gateway
+ * TextFX v5 — LLM Gateway
  * ─────────────────────────────────────────────────────
  * Single entrypoint for ALL AI provider calls.
  *
  * Features:
- *  - Groq server-side adapter
+ *  - Groq and OpenRouter server-side adapters
  *  - No automatic provider fallback or retry after a generation request
  *  - 30 s abortable timeout per provider request
  *  - Provider health tracking (mark unhealthy after 3 consecutive failures; recover after 60 s)
@@ -19,7 +19,8 @@
 import { createHash, randomUUID } from 'node:crypto'
 import {
   assertAnyProviderConfigured,
-  callGroq,
+  callProviderAdapter,
+  getActiveProviderId,
   getProviderCostRates,
   getProviderStatus,
   ProviderRequestError,
@@ -27,6 +28,7 @@ import {
   type ProviderCandidate,
   type ProviderErrorMetadata,
   type ProviderLabel,
+  type ProviderId,
   type ProviderSelection,
 } from './provider-adapters'
 
@@ -188,8 +190,8 @@ function isHealthy(name: string): boolean {
 export { assertAnyProviderConfigured, getProviderStatus }
 
 // ─── Cost estimation ──────────────────────────────────────────────────────────
-function estimateCost(promptTokens: number, completionTokens: number): number {
-  const rates = getProviderCostRates()
+function estimateCost(promptTokens: number, completionTokens: number, provider: ProviderId): number {
+  const rates = getProviderCostRates(provider)
   return (promptTokens / 1000) * rates.input + (completionTokens / 1000) * rates.output
 }
 
@@ -267,9 +269,11 @@ export function withGatewayTask(context: unknown, task: GatewayTask, requestId =
 }
 
 export function getModelRoutingPolicy() {
+  const activeProvider = getActiveProviderId()
   return {
-    version: 'groq-task-routing-v1',
-    autoProviderOrder: 'groq',
+    version: 'provider-selection-v1',
+    activeProvider,
+    autoProviderOrder: activeProvider,
     providers: getProviderStatus().map(({ id, label, configured, models }) => ({ id, label, configured, models })),
     tasks: ['candidate-generation', 'critique', 'final-artifact', 'utility'] as GatewayTask[],
   }
@@ -305,7 +309,7 @@ function reserveBudget(context: GatewayBudgetContext, prompt: string, systemProm
   const inputTokens = Buffer.byteLength(systemPrompt + prompt, 'utf8') + 64
   const candidateReservedUsd = Object.fromEntries(candidates.map(candidate => [
     candidate.id,
-    estimateCost(inputTokens, maxTokens),
+    estimateCost(inputTokens, maxTokens, candidate.id),
   ]))
   const reservedUsd = Object.values(candidateReservedUsd).reduce((sum, amount) => sum + amount, 0)
   if (reservedUsd > context.callBudgetUsd) throw new GatewayBudgetExceededError(`Estimated call reservation $${reservedUsd.toFixed(6)} exceeds the $${context.callBudgetUsd.toFixed(6)} call budget.`)
@@ -411,7 +415,7 @@ const inflightRequests = new Map<string, Promise<GatewayResponse>>()
 
 function makeRequestKey(prompt: string, systemPrompt: string, candidates: ProviderCandidate[], maxTokens: number, temperature: number, runId: string): string {
   return createHash('sha256')
-    .update(JSON.stringify([runId, candidates.map(item => [item.id, item.model]), temperature, maxTokens, systemPrompt, prompt]))
+    .update(JSON.stringify([runId, candidates.map(item => [item.id, item.model, item.task]), temperature, maxTokens, systemPrompt, prompt]))
     .digest('hex')
 }
 
@@ -478,7 +482,7 @@ async function callProvider(
   parentSignal?.addEventListener('abort', abortFromParent, { once: true })
   const timer = setTimeout(() => controller.abort(new Error('Provider request timed out.')), callTimeoutMs)
   try {
-    const result = await callGroq(candidate, prompt, systemPrompt, temperature, maxTokens, controller.signal)
+    const result = await callProviderAdapter(candidate, prompt, systemPrompt, temperature, maxTokens, controller.signal)
     const maxPromptTokens = Buffer.byteLength(systemPrompt + prompt, 'utf8') + 64
     if (result.usageAvailable && (result.promptTokens > maxPromptTokens || result.completionTokens > maxTokens)) {
       throw new ProviderRequestError(candidate.label, undefined, `${candidate.label} reported token usage outside the request limits.`)
@@ -499,7 +503,7 @@ async function callProvider(
       },
       cacheHit: false,
       retries: 0,
-      estimatedCostUsd: estimateCost(promptTokens, completionTokens),
+      estimatedCostUsd: estimateCost(promptTokens, completionTokens, candidate.id),
       usageEstimated: !usageAvailable,
     }
   } catch (error) {
@@ -698,5 +702,7 @@ export const gateway = {
 
 // ─── Current active provider label (for startup logs / metrics) ───────────────
 export function getActiveProviderLabel(): string {
-  return getProviderStatus()[0].configured ? 'Groq' : 'Groq (not configured)'
+  const activeProvider = getActiveProviderId()
+  const provider = getProviderStatus().find(item => item.id === activeProvider)
+  return provider?.configured ? provider.label : `${provider?.label || activeProvider} (not configured)`
 }

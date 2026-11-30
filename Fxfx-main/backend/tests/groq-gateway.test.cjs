@@ -18,6 +18,9 @@ test.after(() => { global.fetch = originalFetch })
 
 process.env.GROQ_API_KEY = 'test-groq-key'
 process.env.GROQ_MODEL = 'openai/gpt-oss-120b'
+delete process.env.AI_PROVIDER
+delete process.env.OPENROUTER_API_KEY
+delete process.env.OPENROUTER_MODEL
 process.env.AI_TEMPERATURE = '0.25'
 process.env.AI_MAX_OUTPUT_TOKENS = '128'
 
@@ -78,5 +81,5 @@ test('Groq model routing is configurable by task and recorded in call provenance
   const records = getGatewayCallHistory(500).slice(historyStart)
   assert.deepEqual(records.map(item => item.task), Object.keys(taskModels))
   assert.ok(records.every(item => item.promptVersion === 'prompt-routing-test'))
-  assert.equal(getGatewayStats().routing.version, 'groq-task-routing-v1')
+  assert.equal(getGatewayStats().routing.version, 'provider-selection-v1')
 })

@@ -42,7 +42,7 @@ import {
   getProviderRuntimeStatus,
 } from './gateway/llm-gateway'
 import { getProviderStatus, ProviderConfigurationError, ProviderRequestError, type ProviderSelection } from './gateway/provider-adapters'
-import { resolveLanguage } from './utils/generation'
+import { InvalidProviderOutputError, resolveLanguage } from './utils/generation'
 import agentRoutes from './agent/agent-route'
 import saasRoutes  from './saas/saas-route'
 import browserRoutes from './browser/browser-route'
@@ -329,7 +329,14 @@ function sendGenerationError(res: Response, error: unknown): void {
       code: 'PROVIDER_REQUEST_FAILED',
       provider: error.provider,
       upstreamStatus: error.status,
+      providerErrorCode: error.responseMetadata?.code,
+      providerErrorType: error.responseMetadata?.type,
+      retryAfter: error.responseMetadata?.retryAfter,
     })
+    return
+  }
+  if (error instanceof InvalidProviderOutputError) {
+    res.status(error.status).json({ error: error.message, code: error.code })
     return
   }
   if (error instanceof BrowserError) {
@@ -470,7 +477,23 @@ app.post('/api/concept', async (req, res) => {
     const conceptInput = attachment ? attachRequestEvidence(insight, attachment.references) : insight
     const result = await withTimeout(mapConcept(conceptInput, buildCtx({ archetype, brandVoice, language }, budgetContext)), 90_000, 'concept', budgetContext.abort)
     res.json({ ...result, generation: generationSummary(budgetContext.runId) })
-  } catch (e: unknown) { sendGenerationError(res, e) }
+  } catch (e: unknown) {
+    const providerError = e instanceof ProviderRequestError ? e : undefined
+    log('error', 'concept generation failed', {
+      reqId: req.headers['x-request-id'],
+      requestBytes: Buffer.byteLength(JSON.stringify(req.body ?? {}), 'utf8'),
+      errorName: e instanceof Error ? e.name : 'UnknownError',
+      error: e instanceof Error ? e.message : String(e),
+      stack: e instanceof Error ? e.stack : undefined,
+      provider: providerError?.provider ?? process.env.AI_PROVIDER,
+      model: process.env.AI_PROVIDER === 'openrouter' ? process.env.OPENROUTER_MODEL : undefined,
+      upstreamStatus: providerError?.status,
+      providerErrorCode: providerError?.responseMetadata?.code,
+      providerErrorType: providerError?.responseMetadata?.type,
+      retryAfter: providerError?.responseMetadata?.retryAfter,
+    })
+    sendGenerationError(res, e)
+  }
 })
 
 app.post('/api/script', async (req, res) => {

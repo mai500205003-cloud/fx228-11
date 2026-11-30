@@ -1,12 +1,13 @@
-export type ProviderId = 'groq'
+export type ProviderId = 'groq' | 'openrouter'
 export type ProviderSelection = ProviderId | 'auto'
-export type ProviderLabel = 'Groq'
+export type ProviderLabel = 'Groq' | 'OpenRouter'
 
 export interface ProviderCandidate {
   id: ProviderId
   label: ProviderLabel
   apiKey: string
   model: string
+  task: string
 }
 
 export class ProviderConfigurationError extends Error {
@@ -33,11 +34,15 @@ export interface AdapterResult {
 export interface ProviderErrorMetadata {
   code?: string | number
   type?: string
+  retryAfter?: string
 }
 
-const LABEL: ProviderLabel = 'Groq'
-const ENDPOINT = 'https://api.groq.com/openai/v1/chat/completions'
-const DEFAULT_MODEL = 'openai/gpt-oss-120b'
+const PROVIDERS: Record<ProviderId, { label: ProviderLabel; endpoint: string }> = {
+  groq: { label: 'Groq', endpoint: 'https://api.groq.com/openai/v1/chat/completions' },
+  openrouter: { label: 'OpenRouter', endpoint: 'https://openrouter.ai/api/v1/chat/completions' },
+}
+const DEFAULT_PROVIDER: ProviderId = 'groq'
+const DEFAULT_GROQ_MODEL = 'openai/gpt-oss-120b'
 const TASK_SUFFIX: Record<string, string> = {
   'candidate-generation': 'CANDIDATE_GENERATION',
   critique: 'CRITIQUE',
@@ -54,7 +59,19 @@ function usableSecret(value: string | undefined): value is string {
   return !!secret && !/^(replace_me|your_|<)/i.test(secret)
 }
 
-function modelList(): string[] {
+function activeProvider(): ProviderId {
+  const configured = process.env.AI_PROVIDER?.trim() || DEFAULT_PROVIDER
+  if (configured !== 'groq' && configured !== 'openrouter') {
+    throw new ProviderConfigurationError('AI_PROVIDER must be set to groq or openrouter.')
+  }
+  return configured
+}
+
+function modelList(provider: ProviderId): string[] {
+  if (provider === 'openrouter') {
+    const model = process.env.OPENROUTER_MODEL?.trim()
+    return model ? [model] : []
+  }
   const allowed = (process.env.GROQ_MODELS || '')
     .split(',')
     .map(model => model.trim())
@@ -64,25 +81,27 @@ function modelList(): string[] {
   const defaults = [
     process.env.GROQ_MODEL?.trim(),
     ...Object.values(TASK_SUFFIX).map(suffix => process.env[`GROQ_MODEL_${suffix}`]?.trim()),
-    DEFAULT_MODEL,
+    DEFAULT_GROQ_MODEL,
   ]
   return [...new Set(defaults.filter((model): model is string => !!model))]
 }
 
-function modelForTask(task: string): string {
+function modelForTask(provider: ProviderId, task: string): string | undefined {
+  if (provider === 'openrouter') return process.env.OPENROUTER_MODEL?.trim()
   const suffix = TASK_SUFFIX[task]
   return (suffix ? process.env[`GROQ_MODEL_${suffix}`]?.trim() : undefined)
     || process.env.GROQ_MODEL?.trim()
-    || DEFAULT_MODEL
+    || DEFAULT_GROQ_MODEL
 }
 
 export function getProviderStatus(): ProviderModelStatus[] {
-  return [{
-    id: 'groq',
-    label: LABEL,
-    configured: usableSecret(process.env.GROQ_API_KEY),
-    models: modelList(),
-  }]
+  return (Object.keys(PROVIDERS) as ProviderId[]).map(id => ({
+    id,
+    label: PROVIDERS[id].label,
+    configured: usableSecret(id === 'groq' ? process.env.GROQ_API_KEY : process.env.OPENROUTER_API_KEY)
+      && modelList(id).length > 0,
+    models: modelList(id),
+  }))
 }
 
 export function resolveProviderCandidates(
@@ -91,39 +110,51 @@ export function resolveProviderCandidates(
   task: string,
 ): ProviderCandidate[] {
   const requested = selection || 'auto'
-  if (requested !== 'auto' && requested !== 'groq') {
-    throw new ProviderConfigurationError(`Unsupported provider: ${String(requested)}. Select Groq or auto.`)
+  if (requested !== 'auto' && requested !== 'groq' && requested !== 'openrouter') {
+    throw new ProviderConfigurationError(`Unsupported provider: ${String(requested)}. Select Groq, OpenRouter, or auto.`)
   }
   if (requestedModel !== undefined && (typeof requestedModel !== 'string' || !requestedModel.trim() || requestedModel.length > 200)) {
     throw new Error('Model must be a non-empty string of at most 200 characters.')
   }
-  if (requestedModel !== undefined && requested === 'auto') {
+  const configuredProvider = process.env.AI_PROVIDER?.trim()
+  const provider = configuredProvider ? activeProvider() : requested === 'auto' ? DEFAULT_PROVIDER : requested
+  if (!configuredProvider && requestedModel !== undefined && requested === 'auto') {
     throw new ProviderConfigurationError('Choose Groq before selecting a specific model.')
   }
 
-  const apiKey = process.env.GROQ_API_KEY?.trim()
+  const apiKey = (provider === 'groq' ? process.env.GROQ_API_KEY : process.env.OPENROUTER_API_KEY)?.trim()
   if (!usableSecret(apiKey)) {
-    throw new ProviderConfigurationError('Groq is not configured. Set GROQ_API_KEY in the server environment.')
+    const keyName = provider === 'groq' ? 'GROQ_API_KEY' : 'OPENROUTER_API_KEY'
+    throw new ProviderConfigurationError(`${PROVIDERS[provider].label} is not configured. Set ${keyName} in the server environment.`)
   }
 
-  const model = requestedModel || modelForTask(task)
-  if (!modelList().includes(model)) {
-    throw new ProviderConfigurationError(`Model "${model}" is not enabled for Groq. Add it to GROQ_MODELS or select a configured model.`)
+  const model = (configuredProvider ? modelForTask(provider, task) : requestedModel || modelForTask(provider, task))
+  if (!model) {
+    throw new ProviderConfigurationError('OPENROUTER_MODEL must be set when AI_PROVIDER=openrouter.')
   }
-  return [{ id: 'groq', label: LABEL, apiKey, model }]
+  if (!modelList(provider).includes(model)) {
+    throw new ProviderConfigurationError(`Model "${model}" is not enabled for ${PROVIDERS[provider].label}.`)
+  }
+  return [{ id: provider, label: PROVIDERS[provider].label, apiKey, model, task }]
 }
 
 export function assertAnyProviderConfigured(): void {
-  if (!usableSecret(process.env.GROQ_API_KEY)) {
-    throw new ProviderConfigurationError('Groq is not configured. Set GROQ_API_KEY in the server environment.')
+  const provider = activeProvider()
+  const keyName = provider === 'groq' ? 'GROQ_API_KEY' : 'OPENROUTER_API_KEY'
+  if (!usableSecret(provider === 'groq' ? process.env.GROQ_API_KEY : process.env.OPENROUTER_API_KEY)) {
+    throw new ProviderConfigurationError(`${PROVIDERS[provider].label} is not configured. Set ${keyName} in the server environment.`)
+  }
+  if (provider === 'openrouter' && !process.env.OPENROUTER_MODEL?.trim()) {
+    throw new ProviderConfigurationError('OPENROUTER_MODEL must be set when AI_PROVIDER=openrouter.')
   }
 }
 
-export function getProviderCostRates(): { input: number; output: number } {
-  const input = Number(process.env.GROQ_INPUT_COST_USD_PER_1K || '0.00059')
-  const output = Number(process.env.GROQ_OUTPUT_COST_USD_PER_1K || '0.00079')
+export function getProviderCostRates(provider = activeProvider()): { input: number; output: number } {
+  const prefix = provider === 'groq' ? 'GROQ' : 'OPENROUTER'
+  const input = Number(process.env[`${prefix}_INPUT_COST_USD_PER_1K`] || '0.00059')
+  const output = Number(process.env[`${prefix}_OUTPUT_COST_USD_PER_1K`] || '0.00079')
   if (!Number.isFinite(input) || input <= 0 || !Number.isFinite(output) || output <= 0) {
-    throw new Error('GROQ input/output cost estimates must be positive finite USD amounts.')
+    throw new Error(`${prefix} input/output cost estimates must be positive finite USD amounts.`)
   }
   return { input, output }
 }
@@ -184,7 +215,7 @@ export async function readProviderErrorMetadata(response: Response): Promise<Pro
   }
 }
 
-export async function callGroq(
+async function callOpenAICompatible(
   candidate: ProviderCandidate,
   prompt: string,
   systemPrompt: string,
@@ -192,10 +223,11 @@ export async function callGroq(
   maxTokens: number,
   signal: AbortSignal,
 ): Promise<AdapterResult> {
+  const endpoint = PROVIDERS[candidate.id].endpoint
   const startedAt = Date.now()
   let response: Response
   try {
-    response = await fetch(ENDPOINT, {
+    response = await fetch(endpoint, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${candidate.apiKey}`,
@@ -207,6 +239,9 @@ export async function callGroq(
         messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: prompt }],
         temperature,
         max_tokens: maxTokens,
+        ...(candidate.id === 'openrouter' && candidate.task === 'candidate-generation'
+          ? { response_format: { type: 'json_object' } }
+          : {}),
       }),
     })
   } catch (error) {
@@ -216,17 +251,21 @@ export async function callGroq(
 
   if (!response.ok) {
     const responseMetadata = await readProviderErrorMetadata(response)
-    throw new ProviderRequestError(candidate.label, response.status, undefined, responseMetadata)
+    const retryAfter = response.headers.get('retry-after')?.trim()
+    const metadata = responseMetadata || retryAfter
+      ? { ...responseMetadata, ...(retryAfter && retryAfter.length <= 100 ? { retryAfter } : {}) }
+      : undefined
+    throw new ProviderRequestError(candidate.label, response.status, undefined, metadata)
   }
 
   let payload: unknown
   try {
     payload = await response.json()
   } catch {
-    throw new ProviderRequestError(candidate.label, response.status, 'Groq returned invalid JSON.')
+    throw new ProviderRequestError(candidate.label, response.status, `${candidate.label} returned invalid JSON.`)
   }
   if (!isRecord(payload)) {
-    throw new ProviderRequestError(candidate.label, response.status, 'Groq returned an invalid response.')
+    throw new ProviderRequestError(candidate.label, response.status, `${candidate.label} returned an invalid response.`)
   }
 
   const choices = Array.isArray(payload.choices) ? payload.choices : []
@@ -236,16 +275,16 @@ export async function callGroq(
   const finishReason = choice?.finish_reason
   if (finishReason !== 'stop') {
     if (finishReason === 'length') {
-      throw new ProviderRequestError(candidate.label, response.status, `Groq response was truncated at ${maxTokens} output tokens.`)
+      throw new ProviderRequestError(candidate.label, response.status, `${candidate.label} response was truncated at ${maxTokens} output tokens.`)
     }
     const reason = typeof finishReason === 'string' && finishReason ? finishReason : 'unknown'
-    throw new ProviderRequestError(candidate.label, response.status, `Groq response was incomplete (finish reason: ${reason}).`)
+    throw new ProviderRequestError(candidate.label, response.status, `${candidate.label} response was incomplete (finish reason: ${reason}).`)
   }
   if (typeof text !== 'string' || !text.trim()) {
-    throw new ProviderRequestError(candidate.label, response.status, 'Groq returned no text.')
+    throw new ProviderRequestError(candidate.label, response.status, `${candidate.label} returned no text.`)
   }
   if (typeof payload.model !== 'string' || !payload.model.trim()) {
-    throw new ProviderRequestError(candidate.label, response.status, 'Groq response omitted the model name.')
+    throw new ProviderRequestError(candidate.label, response.status, `${candidate.label} response omitted the model name.`)
   }
 
   const usage = isRecord(payload.usage) ? payload.usage : {}
@@ -261,4 +300,19 @@ export async function callGroq(
   }
 }
 
-export const DEFAULT_PROVIDER_ORDER = 'groq'
+export function getActiveProviderId(): ProviderId {
+  return activeProvider()
+}
+
+export async function callProviderAdapter(
+  candidate: ProviderCandidate,
+  prompt: string,
+  systemPrompt: string,
+  temperature: number,
+  maxTokens: number,
+  signal: AbortSignal,
+): Promise<AdapterResult> {
+  return callOpenAICompatible(candidate, prompt, systemPrompt, temperature, maxTokens, signal)
+}
+
+export const DEFAULT_PROVIDER_ORDER = DEFAULT_PROVIDER
