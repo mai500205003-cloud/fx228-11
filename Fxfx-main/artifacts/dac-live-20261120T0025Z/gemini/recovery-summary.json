@@ -1,0 +1,151 @@
+{
+  "recoveredAt": "2026-11-20T00:58:21.609Z",
+  "authoritativeRunId": "0246bf12-4ce7-40ae-813b-857760288d99",
+  "status": "failed",
+  "provider": "Gemini",
+  "model": "gemini-3.8-flash",
+  "brief": {
+    "sha256": "0f0390e6c3125449b222da7bd47ac9609ba73db976165e8b707a66d873315c7b",
+    "sourceBriefCharacters": 6440,
+    "sourceBriefPreserved": true
+  },
+  "stages": {
+    "planning": {
+      "status": "complete",
+      "plan": {
+        "summary": "Reposition DAC from a utility disinfectant into the 'Architect of Welcome.' By reframing the floor not as a surface to wipe, but as the emotional foundation of Gulf hospitality—where bare feet tread and gatherings unfold—we lateralize past Dettol's clinical hospital dread. The unified brand platform, 'The Welcome That Lingers,' bridges clinical disinfection with enduring lavender fragrance, flexing seamlessly from deep Saudi generational pride to the pragmatic, multicultural sanctuaries of the UAE.",
+        "steps": [
+          "Formulate the overarching Creative Master Platform ('The Welcome That Lingers' / 'أثر يرحّب'), establishing DAC as the unseen craftsperson balancing sterile protection with luxurious sensory warmth.",
+          "Bifurcate market-specific creative narratives: Frame KSA around 'Generations of Pride' (honoring the living room and majlis as cultural stages) and UAE around 'The Home Sanctuary' (translating diverse international expat routines into effortless everyday refuge).",
+          "Establish the product tiering architecture across channels: position DAC Base Lavender as the undisputed daily guardian of volume and hygiene, and DAC Gold Lavender as the 3x thicker, sensory indulgence for elevated hosting moments.",
+          "Develop modular content buckets for digital and social: 'Hospitality Grounded' (KSA TikTok/Snap emotional storytelling), 'The Proof is in the Pour' (micro-demos highlighting 3x thickness vs. watery competitors), and 'Sensory Defense' (disinfection efficacy matched with 24-hour fragrance endurance).",
+          "Design hyper-tailored persona toolkits: craft high-tempo, value-focused shorts for Asian and Arab expats, aesthetic ASMR routine formats for Western expats, and generational family vignettes for Saudi locals on Meta, TikTok, Snap, and X.",
+          "Produce omnichannel production assets and in-store shopper triggers, uniting digital video concepts with point-of-sale shelf interventions across Lulu, Panda, Danube, and Carrefour."
+        ],
+        "acceptanceCriteria": [
+          "The central umbrella idea fluidly transposes across both markets without altering the core brand line or visual identity.",
+          "Disinfection claims match category-leader credibility without adopting sterile, medicinal, or hospital-like creative tropes.",
+          "The 3x thicker formula and enduring lavender fragrance are dramatized as undeniable consumer proof points across all video storyboards.",
+          "Asset blueprints clearly delineate distinct messaging adaptations for Saudi locals, Asian expats, Arab expats, and Western expatriates across Meta, TikTok, Snap, and X."
+        ],
+        "risks": [
+          "Over-indexing on fragrance imagery could accidentally dilute DAC's clinical disinfection RTB against entrenched competitors like Dettol.",
+          "Heritage narratives in KSA risk lapsing into generic Gulf advertising clichés if not anchored in authentic, modern household nuances.",
+          "A fragmented audience mix in the UAE could dilute media efficiency if localized variants lack strong shared visual branding."
+        ],
+        "estimatedMinutes": 180,
+        "mode": "Gemini"
+      }
+    },
+    "insight": {
+      "status": "partial/failed",
+      "complete": false,
+      "error": "Gemini request failed (HTTP 503)."
+    },
+    "discovery": {
+      "status": "not-reached"
+    },
+    "metabolism": {
+      "status": "not-reached"
+    },
+    "entropy": {
+      "status": "not-reached"
+    },
+    "creativeCourt": {
+      "status": "not-reached"
+    },
+    "concept": {
+      "status": "not-reached"
+    },
+    "script": {
+      "status": "not-reached"
+    },
+    "review": {
+      "status": "not-reached"
+    },
+    "counterfactual": {
+      "status": "not-reached"
+    },
+    "memory": {
+      "status": "not-reached"
+    },
+    "creativeIR": {
+      "status": "not-generated"
+    }
+  },
+  "usage": {
+    "successfulCallCount": 8,
+    "failedCallCount": 1,
+    "promptTokens": 5417,
+    "completionTokens": 2436,
+    "totalTokens": 7853,
+    "gatewayEstimatedChargedUsd": 0.016705499999999998
+  },
+  "providerCallFailure": [
+    {
+      "requestId": "e079fcb0-a45f-4a9c-afd6-66e1aed09d22",
+      "task": "utility",
+      "status": "failed",
+      "retries": 1,
+      "providerResponse": {
+        "status": 503,
+        "code": 503
+      }
+    }
+  ],
+  "lifecycle": [
+    {
+      "phase": "queued",
+      "message": "Agent run queued",
+      "ts": "2026-11-20T00:32:13.575Z",
+      "meta": {
+        "goal": "Create a fresh, unified English communication strategy and campaign idea for DAC that can adapt across KSA and UAE markets, audiences, products, and platforms.",
+        "tenantId": null,
+        "mode": "Gemini"
+      }
+    },
+    {
+      "phase": "planning",
+      "message": "Execution plan generation started",
+      "ts": "2026-11-20T00:32:13.576Z"
+    },
+    {
+      "phase": "planning",
+      "message": "Execution plan ready",
+      "ts": "2026-11-20T00:33:25.131Z",
+      "meta": {
+        "steps": 6,
+        "mode": "Gemini"
+      }
+    },
+    {
+      "phase": "insight",
+      "message": "Insight generation started",
+      "ts": "2026-11-20T00:33:25.132Z"
+    },
+    {
+      "phase": "failed",
+      "message": "Gemini agent run failed",
+      "ts": "2026-11-20T00:36:16.860Z",
+      "meta": {
+        "message": "Gemini request failed (HTTP 503).",
+        "provider": "Gemini",
+        "model": "gemini-3.8-flash",
+        "requestId": "e079fcb0-a45f-4a9c-afd6-66e1aed09d22",
+        "providerResponse": {
+          "status": 503,
+          "code": 503
+        }
+      }
+    }
+  ],
+  "artifacts": {
+    "snapshot": "Fxfx-main/artifacts/dac-live-20261120T0025Z/gemini/agent-state/runs/0246bf12-4ce7-40ae-813b-857760288d99.json",
+    "events": "Fxfx-main/artifacts/dac-live-20261120T0025Z/gemini/agent-state/events.jsonl",
+    "request": "Fxfx-main/artifacts/dac-live-20261120T0025Z/gemini/full-request.json",
+    "response": "Fxfx-main/artifacts/dac-live-20261120T0025Z/gemini/full-response.json",
+    "metrics": "Fxfx-main/artifacts/dac-live-20261120T0025Z/gemini/full-readback-metrics.json",
+    "readback": "Fxfx-main/artifacts/dac-live-20261120T0025Z/gemini/full-readback-snapshot.json",
+    "lifecycle": "Fxfx-main/artifacts/dac-live-20261120T0025Z/gemini/full-readback-events.json"
+  }
+}

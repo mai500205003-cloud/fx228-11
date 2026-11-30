@@ -1,0 +1,18 @@
+{
+  "started": "2026-11-20T00:57:50.248Z",
+  "endpoint": "/api/v1/auth/key",
+  "http": 200,
+  "data": {
+    "label": "sk-or-v1-bd9...711",
+    "limit": 250,
+    "usage": 0.0017505,
+    "limit_remaining": 249.9982495,
+    "free_tier": null,
+    "rate_limit": {
+      "requests": -1,
+      "interval": "10s"
+    },
+    "is_free_tier": true
+  },
+  "ended": "2026-11-20T00:57:50.632Z"
+}

@@ -1,0 +1,13 @@
+{
+  "started": "2026-11-20T00:32:13.478Z",
+  "ended": "2026-11-20T00:36:16.873Z",
+  "http": 500,
+  "requestId": "dac-gemini-1795134733477-e99e430d",
+  "runId": "0c315a3e-f338-4759-9edc-df455308b44c",
+  "provider": "Gemini",
+  "model": "gemini-3.8-flash",
+  "response": {
+    "error": "Gemini request failed (HTTP 503)."
+  },
+  "persistedRunId": "0246bf12-4ce7-40ae-813b-857760288d99"
+}

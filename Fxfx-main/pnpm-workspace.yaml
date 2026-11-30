@@ -1,0 +1,5 @@
+allowBuilds:
+  electron: set this to true or false
+  protobufjs: true
+overrides:
+  tar: ^7.5.21

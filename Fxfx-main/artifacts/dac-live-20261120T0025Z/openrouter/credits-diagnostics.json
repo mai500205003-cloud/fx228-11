@@ -1,0 +1,10 @@
+{
+  "started": "2026-11-20T00:57:50.252Z",
+  "endpoint": "/api/v1/credits",
+  "http": 200,
+  "data": {
+    "total_credits": 0,
+    "total_usage": 0.199474614
+  },
+  "ended": "2026-11-20T00:57:50.633Z"
+}

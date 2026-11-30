@@ -1,0 +1,12 @@
+{
+  "started": "2026-11-20T00:28:38.033Z",
+  "ended": "2026-11-20T00:29:37.821Z",
+  "http": 200,
+  "model": "gemini-3.8-flash",
+  "usage": {
+    "promptTokenCount": 17,
+    "totalTokenCount": 30
+  },
+  "text": null,
+  "finishReason": "MAX_TOKENS"
+}

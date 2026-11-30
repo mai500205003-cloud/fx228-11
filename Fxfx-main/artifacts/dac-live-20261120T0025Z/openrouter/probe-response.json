@@ -1,0 +1,12 @@
+{
+  "started": "2026-11-20T00:28:37.988Z",
+  "ended": "2026-11-20T00:28:38.281Z",
+  "http": 402,
+  "model": "openai/gpt-6.2-sol",
+  "usage": null,
+  "error": {
+    "code": 402
+  },
+  "text": null,
+  "finishReason": null
+}
