@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "fx2-creative-phenotype-v1",
+  "notice": "Deterministic engineering fixtures only. No LLM-generated concept is asserted.",
+  "examples": [
+    {
+      "id": "net-01",
+      "brief": "FACT: تنبيه استهلاك مجاني عند 80% من الباقة\nCONSTRAINT: مشهد واحد وممثلان\nMUST NOT: تغطية مضمونة",
+      "insight": "الطلبة يريدون الاطمئنان من دون متابعة مستمرة.",
+      "concept": {
+        "title": "العداد الهادئ",
+        "tagline": "خلي بالك من باقتك بهدوء",
+        "coreIdea": "إظهار استهلاك الباقة قبل أن يفاجئ المستخدم.",
+        "visualNotes": "طالبة تنظر إلى هاتفها أثناء انتظار الحافلة.",
+        "creativeDevice": "مؤشر بصري يتحول من غامض إلى واضح.",
+        "emotionalArc": "من القلق إلى الاطمئنان.",
+        "targetParadox": "الطلبة يريدون الاتصال طوال اليوم لكن لا يريدون مراقبة الباقة."
+      },
+      "expectedStructuralChange": {
+        "from": "addresses",
+        "to": "reframes_as",
+        "nodesAndConstraintsRemainUnchanged": true
+      },
+      "renderedConcept": null
+    },
+    {
+      "id": "repair-02",
+      "brief": "FACT: التكلفة تتحدد قبل الإصلاح ولا يبدأ إلا بعد الموافقة\nCONSTRAINT: غرفة واحدة وممثل واحد\nMUST NOT: إصلاح مضمون",
+      "insight": "الناس تخاف من تكلفة إصلاح غير معروفة.",
+      "concept": {
+        "title": "السعر قبل المفك",
+        "tagline": "اعرف الأول وقرر براحتك",
+        "coreIdea": "إظهار تكلفة الإصلاح قبل الموافقة على الخدمة.",
+        "visualNotes": "بطاقة تكلفة تظهر على الطاولة قبل فتح الجهاز.",
+        "creativeDevice": "تأجيل فعل الإصلاح حتى يتحول الغموض إلى قرار واعٍ.",
+        "emotionalArc": "من التردد إلى الثقة.",
+        "targetParadox": "الناس تحتاج الإصلاح لكنها تخشى المفاجأة في السعر."
+      },
+      "expectedStructuralChange": {
+        "from": "addresses",
+        "to": "reframes_as",
+        "nodesAndConstraintsRemainUnchanged": true
+      },
+      "renderedConcept": null
+    },
+    {
+      "id": "clinic-06",
+      "brief": "FACT: التطبيق يعرض ترتيب الانتظار التقديري\nCONSTRAINT: هاتف ومكان انتظار واحد\nMUST NOT: تشخيص طبي مضمون",
+      "insight": "الانتظار يصبح أصعب عندما لا يعرف المرافق كم بقي.",
+      "concept": {
+        "title": "الدور له علامة",
+        "tagline": "اعرف ترتيبك وخليك مطمن",
+        "coreIdea": "توضيح ما يعرفه التطبيق عن ترتيب الانتظار فقط.",
+        "visualNotes": "مرافق ينظر إلى الهاتف ثم يعود للجلوس بهدوء.",
+        "creativeDevice": "تحويل الانتظار غير المرئي إلى مؤشر تقديري ظاهر.",
+        "emotionalArc": "من الحيرة إلى قدر أكبر من الوضوح.",
+        "targetParadox": "المرافق يريد أن يبقى بجانب المريض لكنه لا يعرف كم سيطول الانتظار."
+      },
+      "expectedStructuralChange": {
+        "from": "addresses",
+        "to": "reframes_as",
+        "nodesAndConstraintsRemainUnchanged": true
+      },
+      "renderedConcept": null
+    }
+  ]
+}
