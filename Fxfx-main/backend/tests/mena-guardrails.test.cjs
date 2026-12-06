@@ -111,6 +111,8 @@ test('generation, court, and style prompt formatters expose their corresponding 
   assert.match(guardrailModule.formatMenaCourtGuardrails(), new RegExp(guardrails.ad_policy_red_flags[0]))
   assert.ok(guardrailModule.formatDiscoveryPresets().includes('create_idea_compass'))
   assert.ok(guardrailModule.formatCourtPresets().includes('critic_v1'))
+  assert.equal(guardrailModule.formatDiscoveryPresets([]), '')
+  assert.equal(guardrailModule.formatCourtPresets([]), '')
 
   const generated = await mapConcept({ mainInsight: 'فكرة إبداعية' }, {
     domain: 'إعلان',
@@ -153,6 +155,8 @@ test('generation, court, and style prompt formatters expose their corresponding 
   })
   assert.equal(discovery.candidates[0].concept.title, 'على قد الإيد')
   assert.match(discoveryContext.problem, /Egyptian audience guidance/)
+  assert.match(discoveryContext.problem, /FX2 discovery presets/)
+  assert.ok(discoveryContext.problem.includes('create_idea_compass'))
   assert.ok(discoveryContext.problem.includes(guardrails.egyptian_hooks[0].template))
   assert.ok(discoveryContext.problem.includes(guardrails.ad_policy_red_flags[0]))
 

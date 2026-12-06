@@ -287,8 +287,7 @@ export function formatEgyptianCourtStylePrompt(): string {
   ].join('\n')
 }
 
-export function formatDiscoveryPresets(): string {
-  const presets = courtDiscoveryPresets.discovery_presets
+export function formatDiscoveryPresets(presets = courtDiscoveryPresets.discovery_presets): string {
   if (!presets.length) return ''
   return [
     'FX2 discovery presets (select the relevant approach; preserve the task context and avoid rigid word-count rules):',
@@ -296,8 +295,7 @@ export function formatDiscoveryPresets(): string {
   ].join('\n')
 }
 
-export function formatCourtPresets(): string {
-  const presets = courtDiscoveryPresets.court_presets
+export function formatCourtPresets(presets = courtDiscoveryPresets.court_presets): string {
   if (!presets.length) return ''
   return [
     'FX2 court presets (use as review lenses while preserving the existing scoring and response schema):',

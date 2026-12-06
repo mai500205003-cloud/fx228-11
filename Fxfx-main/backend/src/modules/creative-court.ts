@@ -110,6 +110,7 @@ export async function judgeConceptCandidates(args: {
   const candidateIds = new Set(args.candidates.map(candidate => candidate.id))
   if (candidateIds.size !== args.candidates.length) throw new Error('Creative Court requires unique candidate IDs.')
   const language = args.context.language === 'ar' ? 'fluent Arabic' : 'English'
+  const courtPresetGuidance = formatCourtPresets()
   const prompt = [
     'Goal: ' + args.goal,
     'Brief: ' + args.brief,
@@ -129,7 +130,7 @@ export async function judgeConceptCandidates(args: {
     'Give evidence-based reasons tied to supplied concepts. Do not invent audience research or factual claims. A high originality score cannot compensate for a serious risk; explain material trade-offs in rationale and weaknesses.',
     formatMenaCourtGuardrails(),
     formatEgyptianCourtStylePrompt(),
-    formatCourtPresets(),
+    courtPresetGuidance,
     'Write every natural-language value in ' + language + '. Return JSON only with keys: selectedCandidateId, summary, reviews. Each review must contain candidateId, criterionScores (with all six exact numeric keys), verdict (advance|revise|reject), rationale (array), strengths (array), weaknesses (array), nextActions (array). Include one review per candidate. Do not return a rubric or aggregate score.',
     'Candidates: ' + JSON.stringify(args.candidates.map(candidate => ({ id: candidate.id, concept: candidate.concept }))),
   ].join('\n\n')

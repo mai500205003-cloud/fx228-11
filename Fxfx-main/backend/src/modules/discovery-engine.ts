@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { mapConcept } from './concept-mapper'
 import { SYSTEM_PROMPT_VERSION, type LateralThinkingContext } from './lateral-thinking-agent'
 import type { CreativeCandidate } from '../core/creative-ir'
-import { formatMenaGenerationGuardrails, replaceBannedTranslatedCliches } from './mena-guardrails'
+import { formatDiscoveryPresets, formatMenaGenerationGuardrails, replaceBannedTranslatedCliches } from './mena-guardrails'
 
 type Concept = CreativeCandidate['concept']
 
@@ -94,8 +94,12 @@ export async function discoverConcepts(
   const failedLenses: DiscoveryResult['failedLenses'] = []
   const runId = context.runId || randomUUID()
   const menaGuidance = formatMenaGenerationGuardrails()
+  const discoveryPresetGuidance = formatDiscoveryPresets()
   const regionalCreativeGuidance = menaGuidance
     ? `\n\nEgyptian audience guidance: use natural Egyptian dialect when appropriate. Use Egyptian hook patterns only as inspiration, never as evidence or as a source of scarcity, testimonial, medical, or performance claims.\n${menaGuidance}`
+    : ''
+  const presetGuidance = discoveryPresetGuidance
+    ? `\n\n${discoveryPresetGuidance}`
     : ''
 
   for (const lens of lenses) {
@@ -103,8 +107,8 @@ export async function discoverConcepts(
       ...context,
       runId,
       promptVersion: context.promptVersion || SYSTEM_PROMPT_VERSION,
-      target: `${context.target}\nCreative technique: ${lens.name}. ${lens.instruction}${regionalCreativeGuidance}`,
-      problem: `${context.problem}\n\nDiscovery technique: ${lens.name}. ${lens.instruction}${regionalCreativeGuidance}`,
+      target: `${context.target}\nCreative technique: ${lens.name}. ${lens.instruction}${regionalCreativeGuidance}${presetGuidance}`,
+      problem: `${context.problem}\n\nDiscovery technique: ${lens.name}. ${lens.instruction}${regionalCreativeGuidance}${presetGuidance}`,
     }
     try {
       const concept = sanitizeConcept(await mapConceptImpl(lensInsight(insight, lens), lensContext))
