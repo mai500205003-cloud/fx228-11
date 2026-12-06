@@ -40,6 +40,81 @@ export function assertLanguageMatch(value: unknown, language: GenerationLanguage
   }
 }
 
+function repairCommonJsonSyntax(input: string): string | undefined {
+  if (input.length > 100_000) return undefined
+
+  let repaired = ''
+  const containers: string[] = []
+  let inString = false
+  let escaped = false
+  let changed = false
+
+  for (let index = 0; index < input.length; index++) {
+    const character = input[index]
+    if (inString) {
+      repaired += character
+      if (escaped) escaped = false
+      else if (character === '\\') escaped = true
+      else if (character === '"') inString = false
+      continue
+    }
+
+    if (character === '"') {
+      inString = true
+      repaired += character
+    } else if (character === '{' || character === '[') {
+      containers.push(character)
+      repaired += character
+    } else if (character === '}' || character === ']') {
+      const expected = character === '}' ? '{' : '['
+      if (containers.at(-1) !== expected) return undefined
+      containers.pop()
+      repaired += character
+    } else if (character === ',') {
+      let next = index + 1
+      while (next < input.length && /\s/u.test(input[next])) next++
+      if (input[next] === '}' || input[next] === ']') {
+        changed = true
+      } else {
+        repaired += character
+      }
+    } else {
+      repaired += character
+    }
+  }
+
+  if (inString) {
+    if (escaped) return undefined
+    repaired += '"'
+    changed = true
+  }
+  while (containers.length) {
+    const opener = containers.pop()
+    repaired += opener === '{' ? '}' : ']'
+    changed = true
+  }
+
+  return changed ? repaired : undefined
+}
+
+function parseJsonCandidate(candidate: string, label: string, incomplete: boolean): unknown {
+  try {
+    return JSON.parse(candidate)
+  } catch {
+    const repaired = repairCommonJsonSyntax(candidate)
+    if (repaired !== undefined) {
+      try {
+        return JSON.parse(repaired)
+      } catch {
+        // The repair is intentionally syntax-only; invalid values and structures stay invalid.
+      }
+    }
+    throw new Error(incomplete
+      ? `${label}: provider returned incomplete JSON.`
+      : `${label}: provider returned invalid JSON.`)
+  }
+}
+
 export function parseJsonObject<T extends object>(text: string, label: string): T {
   const cleaned = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim()
   let parsed: unknown
@@ -69,12 +144,7 @@ export function parseJsonObject<T extends object>(text: string, label: string): 
         break
       }
     }
-    if (end < 0) throw new Error(`${label}: provider returned incomplete JSON.`)
-    try {
-      parsed = JSON.parse(cleaned.slice(start, end))
-    } catch {
-      throw new Error(`${label}: provider returned invalid JSON.`)
-    }
+    parsed = parseJsonCandidate(cleaned.slice(start, end < 0 ? undefined : end), label, end < 0)
   }
 
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
