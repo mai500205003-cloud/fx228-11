@@ -22,6 +22,9 @@ export interface EgyptianStylePack {
     principles: string[]
     avoid: string[]
     quality_checks: string[]
+    practical_workflow?: string[]
+    rewrite_examples?: Array<{ dry: string; natural: string }>
+    specificity_prompts?: string[]
   }
   egyptian_humor_satire: {
     principles: string[]
@@ -31,6 +34,7 @@ export interface EgyptianStylePack {
       example: string
     }>
     boundaries: string[]
+    brand_safety?: string[]
   }
 }
 
@@ -99,7 +103,15 @@ function isEgyptianStylePack(value: unknown): value is EgyptianStylePack {
   const humor = data.egyptian_humor_satire
   return !!copy && isStringArray(copy.principles) && isStringArray(copy.avoid) &&
     isStringArray(copy.quality_checks) &&
+    (copy.practical_workflow === undefined || isStringArray(copy.practical_workflow)) &&
+    (copy.specificity_prompts === undefined || isStringArray(copy.specificity_prompts)) &&
+    (copy.rewrite_examples === undefined || (
+      Array.isArray(copy.rewrite_examples) && copy.rewrite_examples.every(example =>
+        !!example && isNonEmptyString(example.dry) && isNonEmptyString(example.natural),
+      )
+    )) &&
     !!humor && isStringArray(humor.principles) && isStringArray(humor.boundaries) &&
+    (humor.brand_safety === undefined || isStringArray(humor.brand_safety)) &&
     Array.isArray(humor.devices) && humor.devices.every(device =>
       !!device && isNonEmptyString(device.name) && isNonEmptyString(device.guidance) &&
       isNonEmptyString(device.example),
@@ -238,7 +250,9 @@ export function formatEgyptianStylePrompt(): string {
   if (
     !anti_ai_copywriting.principles.length && !anti_ai_copywriting.avoid.length &&
     !anti_ai_copywriting.quality_checks.length && !egyptian_humor_satire.principles.length &&
-    !egyptian_humor_satire.devices.length && !egyptian_humor_satire.boundaries.length
+    !anti_ai_copywriting.practical_workflow?.length && !anti_ai_copywriting.rewrite_examples?.length &&
+    !anti_ai_copywriting.specificity_prompts?.length && !egyptian_humor_satire.devices.length &&
+    !egyptian_humor_satire.boundaries.length && !egyptian_humor_satire.brand_safety?.length
   ) return ''
 
   return [
@@ -247,9 +261,29 @@ export function formatEgyptianStylePrompt(): string {
     `Anti-AI copy principles: ${JSON.stringify(anti_ai_copywriting.principles)}`,
     `Avoid: ${JSON.stringify(anti_ai_copywriting.avoid)}`,
     `Quality checks: ${JSON.stringify(anti_ai_copywriting.quality_checks)}`,
+    `Practical writing workflow: ${JSON.stringify(anti_ai_copywriting.practical_workflow || [])}`,
+    `Rewrite examples (adapt the technique, not the exact copy): ${JSON.stringify(anti_ai_copywriting.rewrite_examples || [])}`,
+    `Specificity prompts: ${JSON.stringify(anti_ai_copywriting.specificity_prompts || [])}`,
     `Egyptian humor principles: ${JSON.stringify(egyptian_humor_satire.principles)}`,
     `Humor devices (use examples only as form, not as factual claims): ${JSON.stringify(egyptian_humor_satire.devices)}`,
     `Boundaries: ${JSON.stringify(egyptian_humor_satire.boundaries)}`,
+    `Brand-safety boundaries: ${JSON.stringify(egyptian_humor_satire.brand_safety || [])}`,
+  ].join('\n')
+}
+
+export function formatEgyptianCourtStylePrompt(): string {
+  const { egyptian_humor_satire, anti_ai_copywriting } = egyptianStylePack
+  const reviewGuidance = [
+    ...(anti_ai_copywriting.quality_checks || []),
+    ...(egyptian_humor_satire.boundaries || []),
+    ...(egyptian_humor_satire.brand_safety || []),
+  ]
+  if (!reviewGuidance.length) return ''
+  return [
+    'Egyptian style and brand-safety review (advisory; preserve the existing court rubric and response schema):',
+    'Assess whether the voice feels natural for the stated audience, whether humor serves the concept, and whether it avoids crude, insulting, stereotype-based, or brand-damaging material.',
+    'If a specific style or safety issue needs revision, name one concrete adjustment in the existing weaknesses or nextActions. Do not infer audience preferences or add new claims.',
+    ...reviewGuidance.map(item => `- ${item}`),
   ].join('\n')
 }
 

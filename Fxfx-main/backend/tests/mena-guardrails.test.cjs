@@ -26,7 +26,10 @@ test('MENA guardrails and Egyptian style pack load valid data files', () => {
   assert.equal(guardrailsFile.ad_policy_red_flags.length, 20)
   assert.equal(guardrailsFile.egyptian_hooks.length, 30)
   assert.ok(stylePackFile.anti_ai_copywriting.principles.length)
+  assert.ok(stylePackFile.anti_ai_copywriting.practical_workflow.length)
+  assert.ok(stylePackFile.anti_ai_copywriting.rewrite_examples.length)
   assert.ok(stylePackFile.egyptian_humor_satire.devices.length)
+  assert.ok(stylePackFile.egyptian_humor_satire.brand_safety.length)
   assert.deepEqual(presetsFile.discovery_presets.map(preset => preset.id), [
     'agility_story',
     'create_idea_compass',
@@ -100,6 +103,10 @@ test('generation, court, and style prompt formatters expose their corresponding 
   const stylePrompt = guardrailModule.formatEgyptianStylePrompt()
   assert.match(stylePrompt, new RegExp(stylePack.anti_ai_copywriting.principles[0]))
   assert.match(stylePrompt, new RegExp(stylePack.egyptian_humor_satire.devices[0].name))
+  assert.match(stylePrompt, /Practical writing workflow/)
+  assert.match(stylePrompt, /Rewrite examples/)
+  assert.match(stylePrompt, /Brand-safety boundaries/)
+  assert.match(guardrailModule.formatEgyptianCourtStylePrompt(), /brand-damaging material/)
   assert.ok(guardrailModule.formatMenaGenerationGuardrails().includes(guardrails.egyptian_hooks[0].template))
   assert.match(guardrailModule.formatMenaCourtGuardrails(), new RegExp(guardrails.ad_policy_red_flags[0]))
   assert.ok(guardrailModule.formatDiscoveryPresets().includes('create_idea_compass'))
@@ -116,6 +123,7 @@ test('generation, court, and style prompt formatters expose their corresponding 
   assert.match(providerCalls[0], /Egyptian ad-writing and humor style guide/)
   assert.match(providerCalls[0], /Regional advertising guardrails/)
   assert.match(providerCalls[0], /FX2 discovery presets/)
+  assert.match(providerCalls[0], /Practical writing workflow/)
   assert.ok(providerCalls[0].includes(guardrails.egyptian_hooks[0].template))
   assert.ok(providerCalls[0].includes(guardrails.ad_policy_red_flags[0]))
 
@@ -178,6 +186,8 @@ test('generation, court, and style prompt formatters expose their corresponding 
   })
   assert.match(providerCalls[1], /Regional advertising risk checklist/)
   assert.match(providerCalls[1], /FX2 court presets/)
+  assert.match(providerCalls[1], /Egyptian style and brand-safety review/)
+  assert.match(providerCalls[1], /لا تستخدم ألفاظًا سوقية أو إيحاءات أو سخرية جارحة/)
   assert.ok(providerCalls[1].includes(guardrails.ad_policy_red_flags[0]))
 })
 
@@ -196,9 +206,18 @@ test('missing or malformed guardrail files safely return empty data', () => {
       anti_ai_copywriting: { principles: [], avoid: [], quality_checks: [] },
       egyptian_humor_satire: { principles: [], devices: [], boundaries: [] },
     }
+    const compatibleLegacyStylePack = {
+      anti_ai_copywriting: { principles: ['principle'], avoid: ['avoid'], quality_checks: ['check'] },
+      egyptian_humor_satire: {
+        principles: ['humor'],
+        devices: [{ name: 'device', guidance: 'guide', example: 'example' }],
+        boundaries: ['boundary'],
+      },
+    }
     const emptyPresets = { discovery_presets: [], court_presets: [] }
     const missingGuardrails = path.join(tempRoot, 'missing-guardrails.json')
     const missingStylePack = path.join(tempRoot, 'missing-style-pack.json')
+    const legacyStylePackPath = path.join(tempRoot, 'legacy-style-pack.json')
     const missingPresets = path.join(tempRoot, 'missing-presets.json')
     const malformedGuardrails = path.join(tempRoot, 'malformed-guardrails.json')
     const malformedStylePack = path.join(tempRoot, 'malformed-style-pack.json')
@@ -207,11 +226,13 @@ test('missing or malformed guardrail files safely return empty data', () => {
     fs.writeFileSync(malformedGuardrails, '{invalid json')
     fs.writeFileSync(malformedStylePack, '{invalid json')
     fs.writeFileSync(malformedPresets, '{invalid json')
+    fs.writeFileSync(legacyStylePackPath, JSON.stringify(compatibleLegacyStylePack))
 
     assert.deepEqual(guardrailModule.loadMenaGuardrails(missingGuardrails), emptyGuardrails)
     assert.deepEqual(guardrailModule.loadMenaGuardrails(malformedGuardrails), emptyGuardrails)
     assert.deepEqual(guardrailModule.loadEgyptianStylePack(missingStylePack), emptyStylePack)
     assert.deepEqual(guardrailModule.loadEgyptianStylePack(malformedStylePack), emptyStylePack)
+    assert.deepEqual(guardrailModule.loadEgyptianStylePack(legacyStylePackPath), compatibleLegacyStylePack)
     assert.deepEqual(guardrailModule.loadCourtDiscoveryPresets(missingPresets), emptyPresets)
     assert.deepEqual(guardrailModule.loadCourtDiscoveryPresets(malformedPresets), emptyPresets)
   } finally {
