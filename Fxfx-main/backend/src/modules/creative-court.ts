@@ -71,6 +71,13 @@ const COURT_RUBRIC = [
   'Overall score: backend-calculated weighted sum, rounded to one decimal place.',
 ]
 
+const CRITIC_V1_CALIBRATION = [
+  'Critic v1 advisory calibration only: privately rate brief relevance, clarity, distinctiveness, evidence support, coherence, and execution feasibility from 1 to 5.',
+  'Use pass when the draft meets the bar and revise when specific improvements are needed; map pass to the existing advance verdict and revise to the existing revise verdict. Preserve reject for fundamental problems.',
+  'For revise, add one short, practical improvement note to the existing nextActions array.',
+  'Do not return these 1-to-5 ratings or add response fields; retain the existing weighted criteria and JSON response schema.',
+].join(' ')
+
 function validStrings(value: unknown): value is string[] {
   return Array.isArray(value) && value.length > 0 && value.every(item => typeof item === 'string' && item.trim().length > 0)
 }
@@ -116,6 +123,7 @@ export async function judgeConceptCandidates(args: {
     'emotionalStrategicCoherence (15%): whether the emotional truth, strategic idea and creative mechanism reinforce one another.',
     'executionClarity (10%): whether the concept can be understood and translated into an executable creative artifact.',
     'riskEthicalAwareness (10%): whether foreseeable ethical, factual, reputational and audience risks are recognized and responsibly handled.',
+    CRITIC_V1_CALIBRATION,
     'The backend calculates the overall weighted score from these six criterion scores. Do not return or estimate an overall score.',
     'Select exactly one candidateId and mark that candidate advance. Among candidates marked advance, the selected candidate must have the highest backend-calculated weighted score. Use revise for promising candidates with actionable gaps; use reject for candidates with fundamental strategic or ethical problems.',
     'Give evidence-based reasons tied to supplied concepts. Do not invent audience research or factual claims. A high originality score cannot compensate for a serious risk; explain material trade-offs in rationale and weaknesses.',
