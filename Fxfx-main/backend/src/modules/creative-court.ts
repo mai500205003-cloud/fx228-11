@@ -72,7 +72,7 @@ const COURT_RUBRIC = [
 ]
 
 const CRITIC_V1_CALIBRATION = [
-  'Critic v1 advisory calibration only: privately rate brief relevance, clarity, distinctiveness, evidence support, coherence, and execution feasibility from 1 to 5.',
+  'Critic v1 advisory calibration only: privately assess every candidate on brief relevance, clarity, distinctiveness, evidence support, coherence, and execution feasibility, rating each dimension from 1 to 5. These are not extra weighted scores and must not change the backend-calculated rubric score.',
   'Use pass when the draft meets the bar and revise when specific improvements are needed; map pass to the existing advance verdict and revise to the existing revise verdict. Preserve reject for fundamental problems.',
   'For revise, add one short, practical improvement note to the existing nextActions array.',
   'Do not return these 1-to-5 ratings or add response fields; retain the existing weighted criteria and JSON response schema.',

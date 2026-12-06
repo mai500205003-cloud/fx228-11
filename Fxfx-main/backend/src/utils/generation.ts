@@ -47,15 +47,20 @@ function repairCommonJsonSyntax(input: string): string | undefined {
   const containers: string[] = []
   let inString = false
   let escaped = false
+  let unclosedStringContainsContainerEnd = false
   let changed = false
 
   for (let index = 0; index < input.length; index++) {
     const character = input[index]
     if (inString) {
       repaired += character
+      if (character === '}' || character === ']') unclosedStringContainsContainerEnd = true
       if (escaped) escaped = false
       else if (character === '\\') escaped = true
-      else if (character === '"') inString = false
+      else if (character === '"') {
+        inString = false
+        unclosedStringContainsContainerEnd = false
+      }
       continue
     }
 
@@ -75,6 +80,8 @@ function repairCommonJsonSyntax(input: string): string | undefined {
       while (next < input.length && /\s/u.test(input[next])) next++
       if (input[next] === '}' || input[next] === ']') {
         changed = true
+      } else if (next === input.length && containers.length > 0) {
+        changed = true
       } else {
         repaired += character
       }
@@ -84,7 +91,7 @@ function repairCommonJsonSyntax(input: string): string | undefined {
   }
 
   if (inString) {
-    if (escaped) return undefined
+    if (escaped || unclosedStringContainsContainerEnd) return undefined
     repaired += '"'
     changed = true
   }

@@ -65,8 +65,20 @@ test('Creative Court uses bounded critic_v1 calibration without changing its res
   })
 
   assert.match(courtPrompt, /Critic v1 advisory calibration/)
-  assert.match(courtPrompt, /from 1 to 5/)
+  for (const dimension of [
+    'brief relevance',
+    'clarity',
+    'distinctiveness',
+    'evidence support',
+    'coherence',
+    'execution feasibility',
+  ]) {
+    assert.ok(courtPrompt.includes(dimension), `missing advisory dimension: ${dimension}`)
+  }
+  assert.match(courtPrompt, /rating each dimension from 1 to 5/)
+  assert.match(courtPrompt, /must not change the backend-calculated rubric score/)
   assert.match(courtPrompt, /map pass to the existing advance verdict/)
+  assert.match(courtPrompt, /revise to the existing revise verdict\. Preserve reject/)
   assert.match(courtPrompt, /one short, practical improvement note/)
   assert.match(courtPrompt, /Do not return these 1-to-5 ratings or add response fields/)
   assert.equal(result.reviews[0].verdict, 'advance')

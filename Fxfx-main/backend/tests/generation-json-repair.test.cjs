@@ -19,8 +19,16 @@ test('JSON parsing completes simple missing quotes and closing containers', () =
     { message: 'hello' },
   )
   assert.deepEqual(
+    parseJsonObject('{"text":"}","message":"hello', 'Fixture'),
+    { text: '}', message: 'hello' },
+  )
+  assert.deepEqual(
     parseJsonObject('{"items":[{"value":1}', 'Fixture'),
     { items: [{ value: 1 }] },
+  )
+  assert.deepEqual(
+    parseJsonObject('{"items":[1,2,', 'Fixture'),
+    { items: [1, 2] },
   )
 })
 
@@ -29,5 +37,7 @@ test('JSON parsing still rejects unsupported syntax and invalid object structure
   assert.throws(() => parseJsonObject("{'name':'value'}", 'Fixture'), /invalid JSON/)
   assert.throws(() => parseJsonObject('{"name":}', 'Fixture'), /invalid JSON/)
   assert.throws(() => parseJsonObject('{"items":[1}', 'Fixture'), /invalid JSON/)
+  assert.throws(() => parseJsonObject('{"message":"hello}', 'Fixture'), /incomplete JSON/)
+  assert.throws(() => parseJsonObject('{"message":"hello' + '\\', 'Fixture'), /incomplete JSON/)
   assert.throws(() => parseJsonObject('[]', 'Fixture'), /must be a JSON object/)
 })
