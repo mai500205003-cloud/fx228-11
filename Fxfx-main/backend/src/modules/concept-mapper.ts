@@ -2,6 +2,7 @@ import { LateralThinkingContext, getLateralThinkingSystemPrompt } from './latera
 import { assertLanguageMatch, InvalidProviderOutputError, parseJsonObject, resolveLanguage } from '../utils/generation'
 import { withGatewayTask } from '../gateway/llm-gateway'
 import { extractEvidenceReferences, formatUntrustedEvidence } from '../browser/reference-context'
+import { formatMenaGenerationGuardrails, replaceBannedTranslatedCliches } from './mena-guardrails'
 
 /**
  * Concept Mapper with Advanced Lateral Thinking
@@ -31,8 +32,9 @@ export async function mapConcept(insight: any, context?: LateralThinkingContext)
   const generationContext = { ...context, language, useRealAI: true }
   const evidenceReferences = extractEvidenceReferences(insight)
   const evidenceContext = formatUntrustedEvidence(evidenceReferences)
+  const menaGuardrails = formatMenaGenerationGuardrails()
   const response = await context.provider.generateCreativeText(
-    `Transform this strategic insight into an original creative concept.\nInsight:\n${insightText}\n${evidenceContext ? `\n${evidenceContext}\n` : ''}\nReturn a JSON object with non-empty string fields title, tagline, coreIdea, visualNotes, creativeDevice, emotionalArc, targetParadox, and an array lateralThinkingTechniques. All field values must be written in ${language === 'ar' ? 'fluent Arabic' : 'English'}.`,
+    `Transform this strategic insight into an original creative concept.\nInsight:\n${insightText}\n${evidenceContext ? `\n${evidenceContext}\n` : ''}${menaGuardrails ? `\n${menaGuardrails}\n` : ''}\nReturn a JSON object with non-empty string fields title, tagline, coreIdea, visualNotes, creativeDevice, emotionalArc, targetParadox, and an array lateralThinkingTechniques. All field values must be written in ${language === 'ar' ? 'fluent Arabic' : 'English'}.`,
     `${getLateralThinkingSystemPrompt(generationContext)}\n\nSpecific task: Create a distinctive strategic concept, including visual aesthetics and the emotional paradox.`,
     withGatewayTask(context.providerConfig, 'candidate-generation')
   )
@@ -50,7 +52,11 @@ export async function mapConcept(insight: any, context?: LateralThinkingContext)
       throw new Error('Concept generation: provider omitted lateralThinkingTechniques.')
     }
     assertLanguageMatch(parsed, language, 'Concept generation')
-    return { ...parsed, evidenceReferences }
+    const sanitized = { ...parsed }
+    for (const field of ['title', 'tagline', 'coreIdea', 'visualNotes', 'creativeDevice', 'emotionalArc', 'targetParadox'] as const) {
+      sanitized[field] = replaceBannedTranslatedCliches(sanitized[field])
+    }
+    return { ...sanitized, evidenceReferences }
   } catch (error) {
     throw new InvalidProviderOutputError('Concept generation', error)
   }

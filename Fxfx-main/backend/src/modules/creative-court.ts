@@ -2,6 +2,7 @@ import { assertLanguageMatch, parseJsonObject } from '../utils/generation'
 import type { CreativeCandidate } from '../core/creative-ir'
 import type { LateralThinkingContext } from './lateral-thinking-agent'
 import { withGatewayTask } from '../gateway/llm-gateway'
+import { formatMenaCourtGuardrails } from './mena-guardrails'
 
 /** Versioned Court rubric: recorded in every run's provenance via rubricVersions.court.
  * Scoring representation and selection safeguards are versioned with this contract. */
@@ -118,6 +119,7 @@ export async function judgeConceptCandidates(args: {
     'The backend calculates the overall weighted score from these six criterion scores. Do not return or estimate an overall score.',
     'Select exactly one candidateId and mark that candidate advance. Among candidates marked advance, the selected candidate must have the highest backend-calculated weighted score. Use revise for promising candidates with actionable gaps; use reject for candidates with fundamental strategic or ethical problems.',
     'Give evidence-based reasons tied to supplied concepts. Do not invent audience research or factual claims. A high originality score cannot compensate for a serious risk; explain material trade-offs in rationale and weaknesses.',
+    formatMenaCourtGuardrails(),
     'Write every natural-language value in ' + language + '. Return JSON only with keys: selectedCandidateId, summary, reviews. Each review must contain candidateId, criterionScores (with all six exact numeric keys), verdict (advance|revise|reject), rationale (array), strengths (array), weaknesses (array), nextActions (array). Include one review per candidate. Do not return a rubric or aggregate score.',
     'Candidates: ' + JSON.stringify(args.candidates.map(candidate => ({ id: candidate.id, concept: candidate.concept }))),
   ].join('\n\n')
