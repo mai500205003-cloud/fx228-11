@@ -34,6 +34,22 @@ export interface EgyptianStylePack {
   }
 }
 
+export interface CourtDiscoveryPreset {
+  id: string
+  source_id: string
+  purpose: string
+  instructions: string[]
+  output_focus?: string[]
+  evaluation_dimensions?: string[]
+  verdict_guidance?: string[]
+  review_focus?: string[]
+}
+
+export interface CourtDiscoveryPresets {
+  discovery_presets: CourtDiscoveryPreset[]
+  court_presets: CourtDiscoveryPreset[]
+}
+
 const EMPTY_GUARDRAILS: MenaGuardrails = {
   banned_translated_cliches: [],
   ad_policy_red_flags: [],
@@ -43,6 +59,11 @@ const EMPTY_GUARDRAILS: MenaGuardrails = {
 const EMPTY_STYLE_PACK: EgyptianStylePack = {
   anti_ai_copywriting: { principles: [], avoid: [], quality_checks: [] },
   egyptian_humor_satire: { principles: [], devices: [], boundaries: [] },
+}
+
+const EMPTY_COURT_DISCOVERY_PRESETS: CourtDiscoveryPresets = {
+  discovery_presets: [],
+  court_presets: [],
 }
 
 function isNonEmptyString(value: unknown): value is string {
@@ -85,6 +106,29 @@ function isEgyptianStylePack(value: unknown): value is EgyptianStylePack {
     )
 }
 
+function isCourtDiscoveryPreset(value: unknown): value is CourtDiscoveryPreset {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
+  const preset = value as Partial<CourtDiscoveryPreset>
+  const optionalArrays = [
+    preset.output_focus,
+    preset.evaluation_dimensions,
+    preset.verdict_guidance,
+    preset.review_focus,
+  ]
+  return isNonEmptyString(preset.id) && isNonEmptyString(preset.source_id) &&
+    isNonEmptyString(preset.purpose) && isStringArray(preset.instructions) &&
+    optionalArrays.every(item => item === undefined || isStringArray(item))
+}
+
+function isCourtDiscoveryPresets(value: unknown): value is CourtDiscoveryPresets {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
+  const data = value as Partial<CourtDiscoveryPresets>
+  return Array.isArray(data.discovery_presets) &&
+    data.discovery_presets.every(isCourtDiscoveryPreset) &&
+    Array.isArray(data.court_presets) &&
+    data.court_presets.every(isCourtDiscoveryPreset)
+}
+
 export function loadMenaGuardrails(
   filePath = resolve(__dirname, '../../data/mena-guardrails.json'),
 ): MenaGuardrails {
@@ -122,6 +166,25 @@ export function loadEgyptianStylePack(
 }
 
 export const egyptianStylePack = loadEgyptianStylePack()
+
+export function loadCourtDiscoveryPresets(
+  filePath = resolve(__dirname, '../../data/court-discovery-presets.json'),
+): CourtDiscoveryPresets {
+  try {
+    const parsed: unknown = JSON.parse(readFileSync(filePath, 'utf8'))
+    if (!isCourtDiscoveryPresets(parsed)) {
+      console.warn(`[CourtDiscoveryPresets] Invalid data in ${filePath}; preset guidance is disabled.`)
+      return EMPTY_COURT_DISCOVERY_PRESETS
+    }
+    return parsed
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error)
+    console.warn(`[CourtDiscoveryPresets] Could not load ${filePath}; preset guidance is disabled. ${reason}`)
+    return EMPTY_COURT_DISCOVERY_PRESETS
+  }
+}
+
+export const courtDiscoveryPresets = loadCourtDiscoveryPresets()
 
 function clichePattern(cliche: string): RegExp {
   const escapedWords = cliche.trim().split(/\s+/u)
@@ -187,5 +250,23 @@ export function formatEgyptianStylePrompt(): string {
     `Egyptian humor principles: ${JSON.stringify(egyptian_humor_satire.principles)}`,
     `Humor devices (use examples only as form, not as factual claims): ${JSON.stringify(egyptian_humor_satire.devices)}`,
     `Boundaries: ${JSON.stringify(egyptian_humor_satire.boundaries)}`,
+  ].join('\n')
+}
+
+export function formatDiscoveryPresets(): string {
+  const presets = courtDiscoveryPresets.discovery_presets
+  if (!presets.length) return ''
+  return [
+    'FX2 discovery presets (select the relevant approach; preserve the task context and avoid rigid word-count rules):',
+    ...presets.map(preset => JSON.stringify(preset)),
+  ].join('\n')
+}
+
+export function formatCourtPresets(): string {
+  const presets = courtDiscoveryPresets.court_presets
+  if (!presets.length) return ''
+  return [
+    'FX2 court presets (use as review lenses while preserving the existing scoring and response schema):',
+    ...presets.map(preset => JSON.stringify(preset)),
   ].join('\n')
 }

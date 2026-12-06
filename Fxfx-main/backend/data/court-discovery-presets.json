@@ -1,0 +1,118 @@
+{
+  "discovery_presets": [
+    {
+      "id": "agility_story",
+      "source_id": "eng_1",
+      "purpose": "Turn a creative brief into a clear, filmable scenario with observable acceptance criteria.",
+      "instructions": [
+        "State the audience, situation, tension, and intended change in concrete terms.",
+        "Build one coherent scenario that can be understood and executed without adding unsupported product claims.",
+        "Define acceptance criteria as visible or auditable properties of the proposed idea, not as arbitrary word counts."
+      ],
+      "output_focus": [
+        "scenario",
+        "audience and need",
+        "creative resolution",
+        "practical acceptance criteria"
+      ]
+    },
+    {
+      "id": "create_idea_compass",
+      "source_id": "eng_2",
+      "purpose": "Decompose an idea and explore contrasting, shared, and consequential angles.",
+      "instructions": [
+        "Identify the central promise, assumptions, intended audience, and practical constraints.",
+        "Explore opposing perspectives as well as common ground; explain what each perspective reveals.",
+        "Trace plausible implications and trade-offs without presenting speculation as fact.",
+        "Use the comparison to generate distinct creative directions rather than repeating the source idea."
+      ],
+      "output_focus": [
+        "central idea and assumptions",
+        "contrasting perspectives",
+        "shared ground",
+        "implications and trade-offs",
+        "distinct creative angles"
+      ]
+    },
+    {
+      "id": "extract_business_ideas",
+      "source_id": "eng_10",
+      "purpose": "Generate practical, applicable creative and business angles from a brief.",
+      "instructions": [
+        "Propose distinct ideas tied to a real audience need, feasible execution, and a clear value exchange.",
+        "Explain the mechanism, required resources, and first test for each idea.",
+        "Prefer actions that can be piloted and evaluated; label assumptions that need validation.",
+        "Avoid generic lists and unsupported market, financial, or performance claims."
+      ],
+      "output_focus": [
+        "actionable idea",
+        "audience value",
+        "execution mechanism",
+        "feasibility and assumptions",
+        "small validation test"
+      ]
+    }
+  ],
+  "court_presets": [
+    {
+      "id": "critic_v1",
+      "source_id": "jdg_21",
+      "purpose": "Apply a rigorous pass-or-revise style review across explicit quality dimensions.",
+      "instructions": [
+        "Assess each dimension independently and cite evidence from the submitted concept.",
+        "Distinguish a material blocker from a polish opportunity.",
+        "Use advance as the protocol's pass decision only when the concept meets the required bar; use revise when specific changes can address the gaps.",
+        "Keep the existing response schema and weighted scoring rules; do not invent dimensions or rigid word-count limits."
+      ],
+      "evaluation_dimensions": [
+        "brief and audience fit",
+        "insight depth",
+        "originality",
+        "strategic and emotional coherence",
+        "execution clarity",
+        "factual, ethical, and reputational risk"
+      ],
+      "verdict_guidance": [
+        "advance: passes the stated bar and has no unresolved material blocker",
+        "revise: promising but needs specific, actionable changes",
+        "reject: has a fundamental conflict, unsupported central claim, or unresolvable risk"
+      ]
+    },
+    {
+      "id": "analyze_claims",
+      "source_id": "jdg_1",
+      "purpose": "Check claims and arguments for support, sound reasoning, and misleading conclusions.",
+      "instructions": [
+        "Separate factual claims, interpretations, and opinions.",
+        "For each material claim, identify the evidence supplied and whether it actually supports the conclusion.",
+        "Point out missing premises, contradictions, overgeneralization, or other relevant reasoning errors.",
+        "Do not fill evidence gaps with invented sources or audience research; state uncertainty plainly."
+      ],
+      "review_focus": [
+        "claim and conclusion",
+        "evidence and its relevance",
+        "assumptions and missing premises",
+        "contradictions or reasoning errors",
+        "certainty and qualification needed"
+      ]
+    },
+    {
+      "id": "review_design",
+      "source_id": "jdg_17",
+      "purpose": "Review the concept's internal alignment, consistency, risks, and opportunities to improve.",
+      "instructions": [
+        "Check whether the audience need, core idea, creative device, and execution reinforce one another.",
+        "Identify inconsistencies, feasibility concerns, and risks that could undermine the intended result.",
+        "Recommend the smallest concrete improvements that would make the design clearer or stronger.",
+        "Preserve the concept's useful distinctive elements instead of replacing them with generic advice."
+      ],
+      "review_focus": [
+        "internal coherence",
+        "consistency with the brief",
+        "execution feasibility",
+        "factual, ethical, and audience risks",
+        "prioritized improvements"
+      ]
+    }
+  ]
+}

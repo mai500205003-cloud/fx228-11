@@ -13,16 +13,29 @@ const { judgeConceptCandidates } = require('../dist/modules/creative-court.js')
 test('MENA guardrails and Egyptian style pack load valid data files', () => {
   const guardrailsPath = path.resolve(__dirname, '../data/mena-guardrails.json')
   const stylePackPath = path.resolve(__dirname, '../data/egyptian-style-pack.json')
+  const presetsPath = path.resolve(__dirname, '../data/court-discovery-presets.json')
   const guardrailsFile = JSON.parse(fs.readFileSync(guardrailsPath, 'utf8'))
   const stylePackFile = JSON.parse(fs.readFileSync(stylePackPath, 'utf8'))
+  const presetsFile = JSON.parse(fs.readFileSync(presetsPath, 'utf8'))
 
   assert.deepEqual(guardrailModule.loadMenaGuardrails(guardrailsPath), guardrailsFile)
   assert.deepEqual(guardrailModule.loadEgyptianStylePack(stylePackPath), stylePackFile)
+  assert.deepEqual(guardrailModule.loadCourtDiscoveryPresets(presetsPath), presetsFile)
   assert.ok(guardrailsFile.banned_translated_cliches.length)
   assert.equal(guardrailsFile.ad_policy_red_flags.length, 20)
   assert.equal(guardrailsFile.egyptian_hooks.length, 30)
   assert.ok(stylePackFile.anti_ai_copywriting.principles.length)
   assert.ok(stylePackFile.egyptian_humor_satire.devices.length)
+  assert.deepEqual(presetsFile.discovery_presets.map(preset => preset.id), [
+    'agility_story',
+    'create_idea_compass',
+    'extract_business_ideas',
+  ])
+  assert.deepEqual(presetsFile.court_presets.map(preset => preset.id), [
+    'critic_v1',
+    'analyze_claims',
+    'review_design',
+  ])
 })
 
 test('translated clichés are detected and replaced with Egyptian alternatives', () => {
@@ -88,6 +101,8 @@ test('generation, court, and style prompt formatters expose their corresponding 
   assert.match(stylePrompt, new RegExp(stylePack.egyptian_humor_satire.devices[0].name))
   assert.ok(guardrailModule.formatMenaGenerationGuardrails().includes(guardrails.egyptian_hooks[0].template))
   assert.match(guardrailModule.formatMenaCourtGuardrails(), new RegExp(guardrails.ad_policy_red_flags[0]))
+  assert.ok(guardrailModule.formatDiscoveryPresets().includes('create_idea_compass'))
+  assert.ok(guardrailModule.formatCourtPresets().includes('critic_v1'))
 
   const generated = await mapConcept({ mainInsight: 'فكرة إبداعية' }, {
     domain: 'إعلان',
@@ -99,6 +114,7 @@ test('generation, court, and style prompt formatters expose their corresponding 
   assert.equal(generated.title, 'على قد الإيد')
   assert.match(providerCalls[0], /Egyptian ad-writing and humor style guide/)
   assert.match(providerCalls[0], /Regional advertising guardrails/)
+  assert.match(providerCalls[0], /FX2 discovery presets/)
 
   const candidate = {
     id: 'candidate-1',
@@ -129,6 +145,7 @@ test('generation, court, and style prompt formatters expose their corresponding 
     },
   })
   assert.match(providerCalls[1], /Regional advertising risk checklist/)
+  assert.match(providerCalls[1], /FX2 court presets/)
   assert.ok(providerCalls[1].includes(guardrails.ad_policy_red_flags[0]))
 })
 
@@ -147,18 +164,24 @@ test('missing or malformed guardrail files safely return empty data', () => {
       anti_ai_copywriting: { principles: [], avoid: [], quality_checks: [] },
       egyptian_humor_satire: { principles: [], devices: [], boundaries: [] },
     }
+    const emptyPresets = { discovery_presets: [], court_presets: [] }
     const missingGuardrails = path.join(tempRoot, 'missing-guardrails.json')
     const missingStylePack = path.join(tempRoot, 'missing-style-pack.json')
+    const missingPresets = path.join(tempRoot, 'missing-presets.json')
     const malformedGuardrails = path.join(tempRoot, 'malformed-guardrails.json')
     const malformedStylePack = path.join(tempRoot, 'malformed-style-pack.json')
+    const malformedPresets = path.join(tempRoot, 'malformed-presets.json')
 
     fs.writeFileSync(malformedGuardrails, '{invalid json')
     fs.writeFileSync(malformedStylePack, '{invalid json')
+    fs.writeFileSync(malformedPresets, '{invalid json')
 
     assert.deepEqual(guardrailModule.loadMenaGuardrails(missingGuardrails), emptyGuardrails)
     assert.deepEqual(guardrailModule.loadMenaGuardrails(malformedGuardrails), emptyGuardrails)
     assert.deepEqual(guardrailModule.loadEgyptianStylePack(missingStylePack), emptyStylePack)
     assert.deepEqual(guardrailModule.loadEgyptianStylePack(malformedStylePack), emptyStylePack)
+    assert.deepEqual(guardrailModule.loadCourtDiscoveryPresets(missingPresets), emptyPresets)
+    assert.deepEqual(guardrailModule.loadCourtDiscoveryPresets(malformedPresets), emptyPresets)
   } finally {
     console.warn = originalWarn
     fs.rmSync(tempRoot, { recursive: true, force: true })
