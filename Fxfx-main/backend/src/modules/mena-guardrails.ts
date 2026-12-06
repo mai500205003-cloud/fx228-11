@@ -17,10 +17,32 @@ export interface MenaGuardrails {
   }>
 }
 
+export interface EgyptianStylePack {
+  anti_ai_copywriting: {
+    principles: string[]
+    avoid: string[]
+    quality_checks: string[]
+  }
+  egyptian_humor_satire: {
+    principles: string[]
+    devices: Array<{
+      name: string
+      guidance: string
+      example: string
+    }>
+    boundaries: string[]
+  }
+}
+
 const EMPTY_GUARDRAILS: MenaGuardrails = {
   banned_translated_cliches: [],
   ad_policy_red_flags: [],
   egyptian_hooks: [],
+}
+
+const EMPTY_STYLE_PACK: EgyptianStylePack = {
+  anti_ai_copywriting: { principles: [], avoid: [], quality_checks: [] },
+  egyptian_humor_satire: { principles: [], devices: [], boundaries: [] },
 }
 
 function isNonEmptyString(value: unknown): value is string {
@@ -45,6 +67,24 @@ function isMenaGuardrails(value: unknown): value is MenaGuardrails {
     )
 }
 
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every(isNonEmptyString)
+}
+
+function isEgyptianStylePack(value: unknown): value is EgyptianStylePack {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
+  const data = value as Partial<EgyptianStylePack>
+  const copy = data.anti_ai_copywriting
+  const humor = data.egyptian_humor_satire
+  return !!copy && isStringArray(copy.principles) && isStringArray(copy.avoid) &&
+    isStringArray(copy.quality_checks) &&
+    !!humor && isStringArray(humor.principles) && isStringArray(humor.boundaries) &&
+    Array.isArray(humor.devices) && humor.devices.every(device =>
+      !!device && isNonEmptyString(device.name) && isNonEmptyString(device.guidance) &&
+      isNonEmptyString(device.example),
+    )
+}
+
 export function loadMenaGuardrails(
   filePath = resolve(__dirname, '../../data/mena-guardrails.json'),
 ): MenaGuardrails {
@@ -63,6 +103,25 @@ export function loadMenaGuardrails(
 }
 
 export const menaGuardrails = loadMenaGuardrails()
+
+export function loadEgyptianStylePack(
+  filePath = resolve(__dirname, '../../data/egyptian-style-pack.json'),
+): EgyptianStylePack {
+  try {
+    const parsed: unknown = JSON.parse(readFileSync(filePath, 'utf8'))
+    if (!isEgyptianStylePack(parsed)) {
+      console.warn(`[EgyptianStylePack] Invalid data in ${filePath}; style guidance is disabled.`)
+      return EMPTY_STYLE_PACK
+    }
+    return parsed
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error)
+    console.warn(`[EgyptianStylePack] Could not load ${filePath}; style guidance is disabled. ${reason}`)
+    return EMPTY_STYLE_PACK
+  }
+}
+
+export const egyptianStylePack = loadEgyptianStylePack()
 
 function clichePattern(cliche: string): RegExp {
   const escapedWords = cliche.trim().split(/\s+/u)
@@ -108,5 +167,25 @@ export function formatMenaCourtGuardrails(): string {
     'Regional advertising risk checklist:',
     ...ad_policy_red_flags.map(flag => `- ${flag}`),
     'Flag relevant risks in weaknesses and nextActions. Do not treat an unverified claim as substantiated.',
+  ].join('\n')
+}
+
+export function formatEgyptianStylePrompt(): string {
+  const { anti_ai_copywriting, egyptian_humor_satire } = egyptianStylePack
+  if (
+    !anti_ai_copywriting.principles.length && !anti_ai_copywriting.avoid.length &&
+    !anti_ai_copywriting.quality_checks.length && !egyptian_humor_satire.principles.length &&
+    !egyptian_humor_satire.devices.length && !egyptian_humor_satire.boundaries.length
+  ) return ''
+
+  return [
+    'Egyptian ad-writing and humor style guide:',
+    'Apply these as creative guidance, not as claims about every Egyptian audience.',
+    `Anti-AI copy principles: ${JSON.stringify(anti_ai_copywriting.principles)}`,
+    `Avoid: ${JSON.stringify(anti_ai_copywriting.avoid)}`,
+    `Quality checks: ${JSON.stringify(anti_ai_copywriting.quality_checks)}`,
+    `Egyptian humor principles: ${JSON.stringify(egyptian_humor_satire.principles)}`,
+    `Humor devices (use examples only as form, not as factual claims): ${JSON.stringify(egyptian_humor_satire.devices)}`,
+    `Boundaries: ${JSON.stringify(egyptian_humor_satire.boundaries)}`,
   ].join('\n')
 }

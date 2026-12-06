@@ -2,7 +2,7 @@ import { LateralThinkingContext, getLateralThinkingSystemPrompt } from './latera
 import { assertLanguageMatch, InvalidProviderOutputError, parseJsonObject, resolveLanguage } from '../utils/generation'
 import { withGatewayTask } from '../gateway/llm-gateway'
 import { extractEvidenceReferences, formatUntrustedEvidence } from '../browser/reference-context'
-import { formatMenaGenerationGuardrails, replaceBannedTranslatedCliches } from './mena-guardrails'
+import { formatEgyptianStylePrompt, formatMenaGenerationGuardrails, replaceBannedTranslatedCliches } from './mena-guardrails'
 
 /**
  * Concept Mapper with Advanced Lateral Thinking
@@ -33,8 +33,9 @@ export async function mapConcept(insight: any, context?: LateralThinkingContext)
   const evidenceReferences = extractEvidenceReferences(insight)
   const evidenceContext = formatUntrustedEvidence(evidenceReferences)
   const menaGuardrails = formatMenaGenerationGuardrails()
+  const egyptianStyle = formatEgyptianStylePrompt()
   const response = await context.provider.generateCreativeText(
-    `Transform this strategic insight into an original creative concept.\nInsight:\n${insightText}\n${evidenceContext ? `\n${evidenceContext}\n` : ''}${menaGuardrails ? `\n${menaGuardrails}\n` : ''}\nReturn a JSON object with non-empty string fields title, tagline, coreIdea, visualNotes, creativeDevice, emotionalArc, targetParadox, and an array lateralThinkingTechniques. All field values must be written in ${language === 'ar' ? 'fluent Arabic' : 'English'}.`,
+    `Transform this strategic insight into an original creative concept.\nInsight:\n${insightText}\n${evidenceContext ? `\n${evidenceContext}\n` : ''}${menaGuardrails ? `\n${menaGuardrails}\n` : ''}${egyptianStyle ? `\n${egyptianStyle}\n` : ''}\nReturn a JSON object with non-empty string fields title, tagline, coreIdea, visualNotes, creativeDevice, emotionalArc, targetParadox, and an array lateralThinkingTechniques. All field values must be written in ${language === 'ar' ? 'fluent Arabic' : 'English'}.`,
     `${getLateralThinkingSystemPrompt(generationContext)}\n\nSpecific task: Create a distinctive strategic concept, including visual aesthetics and the emotional paradox.`,
     withGatewayTask(context.providerConfig, 'candidate-generation')
   )
