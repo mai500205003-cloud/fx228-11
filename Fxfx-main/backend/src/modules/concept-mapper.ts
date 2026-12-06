@@ -35,8 +35,11 @@ export async function mapConcept(insight: any, context?: LateralThinkingContext)
   const menaGuardrails = formatMenaGenerationGuardrails()
   const egyptianStyle = formatEgyptianStylePrompt()
   const discoveryPresets = formatDiscoveryPresets()
+  const egyptianHookTemplates = menaGuardrails
+    ? 'For Egyptian audiences, prefer natural Egyptian dialect when appropriate. Use supplied Egyptian hook templates only as inspiration, not as factual claims.'
+    : ''
   const response = await context.provider.generateCreativeText(
-    `Transform this strategic insight into an original creative concept.\nInsight:\n${insightText}\n${evidenceContext ? `\n${evidenceContext}\n` : ''}${menaGuardrails ? `\n${menaGuardrails}\n` : ''}${egyptianStyle ? `\n${egyptianStyle}\n` : ''}${discoveryPresets ? `\n${discoveryPresets}\n` : ''}\nReturn a JSON object with non-empty string fields title, tagline, coreIdea, visualNotes, creativeDevice, emotionalArc, targetParadox, and an array lateralThinkingTechniques. All field values must be written in ${language === 'ar' ? 'fluent Arabic' : 'English'}.`,
+    `Transform this strategic insight into an original creative concept.\nInsight:\n${insightText}\n${evidenceContext ? `\n${evidenceContext}\n` : ''}${menaGuardrails ? `\n${menaGuardrails}\n` : ''}${egyptianHookTemplates ? `\n${egyptianHookTemplates}\n` : ''}${egyptianStyle ? `\n${egyptianStyle}\n` : ''}${discoveryPresets ? `\n${discoveryPresets}\n` : ''}\nReturn a JSON object with non-empty string fields title, tagline, coreIdea, visualNotes, creativeDevice, emotionalArc, targetParadox, and an array lateralThinkingTechniques. All field values must be written in ${language === 'ar' ? 'fluent Arabic' : 'English'}.`,
     `${getLateralThinkingSystemPrompt(generationContext)}\n\nSpecific task: Create a distinctive strategic concept, including visual aesthetics and the emotional paradox.`,
     withGatewayTask(context.providerConfig, 'candidate-generation')
   )

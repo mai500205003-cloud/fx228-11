@@ -8,6 +8,7 @@ const path = require('node:path')
 
 const guardrailModule = require('../dist/modules/mena-guardrails.js')
 const { mapConcept } = require('../dist/modules/concept-mapper.js')
+const { discoverConcepts } = require('../dist/modules/discovery-engine.js')
 const { judgeConceptCandidates } = require('../dist/modules/creative-court.js')
 
 test('MENA guardrails and Egyptian style pack load valid data files', () => {
@@ -115,6 +116,37 @@ test('generation, court, and style prompt formatters expose their corresponding 
   assert.match(providerCalls[0], /Egyptian ad-writing and humor style guide/)
   assert.match(providerCalls[0], /Regional advertising guardrails/)
   assert.match(providerCalls[0], /FX2 discovery presets/)
+  assert.ok(providerCalls[0].includes(guardrails.egyptian_hooks[0].template))
+  assert.ok(providerCalls[0].includes(guardrails.ad_policy_red_flags[0]))
+
+  let discoveryContext
+  const discovery = await discoverConcepts({
+    mainInsight: 'An insight for a local campaign.',
+    lateralThinkingBreakdown: {
+      provocation: { provocation: 'Reverse the expected.' },
+    },
+  }, {
+    domain: 'Advertising',
+    problem: 'Create a local campaign.',
+    target: 'Egyptian audience',
+    language: 'en',
+  }, 1, async (_insight, context) => {
+    discoveryContext = context
+    return {
+      title: 'عالمي المستوى',
+      tagline: 'A clear idea',
+      coreIdea: 'A practical concept',
+      visualNotes: 'One scene',
+      creativeDevice: 'A simple reveal',
+      emotionalArc: 'Concern to calm',
+      targetParadox: 'Freedom with clarity',
+      lateralThinkingTechniques: ['provocation'],
+    }
+  })
+  assert.equal(discovery.candidates[0].concept.title, 'على قد الإيد')
+  assert.match(discoveryContext.problem, /Egyptian audience guidance/)
+  assert.ok(discoveryContext.problem.includes(guardrails.egyptian_hooks[0].template))
+  assert.ok(discoveryContext.problem.includes(guardrails.ad_policy_red_flags[0]))
 
   const candidate = {
     id: 'candidate-1',

@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { mapConcept } from './concept-mapper'
 import { SYSTEM_PROMPT_VERSION, type LateralThinkingContext } from './lateral-thinking-agent'
 import type { CreativeCandidate } from '../core/creative-ir'
+import { formatMenaGenerationGuardrails, replaceBannedTranslatedCliches } from './mena-guardrails'
 
 type Concept = CreativeCandidate['concept']
 
@@ -64,6 +65,19 @@ function conceptText(c: Concept): string {
   return [c.title, c.tagline, c.coreIdea, c.visualNotes, c.creativeDevice, c.emotionalArc, c.targetParadox, ...(c.lateralThinkingTechniques || [])].join(' ')
 }
 
+function sanitizeConcept(concept: Concept): Concept {
+  return {
+    ...concept,
+    title: replaceBannedTranslatedCliches(concept.title),
+    tagline: replaceBannedTranslatedCliches(concept.tagline),
+    coreIdea: replaceBannedTranslatedCliches(concept.coreIdea),
+    visualNotes: replaceBannedTranslatedCliches(concept.visualNotes),
+    creativeDevice: replaceBannedTranslatedCliches(concept.creativeDevice),
+    emotionalArc: replaceBannedTranslatedCliches(concept.emotionalArc),
+    targetParadox: replaceBannedTranslatedCliches(concept.targetParadox),
+  }
+}
+
 /**
  * Generates candidates through genuinely different creative lenses, then ranks them using
  * explicit, inspectable heuristics. This is a discovery stage, not a claim of objective taste.
@@ -79,17 +93,21 @@ export async function discoverConcepts(
   const generated: Array<{ lens: Lens; concept: Concept }> = []
   const failedLenses: DiscoveryResult['failedLenses'] = []
   const runId = context.runId || randomUUID()
+  const menaGuidance = formatMenaGenerationGuardrails()
+  const regionalCreativeGuidance = menaGuidance
+    ? `\n\nEgyptian audience guidance: use natural Egyptian dialect when appropriate. Use Egyptian hook patterns only as inspiration, never as evidence or as a source of scarcity, testimonial, medical, or performance claims.\n${menaGuidance}`
+    : ''
 
   for (const lens of lenses) {
     const lensContext: LateralThinkingContext = {
       ...context,
       runId,
       promptVersion: context.promptVersion || SYSTEM_PROMPT_VERSION,
-      target: `${context.target}\nCreative technique: ${lens.name}. ${lens.instruction}`,
-      problem: `${context.problem}\n\nDiscovery technique: ${lens.name}. ${lens.instruction}`,
+      target: `${context.target}\nCreative technique: ${lens.name}. ${lens.instruction}${regionalCreativeGuidance}`,
+      problem: `${context.problem}\n\nDiscovery technique: ${lens.name}. ${lens.instruction}${regionalCreativeGuidance}`,
     }
     try {
-      const concept = await mapConceptImpl(lensInsight(insight, lens), lensContext)
+      const concept = sanitizeConcept(await mapConceptImpl(lensInsight(insight, lens), lensContext))
       generated.push({ lens, concept })
     } catch (error) {
       failedLenses.push({ lensId: lens.id, error: error instanceof Error ? error.message : String(error) })
