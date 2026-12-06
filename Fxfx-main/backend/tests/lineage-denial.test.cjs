@@ -6,6 +6,8 @@ const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
 
+process.env.TEXTFX_LINEAGE_DENIAL_ENABLED = 'true'
+
 const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'textfx-lineage-denial-'))
 process.env.TEXTFX_CREATIVE_MEMORY_PATH = path.join(tempRoot, 'creative-memory.json')
 process.env.TEXTFX_CANDIDATE_ARCHIVE_PATH = path.join(tempRoot, 'creative-candidates.json')
@@ -386,7 +388,7 @@ test('creative evolution: metabolism passes anti-rephrasing instructions and sco
   conceptMapper.mapConcept = async (insightArg, childContext) => {
     capturedInsights.push(insightArg.mainInsight)
     capturedTargets.push(childContext.target)
-    return makeConcept()
+    return makeConcept({ tagline: 'Know well before the cutoff' })
   }
   let cloneScore
   try {

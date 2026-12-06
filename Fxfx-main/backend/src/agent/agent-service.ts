@@ -20,7 +20,7 @@ import { getLateralThinkingSystemPrompt, SYSTEM_PROMPT_VERSION, type LateralThin
 import { recordUsage } from '../saas/saas-state'
 import { recordCandidateDecision, deleteCandidateArchive } from '../modules/candidate-archive'
 import { createArtifactApproval, validateArtifactApproval, type ApprovalBasis, type ArtifactApproval, type ApprovalValidation } from './approval-integrity'
-import { createCreativeIR, summarizeCreativeIR, CREATIVE_IR_VERSION } from '../core/creative-ir'
+import { createCreativeIR, summarizeCreativeIR, CREATIVE_IR_VERSION, type CreativeCandidate } from '../core/creative-ir'
 import { appendAgentRunEvent, appendIdempotencyRecord, loadAgentRunEvents, loadAgentRuns, loadIdempotencyRecords, persistAgentRun, reconstructAgentRunLifecycle, deletePersistedAgentRun, pruneExpiredAgentRuns, type IdempotencyRecord } from './agent-run-store'
 import type {
   AgentExecutionPlan,
@@ -100,6 +100,33 @@ function now() {
 function clampText(value: string, fallback: string) {
   const clean = value.replace(/\s+/g, ' ').trim()
   return clean || fallback
+}
+
+function lineageDenialEnabled(): boolean {
+  return process.env.TEXTFX_LINEAGE_DENIAL_ENABLED === 'true'
+}
+
+function mandatoryBriefConstraints(brief: string): string[] {
+  return brief.split(/\r?\n/)
+    .map(line => line.match(/^\s*(?:PRODUCT FACT|MUST PRESERVE)\s*:\s*(.+?)\s*$/i)?.[1]?.trim())
+    .filter((constraint): constraint is string => !!constraint)
+}
+
+function normalizedText(value: string): string {
+  return value.toLocaleLowerCase().replace(/\s+/g, ' ').trim()
+}
+
+function candidateMissingConstraints(candidate: CreativeCandidate, constraints: string[]): string[] {
+  const conceptText = normalizedText([
+    candidate.concept.title,
+    candidate.concept.tagline,
+    candidate.concept.coreIdea,
+    candidate.concept.visualNotes,
+    candidate.concept.creativeDevice,
+    candidate.concept.emotionalArc,
+    candidate.concept.targetParadox,
+  ].join(' '))
+  return constraints.filter(constraint => !conceptText.includes(normalizedText(constraint)))
 }
 
 function selectRuntime(): RuntimeSelection {
@@ -533,6 +560,18 @@ async function runAgentInternal(input: AgentRunRequest, dependencies: AgentPipel
 
     pushAudit(runId, 'metabolism', 'Bounded idea metabolism started', { seedCount: discovery.candidates.length, operations: ['mutation', 'crossover'] })
     const metabolism = await (dependencies.metabolizeIdeas || metabolizeIdeas)(discovery.candidates, insight, context, 2)
+    if (lineageDenialEnabled() && metabolism.offspring.length) {
+      const gen1 = metabolism.offspring.filter(candidate => (candidate.generation ?? 0) === 1)
+      if (gen1.length) {
+        const gen2 = await (dependencies.metabolizeIdeas || metabolizeIdeas)(gen1, insight, context, 2)
+        const combined = new Map(metabolism.candidates.map(candidate => [candidate.id, candidate]))
+        for (const candidate of gen2.offspring) combined.set(candidate.id, candidate)
+        metabolism.candidates = [...combined.values()]
+        metabolism.offspring = [...metabolism.offspring, ...gen2.offspring]
+        metabolism.events = [...metabolism.events, ...gen2.events]
+        metabolism.denials = [...(metabolism.denials || []), ...(gen2.denials || [])]
+      }
+    }
     for (const candidate of metabolism.offspring) {
       recordCandidateDecision({ runId, candidate, decision: 'generated', reason: `Created by bounded ${candidate.origin} from ${candidate.parentIds?.join(', ') || 'unknown parents'}.`, source: 'metabolism' })
     }
@@ -551,10 +590,36 @@ async function runAgentInternal(input: AgentRunRequest, dependencies: AgentPipel
     }
     pushAudit(runId, 'entropy', 'Entropy regulation completed', { ...entropy.report })
 
-    pushAudit(runId, 'court', 'Independent Creative Court review started', { candidateCount: candidates.length })
+    const lineageDenials = [...(metabolism.denials || [])]
+    const mandatoryConstraints = lineageDenialEnabled() ? mandatoryBriefConstraints(sourceBrief) : []
+    const deniedCandidateIds = new Set<string>()
+    if (mandatoryConstraints.length) {
+      for (const candidate of candidates) {
+        if ((candidate.generation ?? 0) < 1) continue
+        const missing = candidateMissingConstraints(candidate, mandatoryConstraints)
+        if (!missing.length) continue
+        deniedCandidateIds.add(candidate.id)
+        lineageDenials.push({
+          reason: 'mandatory-constraint-omission',
+          generation: candidate.generation ?? 0,
+          parentIds: [...(candidate.parentIds || [])],
+          candidateId: candidate.id,
+        })
+        recordCandidateDecision({
+          runId,
+          candidate,
+          decision: 'rejected',
+          reason: `Lineage Denial Protocol: omitted mandatory brief constraint(s): ${missing.join('; ')}`,
+          source: 'metabolism',
+        })
+      }
+    }
+    const courtCandidates = candidates.filter(candidate => !deniedCandidateIds.has(candidate.id))
+    if (!courtCandidates.length) throw new Error('Lineage Denial Protocol retained no candidate for independent review.')
+    pushAudit(runId, 'court', 'Independent Creative Court review started', { candidateCount: courtCandidates.length, lineageDenialCount: lineageDenials.length })
     let court: CreativeCourtDecision
     try {
-      court = await (dependencies.judgeConceptCandidates || judgeConceptCandidates)({ goal, brief, insight: insight.mainInsight, candidates, context })
+      court = await (dependencies.judgeConceptCandidates || judgeConceptCandidates)({ goal, brief, insight: insight.mainInsight, candidates: courtCandidates, context })
       if (court.source === 'model') {
         const selectedReview = court.reviews.find(review => review.candidateId === court.selectedCandidateId)
         if (!selectedReview || selectedReview.verdict !== 'advance') {
@@ -563,11 +628,12 @@ async function runAgentInternal(input: AgentRunRequest, dependencies: AgentPipel
       }
     } catch (courtError) {
       const reason = courtError instanceof Error ? courtError.message : String(courtError)
-      court = fallbackCourtDecision(candidates, reason)
+      court = fallbackCourtDecision(courtCandidates, reason)
       pushAudit(runId, 'court', 'Creative Court used explicitly labelled heuristic fallback', { reason })
     }
-    const selected = candidates.find(candidate => candidate.id === court.selectedCandidateId) || discovery.selected
+    const selected = courtCandidates.find(candidate => candidate.id === court.selectedCandidateId) || courtCandidates[0]
     for (const candidate of candidates) {
+      if (deniedCandidateIds.has(candidate.id)) continue
       const review = court.reviews.find(item => item.candidateId === candidate.id)
       let decision: 'accepted' | 'revision-requested' | 'rejected' | 'blocked' | 'not-selected'
       let reason: string
@@ -642,7 +708,7 @@ async function runAgentInternal(input: AgentRunRequest, dependencies: AgentPipel
     }
     // Counterfactual replay is deliberately shadow-only: it never replaces the selected concept or delivered script.
     // At most one runner-up script is generated and reviewed per run, after the primary revision decision is complete.
-    const counterfactualCandidate = selectCounterfactualCandidate(candidates, selected.id, court)
+    const counterfactualCandidate = selectCounterfactualCandidate(courtCandidates, selected.id, court)
     let counterfactual: CounterfactualReplay
     if (!counterfactualCandidate) {
       counterfactual = {
@@ -697,7 +763,7 @@ async function runAgentInternal(input: AgentRunRequest, dependencies: AgentPipel
       plan,
       insight,
       concept,
-      discovery: { strategy: 'five-technique-metabolism-entropy-v2', candidates, selectedCandidateId: selected.id, failedLenses: discovery.failedLenses, metabolism: { offspringIds: metabolism.offspring.map(candidate => candidate.id), events: metabolism.events }, entropy: entropy.report },
+      discovery: { strategy: 'five-technique-metabolism-entropy-v2', candidates, selectedCandidateId: selected.id, failedLenses: discovery.failedLenses, metabolism: { offspringIds: metabolism.offspring.map(candidate => candidate.id), events: metabolism.events }, entropy: entropy.report, ...(lineageDenials.length ? { lineageDenials } : {}) },
       court,
       script,
       scriptReview,

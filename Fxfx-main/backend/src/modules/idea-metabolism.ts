@@ -1,17 +1,36 @@
 import { randomUUID } from 'node:crypto'
 import { mapConcept } from './concept-mapper'
-import type { CreativeCandidate } from '../core/creative-ir'
+import type { CreativeCandidate, LineageDenialRecord } from '../core/creative-ir'
 import type { LateralThinkingContext } from './lateral-thinking-agent'
 
 export interface MetabolismResult {
   candidates: CreativeCandidate[]
   offspring: CreativeCandidate[]
   events: Array<{ type: 'mutation' | 'crossover' | 'skipped'; message: string; parentIds: string[] }>
+  denials?: LineageDenialRecord[]
+}
+
+function lineageDenialEnabled(): boolean {
+  return process.env.TEXTFX_LINEAGE_DENIAL_ENABLED === 'true'
 }
 
 function conceptText(candidate: CreativeCandidate): string {
   const c = candidate.concept
   return [c.title, c.tagline, c.coreIdea, c.visualNotes, c.creativeDevice, c.emotionalArc, c.targetParadox].join(' ')
+}
+
+function normalizedConcept(candidate: CreativeCandidate): string {
+  const concept = candidate.concept
+  return JSON.stringify([
+    concept.title,
+    concept.tagline,
+    concept.coreIdea,
+    concept.visualNotes,
+    concept.creativeDevice,
+    concept.emotionalArc,
+    concept.targetParadox,
+    ...(concept.lateralThinkingTechniques || []),
+  ].map(value => value.toLocaleLowerCase().replace(/\s+/g, ' ').trim()))
 }
 
 function tokenSet(value: string): Set<string> {
@@ -64,7 +83,8 @@ export async function metabolizeIdeas(
   const limit = Math.max(0, Math.min(2, Math.floor(maxOffspring)))
   const offspring: CreativeCandidate[] = []
   const events: MetabolismResult['events'] = []
-  if (!limit) return { candidates: [...seeds], offspring, events }
+  const denials: LineageDenialRecord[] = []
+  if (!limit) return { candidates: [...seeds], offspring, events, denials }
 
   const ranked = [...seeds].sort((a, b) => b.score - a.score)
   const plans: Array<{ kind: 'mutation' | 'crossover'; parents: CreativeCandidate[]; instruction: string }> = []
@@ -91,6 +111,17 @@ export async function metabolizeIdeas(
     try {
       const concept = await mapConcept({ mainInsight }, childContext)
       const parentIds = plan.parents.map(parent => parent.id)
+      if (lineageDenialEnabled() && plan.parents.some(parent =>
+        normalizedConcept(parent) === normalizedConcept({ ...parent, concept }),
+      )) {
+        return {
+          ok: false as const,
+          denied: true as const,
+          kind: plan.kind,
+          parentIds,
+          generation: Math.max(...plan.parents.map(parent => parent.generation ?? 0)) + 1,
+        }
+      }
       const noveltyScore = novelty(conceptText({ ...plan.parents[0], concept }), plan.parents.map(conceptText))
       const parentScore = plan.parents.reduce((sum, parent) => sum + parent.score, 0) / plan.parents.length
       const score = Math.max(0, Math.min(100, Math.round(parentScore * 0.7 + noveltyScore * 30)))
@@ -114,7 +145,7 @@ export async function metabolizeIdeas(
       }
       return { ok: true as const, candidate, kind: plan.kind, parentIds }
     } catch (error) {
-      return { ok: false as const, kind: plan.kind, parentIds: plan.parents.map(parent => parent.id), message: error instanceof Error ? error.message : String(error) }
+      return { ok: false as const, denied: false as const, kind: plan.kind, parentIds: plan.parents.map(parent => parent.id), message: error instanceof Error ? error.message : String(error) }
     }
   }))
 
@@ -122,9 +153,12 @@ export async function metabolizeIdeas(
     if (result.ok) {
       offspring.push(result.candidate)
       events.push({ type: result.kind, message: `Created ${result.candidate.lens} candidate ${result.candidate.id}.`, parentIds: result.parentIds })
+    } else if (result.denied) {
+      denials.push({ reason: 'verbatim-clone', generation: result.generation, parentIds: result.parentIds })
+      events.push({ type: 'skipped', message: `${result.kind} denied: generated concept is a verbatim clone of a parent.`, parentIds: result.parentIds })
     } else {
       events.push({ type: 'skipped', message: `${result.kind} failed; seed concepts retained. ${result.message}`, parentIds: result.parentIds })
     }
   }
-  return { candidates: [...seeds, ...offspring], offspring, events }
+  return { candidates: [...seeds, ...offspring], offspring, events, denials }
 }

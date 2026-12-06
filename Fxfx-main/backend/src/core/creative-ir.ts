@@ -25,6 +25,13 @@ export interface EvidenceReference {
   reviewStatus: 'unreviewed'
 }
 
+export interface LineageDenialRecord {
+  reason: 'verbatim-clone' | 'mandatory-constraint-omission'
+  generation: number
+  parentIds: string[]
+  candidateId?: string
+}
+
 type Insight = Awaited<ReturnType<typeof generateInsight>>
 type Concept = Awaited<ReturnType<typeof mapConcept>>
 type Script = Awaited<ReturnType<typeof writeScript>>
@@ -56,7 +63,7 @@ export interface CreativeIR {
   plan: AgentExecutionPlan
   insight: Insight
   concept: Concept
-  discovery?: { strategy: 'multi-lens-v1' | 'multi-lens-metabolism-v1' | 'multi-lens-metabolism-entropy-v1' | 'five-technique-v1' | 'five-technique-metabolism-entropy-v2'; candidates: CreativeCandidate[]; selectedCandidateId: string; failedLenses?: Array<{ lensId: string; error: string }>; metabolism?: { offspringIds: string[]; events: Array<{ type: 'mutation' | 'crossover' | 'skipped'; message: string; parentIds: string[] }> }; entropy?: { diversityScore: number; maxSimilarity: number; threshold: number; action: 'unchanged' | 'diversified' | 'attempt-failed' | 'not-needed'; candidateCount: number; mostSimilarPair?: [string, string]; antiTasteLessonIds: string[]; notes: string[] } }
+  discovery?: { strategy: 'multi-lens-v1' | 'multi-lens-metabolism-v1' | 'multi-lens-metabolism-entropy-v1' | 'five-technique-v1' | 'five-technique-metabolism-entropy-v2'; candidates: CreativeCandidate[]; selectedCandidateId: string; failedLenses?: Array<{ lensId: string; error: string }>; metabolism?: { offspringIds: string[]; events: Array<{ type: 'mutation' | 'crossover' | 'skipped'; message: string; parentIds: string[] }> }; entropy?: { diversityScore: number; maxSimilarity: number; threshold: number; action: 'unchanged' | 'diversified' | 'attempt-failed' | 'not-needed'; candidateCount: number; mostSimilarPair?: [string, string]; antiTasteLessonIds: string[]; notes: string[] }; lineageDenials?: LineageDenialRecord[] }
   court?: CreativeCourtDecision
   script: Script
   scriptReview?: CreativeScriptReview
