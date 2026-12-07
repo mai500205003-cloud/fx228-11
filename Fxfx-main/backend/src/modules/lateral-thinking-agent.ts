@@ -10,8 +10,9 @@
 
 import { generateVisualPrompt, VisualPrompt, ConceptInput } from './visual-prompt-generator'
 import { TrendBundle, buildTrendInjectionBlock } from './trend-service'
-import { assertLanguageMatch, parseJsonObject, resolveLanguage } from '../utils/generation'
+import { assertLanguageMatch, mergeCompletedFields, parseJsonObject, resolveLanguage } from '../utils/generation'
 import { withGatewayTask } from '../gateway/llm-gateway'
+import { findGroundingViolations, formatCanonicalContext, formatGroundedSourceFacts, formatStrategicGrounding, type CanonicalContext } from './canonical-context'
 
 // ─────────────────────────────────────────────
 // TYPES
@@ -38,6 +39,7 @@ export interface LateralThinkingContext {
   provider?: any
   providerConfig?: any
   currentTrends?: TrendBundle
+  canonicalContext?: CanonicalContext
 }
 
 export interface ProvocationResult {
@@ -92,7 +94,7 @@ export interface LateralThinkingOutput {
   creativeBreakthrough: string
   agentDebate: AgentDebateResult
   visualPrompt: VisualPrompt
-  visualPromptStatus: 'provider'
+  visualPromptStatus: 'provider' | 'completion' | 'fallback'
 }
 
 // ─────────────────────────────────────────────
@@ -140,6 +142,8 @@ export function getLateralThinkingSystemPrompt(context?: LateralThinkingContext)
       - كثافة الاستعارة: ${voice.metaphorLevel}/10
       - الشدة الإبداعية: ${voice.intensity}/10
       - اكتب كل القيم النصية في JSON بعربية فصيحة وحيوية فقط، مع الحفاظ على أسماء العلامات التجارية كما هي.
+      - التزم بالحقائق المذكورة في موجز الطلب الحالي فقط. لا تخترع ميزات أو تقنيات أو صيغ خدمة أو عروض أو خصومات أو أرقام أو ادعاءات غير مذكورة.
+      - ذكر شيء في قائمة القيود على أنه ممنوع أو غير مؤكد لا يعني أنه مسموح أو حقيقة.
 ${trendBlock}${reworkBlock}
 أعد JSON فقط — بدون شرح.`
   }
@@ -149,14 +153,18 @@ Think SIDEWAYS, not forward.
 Archetype: ${archetype} (${archetypeCharacter.en})
 Tone: ${tone} | Formality: ${voice.formalLevel}/10 | Metaphor scale: ${voice.metaphorLevel}/10 | Intensity: ${voice.intensity}/10
 Write all natural-language JSON values in fluent English only.
+Use only facts and capabilities explicitly supplied in the current brief. Do not invent product/service features, QR/AR/VR, apps, dashboards, automation, hardware, offers, discounts, numbers, or performance claims. A prohibited or unknown item in the brief is not authorized.
 ${trendBlock}${reworkBlock}
 Return JSON only.`
 }
 
 export function appendUntrustedReferenceData(prompt: string, context: LateralThinkingContext): string {
+  const canonical = formatCanonicalContext(context.canonicalContext)
+  const grounding = formatStrategicGrounding(context.canonicalContext)
+  const withContext = [prompt, canonical, grounding].filter(Boolean).join('\n\n')
   return context.untrustedReferenceData?.trim()
-    ? `${prompt}\n\n${context.untrustedReferenceData}`
-    : prompt
+    ? `${withContext}\n\n${context.untrustedReferenceData}`
+    : withContext
 }
 
 async function generateJson<T extends object = Record<string, unknown>>(
@@ -173,7 +181,27 @@ async function generateJson<T extends object = Record<string, unknown>>(
     getLateralThinkingSystemPrompt({ ...context, useRealAI: true }),
     withGatewayTask(context.providerConfig, 'candidate-generation')
   )
-  const parsed = parseJsonObject<Record<string, unknown>>(response.text, label)
+  let parsed = parseJsonObject<Record<string, unknown>>(response.text, label)
+  const missingBefore = requiredFields.filter(field => {
+    const value = parsed[field]
+    return !(typeof value === 'string'
+      ? !!value.trim()
+      : Array.isArray(value)
+        ? value.length > 0
+        : !!value && typeof value === 'object')
+  })
+  if (missingBefore.length) {
+    try {
+      const completion = await context.provider.generateCreativeText(
+        `Complete only these missing JSON fields: ${missingBefore.join(', ')}.\nExisting partial response: ${JSON.stringify(parsed)}.\nOriginal request: ${prompt}\nReturn valid JSON only.`,
+        `${getLateralThinkingSystemPrompt({ ...context, useRealAI: true })}\n\nDo not add hardware or products not present in the brief.`,
+        withGatewayTask(context.providerConfig, 'candidate-generation'),
+      )
+      parsed = mergeCompletedFields(parsed, parseJsonObject<Record<string, unknown>>(completion.text, `${label} field completion`))
+    } catch {
+      // Existing-field fallbacks remain at stage-specific callers.
+    }
+  }
   for (const field of requiredFields) {
     const value = parsed[field]
     const valid = typeof value === 'string'
@@ -201,17 +229,41 @@ export async function generateProvocation(c: LateralThinkingContext): Promise<Pr
 }
 
 export async function generateAnalogies(c: LateralThinkingContext): Promise<AnalogyResult[]> {
+  const prompt = `Create original cross-domain analogies for this brief. Domain: ${c.domain}. Problem: ${c.problem}. Audience: ${c.target}.\nReturn JSON with an analogies array containing at least one object with non-empty string fields sourceField, sharedPrinciple, application, and metaphor.`
   const result = await generateJson<{ analogies: unknown[] }>(c, 'Analogy generation',
-    `Create original cross-domain analogies for this brief. Domain: ${c.domain}. Problem: ${c.problem}. Audience: ${c.target}.\nReturn JSON with an analogies array containing at least one object with non-empty string fields sourceField, sharedPrinciple, application, and metaphor.`,
+    prompt,
     ['analogies'])
-  if (!Array.isArray(result.analogies) || !result.analogies.length) throw new Error('Analogy generation: provider returned no analogies.')
-  for (const analogy of result.analogies) {
-    if (!analogy || typeof analogy !== 'object' || ['sourceField', 'sharedPrinciple', 'application', 'metaphor'].some(field => {
+  const isValidAnalogy = (analogy: unknown): analogy is AnalogyResult =>
+    !!analogy && typeof analogy === 'object' && ['sourceField', 'sharedPrinciple', 'application', 'metaphor'].every(field => {
       const value = (analogy as Record<string, unknown>)[field]
-      return typeof value !== 'string' || !value.trim()
-    })) {
-      throw new Error('Analogy generation: provider returned an invalid analogy.')
+      return typeof value === 'string' && !!value.trim()
+    })
+  if (!Array.isArray(result.analogies) || !result.analogies.length) {
+    throw new Error('Analogy generation: provider returned no analogies.')
+  }
+  if (!result.analogies.every(isValidAnalogy)) {
+    const completion = await c.provider!.generateCreativeText(
+      `Repair the malformed analogy output. Return a valid JSON object with an analogies array containing at least one object with non-empty string fields sourceField, sharedPrinciple, application, and metaphor. Use only this current brief context: ${c.problem}. Existing output: ${JSON.stringify(result.analogies)}.`,
+      `${getLateralThinkingSystemPrompt({ ...c, useRealAI: true })}\n\nReturn valid JSON only. Do not invent products, offers, or factual claims.`,
+      withGatewayTask(c.providerConfig, 'candidate-generation'),
+    )
+    try {
+      const repaired = parseJsonObject<{ analogies?: unknown[] }>(completion.text, 'Analogy field completion')
+      if (Array.isArray(repaired.analogies) && repaired.analogies.length && repaired.analogies.every(isValidAnalogy)) {
+        assertLanguageMatch(repaired, c.language || 'en', 'Analogy field completion')
+        return repaired.analogies
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unexpected completion error.'
+      console.warn(`Analogy field completion returned an invalid response; using a brief-derived fallback: ${message}`)
     }
+    const arabic = c.language === 'ar'
+    return [{
+      sourceField: arabic ? 'احتياج الجمهور المذكور' : 'The stated audience need',
+      sharedPrinciple: arabic ? 'تسهيل الاختيار دون إضافة وعود' : 'Make the choice clearer without adding promises',
+      application: arabic ? `ربط هذا المبدأ بالتحدي الحالي: ${c.problem}` : `Apply this principle to the current challenge: ${c.problem}`,
+      metaphor: arabic ? 'علامة طريق واضحة وسط خيارات متعددة' : 'A clear signpost among many choices',
+    }]
   }
   return result.analogies as AnalogyResult[]
 }
@@ -233,6 +285,143 @@ export async function generateConstraintReversal(c: LateralThinkingContext): Pro
   return await generateJson<ConstraintReversalResult>(c, 'Constraint-reversal generation',
     `Turn the constraint itself into a solution. Domain: ${c.domain}. Constraint: ${c.problem}. Audience: ${c.target}.${trend}\nReturn JSON with non-empty string fields constraint, reversal, opportunity, and insight.`,
     ['constraint', 'reversal', 'opportunity', 'insight']) as ConstraintReversalResult
+}
+
+async function recoverVisualPrompt(
+  concept: ConceptInput,
+  context: LateralThinkingContext,
+): Promise<{ prompt: VisualPrompt; status: 'completion' | 'fallback' }> {
+  const promptRequest = appendUntrustedReferenceData(
+    `Write only an English Midjourney visual prompt based on this campaign concept: ${JSON.stringify(concept)}. Use its visual notes and central idea as the creative direction. Do not invent products, features, props, or claims. Return JSON with a non-empty string field midjourneyPrompt.`,
+    context,
+  )
+
+  try {
+    const response = await context.provider.generateCreativeText(
+      promptRequest,
+      `${getLateralThinkingSystemPrompt({ ...context, language: 'en', useRealAI: true })}\n\nYou are a visual art director. Return valid JSON only, with an English midjourneyPrompt field.`,
+      withGatewayTask(context.providerConfig, 'utility'),
+    )
+    const parsed = parseJsonObject<Record<string, unknown>>(response.text, 'Visual prompt completion')
+    if (typeof parsed.midjourneyPrompt === 'string' && parsed.midjourneyPrompt.trim()) {
+      assertLanguageMatch(parsed.midjourneyPrompt, 'en', 'Visual prompt completion')
+      return { prompt: createVisualPrompt(parsed.midjourneyPrompt.trim()), status: 'completion' }
+    }
+    console.warn('Visual prompt completion omitted midjourneyPrompt; using a grounded fallback.')
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unexpected completion error.'
+    console.warn(`Visual prompt completion failed; using a grounded fallback: ${message}`)
+  }
+
+  return {
+    prompt: createVisualPrompt(
+      'Cinematic advertising image guided by the supplied campaign visual notes and central idea; authentic human moment, natural lighting, realistic textures, clear composition, no text, no unsupported product features.',
+    ),
+    status: 'fallback',
+  }
+}
+
+function createVisualPrompt(midjourneyPrompt: string): VisualPrompt {
+  return {
+    midjourneyPrompt,
+    negativePrompt: 'unsupported claims, invented products or features, text overlays',
+    styleKeywords: ['cinematic', 'authentic', 'natural light'],
+    colorPalette: ['#F5F1E8', '#53635A', '#C49A6C'],
+    mood: 'Grounded and human',
+    aspectRatio: '16:9',
+    version: 'schema-recovery',
+    trendInfluence: 'No trend-specific visual influence used.',
+  }
+}
+
+export function createGroundedLateralFallback(
+  context: Pick<LateralThinkingContext, 'domain' | 'problem' | 'target' | 'canonicalContext'>,
+  language: 'en' | 'ar',
+): LateralThinkingOutput {
+  const canonical = context.canonicalContext
+  const challenge = canonical?.challenge[0] || canonical?.jtbd[0] || context.problem
+  const audience = canonical?.audience[0] || context.target
+  const sourceDetails = formatGroundedSourceFacts(canonical) || `${challenge} ${audience}`
+  const arabic = language === 'ar'
+  const grounded = arabic
+    ? 'الاستجابة مستندة فقط إلى تفاصيل الموجز الحالي.'
+    : 'This response uses only details stated in the current brief.'
+  const visual = arabic
+    ? `تصوير تحريري للسياق المذكور في الموجز: ${sourceDetails}`
+    : `Editorial visualization of the context stated in the brief: ${sourceDetails}`
+  const voices: AgentVoice[] = arabic
+    ? [
+        { agent: 'Creative Rebel', stance: 'إعادة صياغة التحدي', sharpCritique: 'التزم بالحقائق المذكورة', contribution: grounded },
+        { agent: 'Strategy Master', stance: 'الحفاظ على الصلة', sharpCritique: 'لا تضف وعوداً', contribution: grounded, trendAngle: '', liveEventCite: '' },
+        { agent: 'Picky Client', stance: 'طلب الوضوح', sharpCritique: 'استخدم تفاصيل الموجز', contribution: grounded },
+      ]
+    : [
+        { agent: 'Creative Rebel', stance: 'Reframe the brief', sharpCritique: 'Use only stated facts', contribution: grounded },
+        { agent: 'Strategy Master', stance: 'Protect relevance', sharpCritique: 'Add no promises', contribution: grounded, trendAngle: '', liveEventCite: '' },
+        { agent: 'Picky Client', stance: 'Ask for clarity', sharpCritique: 'Use the supplied details', contribution: grounded },
+      ]
+
+  return {
+    provocation: {
+      provocation: grounded,
+      reversal: challenge,
+      opportunity: grounded,
+      creativeInsight: challenge,
+    },
+    analogies: [{
+      sourceField: arabic ? 'التحدي المذكور' : 'The stated challenge',
+      sharedPrinciple: grounded,
+      application: challenge,
+      metaphor: arabic ? 'توضيح الاختيار المذكور' : 'Clarifying the stated choice',
+    }],
+    randomStimulus: {
+      randomWord: arabic ? 'الاختيار' : 'Choice',
+      forcedConnection: challenge,
+      visualMetaphor: grounded,
+      unexpectedAngle: audience,
+    },
+    oppositeThinking: {
+      extremePositive: audience,
+      extremeNegative: challenge,
+      desirableMiddle: grounded,
+      paradox: challenge,
+    },
+    constraintReversal: {
+      constraint: challenge,
+      reversal: grounded,
+      opportunity: audience,
+      insight: challenge,
+    },
+    synthesizedInsight: grounded,
+    creativeBreakthrough: challenge,
+    agentDebate: {
+      voices,
+      conflictPoint: challenge,
+      resolution: grounded,
+      debateSummary: grounded,
+      trendConnection: grounded,
+      liveEventUsed: '',
+      finalMasterpiece: {
+        headline: canonical?.brandOrProduct[0] || (arabic ? 'فكرة مستندة إلى الموجز' : 'Brief-grounded idea'),
+        tagline: challenge,
+        coreIdea: sourceDetails,
+        emotionalTruth: grounded,
+        creativeDevice: grounded,
+        visualNotes: visual,
+      },
+    },
+    visualPrompt: {
+      midjourneyPrompt: visual,
+      negativePrompt: arabic ? 'ادعاءات غير مذكورة' : 'Unsupported claims or details',
+      styleKeywords: arabic ? ['تحريري', 'واقعي', 'واضح'] : ['editorial', 'realistic', 'clear'],
+      colorPalette: ['#F5F1E8', '#53635A', '#C49A6C'],
+      mood: arabic ? 'واقعي' : 'Grounded',
+      aspectRatio: '16:9',
+      version: 'grounded-fallback',
+      trendInfluence: grounded,
+    },
+    visualPromptStatus: 'fallback',
+  }
 }
 
 // ─────────────────────────────────────────────
@@ -338,27 +527,56 @@ export async function synthesizeLateralThinking(
     parentSignal?.removeEventListener('abort', abortFromParent)
   }
 
-  const synthesis = await generateJson<{ synthesizedInsight: string; creativeBreakthrough: string }>(
-    taskContext,
-    'Insight synthesis',
-    `Synthesize these five lateral-thinking outputs into one coherent strategic insight and one original creative breakthrough: ${JSON.stringify({ provocation, analogies, randomStimulus, oppositeThinking, constraintReversal })}.\nReturn JSON with non-empty string fields synthesizedInsight and creativeBreakthrough.`,
-    ['synthesizedInsight', 'creativeBreakthrough']
-  )
+  let synthesis: { synthesizedInsight: string; creativeBreakthrough: string }
+  try {
+    synthesis = await generateJson<{ synthesizedInsight: string; creativeBreakthrough: string }>(
+      taskContext,
+      'Insight synthesis',
+      `Synthesize these five lateral-thinking outputs into one coherent strategic insight and one original creative breakthrough: ${JSON.stringify({ provocation, analogies, randomStimulus, oppositeThinking, constraintReversal })}.\nReturn JSON with non-empty string fields synthesizedInsight and creativeBreakthrough.`,
+      ['synthesizedInsight', 'creativeBreakthrough']
+    )
+  } catch {
+    const analogy = analogies[0]?.metaphor || 'a distinct strategic mechanism'
+    const opportunity = provocation?.opportunity || constraintReversal?.opportunity || 'a clear differentiated response'
+    synthesis = {
+      synthesizedInsight: `Resolve the brief through ${analogy}, turning ${opportunity} into a coherent strategic position grounded in the supplied challenge.`,
+      creativeBreakthrough: provocation?.creativeInsight || constraintReversal?.insight || `Transform the brief's central tension through ${analogy}.`,
+    }
+  }
 
   const raw = { provocation, analogies, randomStimulus, oppositeThinking, constraintReversal, ...synthesis }
 
   const agentDebate = await runAgentDebate(raw, taskContext)
 
   const mp = agentDebate.finalMasterpiece
-  const visualPrompt = await generateVisualPrompt(
-    { title: mp.headline, tagline: mp.tagline, coreIdea: mp.coreIdea, visualNotes: mp.visualNotes, emotionalArc: mp.emotionalTruth },
-    taskContext
-  )
+  const visualConcept = {
+    title: mp.headline,
+    tagline: mp.tagline,
+    coreIdea: mp.coreIdea,
+    visualNotes: mp.visualNotes,
+    emotionalArc: mp.emotionalTruth,
+  }
+  let visualPrompt: VisualPrompt
+  let visualPromptStatus: LateralThinkingOutput['visualPromptStatus'] = 'provider'
+  try {
+    visualPrompt = await generateVisualPrompt(visualConcept, taskContext)
+  } catch (error) {
+    if (!(error instanceof Error) || !error.message.startsWith('Visual prompt generation:')) throw error
+    const recovered = await recoverVisualPrompt(visualConcept, taskContext)
+    visualPrompt = recovered.prompt
+    visualPromptStatus = recovered.status
+  }
 
-  return {
+  const output: LateralThinkingOutput = {
     ...raw,
     agentDebate,
     visualPrompt,
-    visualPromptStatus: 'provider',
+    visualPromptStatus,
   }
+  const groundingViolations = findGroundingViolations(taskContext.canonicalContext, JSON.stringify(output))
+  if (groundingViolations.length) {
+    console.warn(`Insight generation contained unsupported content; replacing it with a brief-derived response: ${groundingViolations.join(', ')}`)
+    return createGroundedLateralFallback(taskContext, language)
+  }
+  return output
 }

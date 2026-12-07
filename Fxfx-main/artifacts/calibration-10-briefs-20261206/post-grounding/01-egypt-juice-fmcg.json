@@ -1,0 +1,30 @@
+{
+  "file": "01-egypt-juice-fmcg.json",
+  "industry": "FMCG - Juice",
+  "market": "Egypt",
+  "language": "ar",
+  "brief": "العميل: شركة مصرية تنتج عصائر فاكهة معبأة بأحجامها الحالية.\nالمهمة: ابتكار فكرة تواصل تقرّب العصير من لحظات اللمة اليومية.\nالتحدي: المستهلك يختار بسرعة من الرف، ويرى علامات العصير متقاربة في الطعم والسعر.\nالجمهور: أسر شابة وأمهات وآباء في القاهرة والمنصورة، مع أطفال في سن المدرسة.\nتحول الجمهور: يهتمون بالاختيارات التي تناسب البيت، لكنهم أصبحوا أكثر تدقيقاً في مصروف الأسبوع.\nالسوق: المنافسة تشمل علامات العصير المحلية والمستوردة ومشروبات الفاكهة البديلة.\nالحقائق: لا توجد معلومات موثقة عن نسبة الفاكهة أو فوائد صحية أو مكونات محددة.\nالقيود: لا تخترع نكهة أو عبوة أو عرضاً أو فائدة صحية. استخدم لغة مصرية طبيعية، وقدم فكرة قابلة للتنفيذ على السوشيال ونقطة البيع.",
+  "httpStatus": 502,
+  "response": {
+    "error": "OpenRouter is temporarily unavailable.",
+    "code": "PROVIDER_REQUEST_FAILED",
+    "provider": "OpenRouter"
+  },
+  "attemptHistory": [
+    {
+      "attempt": 1,
+      "httpStatus": 502,
+      "error": "OpenRouter request failed (HTTP 402)."
+    },
+    {
+      "attempt": 2,
+      "httpStatus": 502,
+      "error": "OpenRouter request failed (HTTP 402)."
+    },
+    {
+      "attempt": 3,
+      "httpStatus": 502,
+      "error": "OpenRouter is temporarily unavailable."
+    }
+  ]
+}

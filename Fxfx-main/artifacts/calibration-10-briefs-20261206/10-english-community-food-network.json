@@ -1,0 +1,499 @@
+{
+  "file": "10-english-community-food-network.json",
+  "industry": "Nonprofit / Community Services",
+  "market": "English-speaking market",
+  "language": "en",
+  "brief": "Client: A local nonprofit coordinating community food-pantry locations and volunteer shifts.\nTask: Encourage more residents to volunteer for a scheduled shift or share accurate information about pantry locations.\nChallenge: People may want to help but are unsure what is useful, while community organizations need practical support rather than one-time attention.\nAudience: Residents, local employers, and community groups in the metro area.\nAudience shift: People increasingly look for concrete ways to contribute locally, but have limited time and want clear expectations.\nCompetition: Other causes competing for volunteer time and charitable attention.\nKnown facts: No impact totals, eligibility rules, opening hours, or donation requirements are supplied.\nConstraints: Do not invent impact statistics, pantry locations, hours, eligibility rules, or donation outcomes. Use respectful language and a direct, realistic call to action.",
+  "httpStatus": 200,
+  "response": {
+    "brief": "Client: A local nonprofit coordinating community food-pantry locations and volunteer shifts.\nTask: Encourage more residents to volunteer for a scheduled shift or share accurate information about pantry locations.\nChallenge: People may want to help but are unsure what is useful, while community organizations need practical support rather than one-time attention.\nAudience: Residents, local employers, and community groups in the metro area.\nAudience shift: People increasingly look for concrete ways to contribute locally, but have limited time and want clear expectations.\nCompetition: Other causes competing for volunteer time and charitable attention.\nKnown facts: No impact totals, eligibility rules, opening hours, or donation requirements are supplied.\nConstraints: Do not invent impact statistics, pantry locations, hours, eligibility rules, or donation outcomes. Use respectful language and a direct, realistic call to action.",
+    "insight": {
+      "mainInsight": "Launch the “Paperclip Pulse” platform – a digital community board where each pledged volunteer hour appears as a bright virtual paperclip. The growing chain of clips visualises the pantry’s staffing health in real time; when a clip turns red, a push notification nudges the next available volunteer to fill the gap. Employers can sponsor clips, and every completed hour earns a badge that lights up the board, turning an ordinary sign‑up into a shared, gamified moment of collective impact while never revealing specific locations or hours.",
+      "lateralThinkingBreakdown": {
+        "provocation": {
+          "provocation": "What if the real barrier isn’t a lack of willingness, but our insistence on assigning a fixed shift before anyone knows what truly matters?",
+          "reversal": "Instead of demanding a specific time slot, let people pledge a flexible “help‑hour” that we allocate to the most urgent pantry task at the moment it’s needed.",
+          "opportunity": "Build a simple online “Shift‑Swap” hub where volunteers commit a block of time and receive a brief, concrete task description that matches current pantry needs, giving them clear expectations and immediate impact.",
+          "creativeInsight": "Introduce a community‑wide “One‑Hour‑Impact” badge system: each hour volunteered earns a digital badge that residents can share, and local employers can showcase collective badge counts, turning vague good intentions into a tangible, recognizable contribution. Visit our website to claim your first help‑hour badge today."
+        },
+        "analogies": [
+          {
+            "sourceField": "A neighborhood watch schedule where each resident knows the exact block and time they are responsible for patrolling",
+            "sharedPrinciple": "Clear, predictable assignments empower participants to act confidently and keep the system running smoothly.",
+            "application": "Give volunteers a simple roster that shows the specific pantry location, date, and shift length so they know exactly how to help and can fit it into their busy lives.",
+            "metaphor": "Volunteering for a food‑pantry — as the precise for‑ ‑ ​ ​   ​      "
+          }
+        ],
+        "randomStimulus": {
+          "randomWord": "paperclip",
+          "forcedConnection": "Just as a paperclip holds loose sheets together, a single volunteer shift can hold together the flow of food to families, turning a small, ordinary act into a vital link in the pantry network.",
+          "visualMetaphor": "Imagine a line of paperclips stretched across a table, each one representing a scheduled volunteer; together they form a sturdy chain that keeps the pantry’s shelves stocked and the community fed.",
+          "unexpectedAngle": "Treat each volunteer sign‑up like placing a paperclip in a shared notebook—simple, quick, and instantly visible to everyone, showing how many hands are already holding the effort together and inviting others to add their own clip."
+        },
+        "oppositeThinking": {
+          "extremePositive": "A bustling, well‑organized volunteer network springs up overnight: every resident, employer, and community group instantly knows exactly which pantry needs help, signs up for a shift that fits their schedule, and feels confident that their contribution is making a measurable difference. The nonprofit receives a flood of precise, real‑time location updates, and pantry shelves never run low because assistance is perfectly timed and continuously coordinated.",
+          "extremeNegative": "Confusion and apathy spread as people scramble to help but receive vague, generic pleas that leave them guessing. Volunteers turn up at the wrong times, share outdated pantry addresses, and the nonprofits are left with a constant stream of one‑off visits that never align with real needs. Shelves remain empty, staff are overwhelmed by misinformation, and the community loses trust in the organization’s ability to channel aid effectively.",
+          "desirableMiddle": "Create a simple, repeatable system that lets residents, employers and the w­ w ​ ​  …",
+          "paradox": "While  ..."
+        },
+        "constraintReversal": {
+          "constraint": "People want to help but don’t know which tasks are most useful, and community organizations need ongoing, practical assistance rather than one‑off attention, while we cannot reference specific impact numbers, pantry locations, hours, or eligibility rules.",
+          "reversal": "Instead of viewing the lack of detail as a barrier, we treat it as a chance to provide clear, step‑by‑step guidance that tells volunteers exactly what is needed and when, turning uncertainty into a simple checklist of actionable tasks.",
+          "opportunity": "Create a “quick‑commit” volunteer portal that lists generic task categories (e.g., sorting donations, packing boxes, greeting visitors) with estimated time blocks, allowing residents, employers, and groups to sign up for shifts that fit their schedule and receive a brief orientation checklist before they start.",
+          "insight": "When people have limited time, they will engage if the expectation is concrete, time‑boxed, and presented as a repeatable contribution rather than a vague “help out sometime.”"
+        },
+        "synthesizedInsight": "When volunteers are faced with vague, open‑ended requests they default to inaction; the real obstacle is not a lack of goodwill‑ness — it is the absence of a simple, concrete promise‑to‑help ‑ a ‑  \nt…",
+        "creativeBreakive...": "...",
+        "creativeBreakthrough": "Launch the “Paperclip Pulse” platform – a digital community board where each pledged volunteer hour appears as a bright virtual paperclip. The growing chain of clips visualises the pantry’s staffing health in real time; when a clip turns red, a push notification nudges the next available volunteer to fill the gap. Employers can sponsor clips, and every completed hour earns a badge that lights up the board, turning an ordinary sign‑up into a shared, gamified moment of collective impact while never revealing specific locations or hours.",
+        "agentDebate": {
+          "voices": [
+            {
+              "agent": "Creative Rebel",
+              "stance": "Embrace chaotic paperclip frenzy",
+              "sharpCritique": "Too corporate, stifles imagination",
+              "contribution": "Launch Paperclip Pulse, gamify sign‑ups"
+            },
+            {
+              "agent": "Strategy Master",
+              "stance": "Data‑driven, clear micro‑commitments win",
+              "sharpCritique": "Rebel ideas lack measurable metrics",
+              "contribution": "Use concrete hour badges, sponsor clips",
+              "trendAngle": "Micro‑volunteering surge in urban markets",
+              "liveEventCite": ""
+            },
+            {
+              "agent": "Picky Client",
+              "stance": "Need brand safety, no flashy clutter",
+              "sharpCritique": "Paperclips look gimmicky, not serious",
+              "contribution": "Require simple sign‑up form, no buzz"
+            }
+          ],
+          "conflictPoint": "Fun gamification vs. professional seriousness",
+          "resolution": "Blend paperclip visual with plain form",
+          "debateSummary": "Game meets clarity; volunteers see simple promises",
+          "trendConnection": "Micro‑commitment trend fuels digital badge adoption",
+          "liveEventUsed": "",
+          "finalMasterpiece": {
+            "headline": "Paperclip Pulse: Volunteer in One Click",
+            "tagline": "Clip, badge, impact—simple",
+            "coreIdea": "Visual paperclip chain signals concrete help",
+            "emotionalTruth": "People want visible, bite‑size contribution",
+            "creativeDevice": "Digital paperclip board with red‑alert badges",
+            "visualNotes": "Bright clips line, red flash triggers notification"
+          }
+        },
+        "visualPrompt": {
+          "midjourneyPrompt": "A close‑up of a bright metallic paperclip chain lying on a light‑colored wooden table, illuminated by natural daylight from a side window, one clip glowing with a subtle red pulse as if sending a notification, a casual hand reaching to tap a digital badge on a smartphone screen, captured in candid documentary style with a 35mm lens, shallow depth of field, crisp metal texture and soft wood grain, warm color temperature, conveying an optimistic and purposeful mood",
+          "negativePrompt": "no illustration, no cartoon style, no neon colors, no dark or moody lighting, no cluttered background, no text overlays, no oversaturation, no fantasy elements, no artificial studio lighting",
+          "mood": "optimistic and purposeful",
+          "version": "v5",
+          "trendInfluence": "documentary photography trend",
+          "styleKeywords": [
+            "documentary",
+            "natural daylight",
+            "candid",
+            "everyday hero",
+            "minimalist"
+          ],
+          "colorPalette": [
+            "#FF6B6B",
+            "#FFD166",
+            "#FFFFFF",
+            "#4A90E2",
+            "#F5F5F5"
+          ],
+          "aspectRatio": "16:9"
+        },
+        "visualPromptStatus": "provider"
+      },
+      "constraints": [
+        "People may want to help but are unsure what is useful, while community organizations need practical support rather than one-time attention. | No impact totals, eligibility rules, opening hours, or donation requirements are supplied. | Do not invent impact statistics, pantry locations, hours, eligibility rules, or donation outcomes. Use respectful language and a direct, realistic call to action."
+      ],
+      "opportunities": [
+        "Build a simple online “Shift‑Swap” hub where volunteers commit a block of time and receive a brief, concrete task description that matches current pantry needs, giving them clear expectations and immediate impact.",
+        "Volunteering for a food‑pantry — as the precise for‑ ‑ ​ ​   ​      ",
+        "Treat each volunteer sign‑up like placing a paperclip in a shared notebook—simple, quick, and instantly visible to everyone, showing how many hands are already holding the effort together and inviting others to add their own clip.",
+        "Create a simple, repeatable system that lets residents, employers and the w­ w ​ ​  …"
+      ],
+      "metaphoricFraming": "Volunteering for a food‑pantry — as the precise for‑ ‑ ​ ​   ​      ",
+      "emotionalTruth": "While  ...",
+      "canonicalContext": {
+        "rawBrief": "Client: A local nonprofit coordinating community food-pantry locations and volunteer shifts.\nTask: Encourage more residents to volunteer for a scheduled shift or share accurate information about pantry locations.\nChallenge: People may want to help but are unsure what is useful, while community organizations need practical support rather than one-time attention.\nAudience: Residents, local employers, and community groups in the metro area.\nAudience shift: People increasingly look for concrete ways to contribute locally, but have limited time and want clear expectations.\nCompetition: Other causes competing for volunteer time and charitable attention.\nKnown facts: No impact totals, eligibility rules, opening hours, or donation requirements are supplied.\nConstraints: Do not invent impact statistics, pantry locations, hours, eligibility rules, or donation outcomes. Use respectful language and a direct, realistic call to action.",
+        "brandOrProduct": [
+          "A local nonprofit coordinating community food-pantry locations and volunteer shifts."
+        ],
+        "jtbd": [
+          "Encourage more residents to volunteer for a scheduled shift or share accurate information about pantry locations."
+        ],
+        "challenge": [
+          "People may want to help but are unsure what is useful, while community organizations need practical support rather than one-time attention."
+        ],
+        "audience": [
+          "Residents, local employers, and community groups in the metro area."
+        ],
+        "audienceShift": [
+          "People increasingly look for concrete ways to contribute locally, but have limited time and want clear expectations."
+        ],
+        "marketSituation": [],
+        "competition": [
+          "Other causes competing for volunteer time and charitable attention."
+        ],
+        "history": [],
+        "background": [],
+        "mandatoryConstraints": [
+          "No impact totals, eligibility rules, opening hours, or donation requirements are supplied.",
+          "Do not invent impact statistics, pantry locations, hours, eligibility rules, or donation outcomes. Use respectful language and a direct, realistic call to action."
+        ]
+      },
+      "creativeMethod": "Provocation + Analogies + Random Stimulus + Opposite Thinking + Constraint Reversal",
+      "evidenceReferences": []
+    },
+    "concept": {
+      "title": "Paperclip Pulse – The Community Volunteer Chain",
+      "tagline": "One click, a shared shift, a visible pulse of help.",
+      "coreIdea": "A lightweight web‑based board turns every pledged volunteer hour into a bright virtual paperclip. The growing chain shows the pantry’s staffing health in real time; when a clip turns red, an automatic, friendly nudge invites the next available resident to fill the gap. Employers can sponsor clips, and each completed hour unlocks a simple badge that lights up the board, turning an anonymous shift into a shared moment of collective support without ever revealing pantry locations or hours.",
+      "visualNotes": "Clean, warm‑toned UI that mimics a physical corkboard. Paperclips appear as glossy, colored icons linked in a horizontal line that expands as more volunteers sign up. Red clips pulse subtly to signal urgency. Badges sit above the chain as small stars that fade in when earned. A subtle background illustration of a neighborhood street ties the digital experience to the local community.",
+      "creativeDevice": "Metaphorical use of the paperclip as a connective link – each small, everyday object represents a single hour of help, yet together they form an unmistakable chain that everyone can see and touch virtually.",
+      "emotionalArc": "Uncertainty → Clarity: The user moves from “I’m not sure what I can do” to seeing a concrete slot. Isolation → Belonging: Seeing the chain grow makes the volunteer feel part of a larger, visible effort. Anticipation → Satisfaction: The red‑clip nudge prompts action, and the badge reward confirms contribution.",
+      "targetParadox": "People want to help but fear their effort will be invisible; the concept makes every minute of help instantly visible, turning the fear of insignificance into a source of pride.",
+      "lateralThinkingTechniques": [
+        "Reversal – Turn a missing volunteer slot (a problem) into a red paperclip that actively asks for help.",
+        "Constraint Removal – Eliminate the need to know exact pantry locations or shift times before signing up.",
+        "Analogical Mapping – Use the everyday paperclip to symbolize a link in a community chain.",
+        "Forced Connection – Pair volunteer hours with employer sponsorship, linking personal time to corporate goodwill.",
+        "Visual Amplification – Convert abstract staffing data into a simple, growing line of icons that anyone can read at a glance."
+      ],
+      "evidenceReferences": [],
+      "canonicalContext": {
+        "rawBrief": "Client: A local nonprofit coordinating community food-pantry locations and volunteer shifts.\nTask: Encourage more residents to volunteer for a scheduled shift or share accurate information about pantry locations.\nChallenge: People may want to help but are unsure what is useful, while community organizations need practical support rather than one-time attention.\nAudience: Residents, local employers, and community groups in the metro area.\nAudience shift: People increasingly look for concrete ways to contribute locally, but have limited time and want clear expectations.\nCompetition: Other causes competing for volunteer time and charitable attention.\nKnown facts: No impact totals, eligibility rules, opening hours, or donation requirements are supplied.\nConstraints: Do not invent impact statistics, pantry locations, hours, eligibility rules, or donation outcomes. Use respectful language and a direct, realistic call to action.",
+        "brandOrProduct": [
+          "A local nonprofit coordinating community food-pantry locations and volunteer shifts."
+        ],
+        "jtbd": [
+          "Encourage more residents to volunteer for a scheduled shift or share accurate information about pantry locations."
+        ],
+        "challenge": [
+          "People may want to help but are unsure what is useful, while community organizations need practical support rather than one-time attention."
+        ],
+        "audience": [
+          "Residents, local employers, and community groups in the metro area."
+        ],
+        "audienceShift": [
+          "People increasingly look for concrete ways to contribute locally, but have limited time and want clear expectations."
+        ],
+        "marketSituation": [],
+        "competition": [
+          "Other causes competing for volunteer time and charitable attention."
+        ],
+        "history": [],
+        "background": [],
+        "mandatoryConstraints": [
+          "No impact totals, eligibility rules, opening hours, or donation requirements are supplied.",
+          "Do not invent impact statistics, pantry locations, hours, eligibility rules, or donation outcomes. Use respectful language and a direct, realistic call to action."
+        ]
+      },
+      "generation": {
+        "mode": "provider-response",
+        "providers": [
+          "Groq",
+          "OpenRouter"
+        ],
+        "models": [
+          "openai/gpt-oss-120b"
+        ],
+        "calls": [
+          {
+            "requestId": "a5860e39-929d-4dd2-8506-428be9bb9e59",
+            "provider": "Groq",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "8b43c6f7-8fe5-48e8-9766-f66d8e772dae",
+            "provider": "Groq",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "07a267c2-3712-4d9c-a1c6-42e66621ba2c",
+            "provider": "Groq",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "b8be1e7a-3de4-40f6-885e-a32bab9da951",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "611bdeb8-4618-4893-b71f-a63dacf3873e",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "1c66e56e-2594-430c-abe5-eed53b51e2eb",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "01df282d-f6e3-4635-aa9f-fbf07abab5d0",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "1452c65e-5747-4a04-8955-e491f74e5a13",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "657988bb-145d-4084-ad13-3e5360ff69d5",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "utility"
+          },
+          {
+            "requestId": "74decc2a-4e20-4b70-b83b-9dc781c5c173",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "bb39a085-793b-43e3-9c6c-10fd8c0df509",
+            "provider": "Groq",
+            "model": "openai/gpt-oss-120b",
+            "task": "final-artifact"
+          }
+        ]
+      }
+    },
+    "script": {
+      "script": "FADE IN:\n\nEXT. CITY STREET – DAY – A diverse group of residents walk past a modest community board on a lamppost. The board glows with tiny paperclip icons, each a soft blue.\n\nBEAT 1 – RECOGNITION:\nA young mother, LISA, stops, eyes the board. A red paperclip flashes, pulsing.\nLISA (to herself): \"Looks like they need help right now.\"\nShe pulls out her phone, taps the board. The red clip turns blue as her name appears.\n\nBEAT 2 – TRANSFORMATION:\nCUT TO:\nINT. LIVING ROOM – MOMENTS LATER – Lisa’s phone shows a simple confirmation: \"Your shift is scheduled. Badge earned: ‘First Clip.’\" A small badge icon lights up.\nShe smiles, then shares the link with a coworker on a messaging app. The coworker’s screen shows the same board, a new paperclip appears.\n\nBEAT 3 – ARRIVAL:\nCUT TO:\nINT. COMMUNITY PANTRY – DAY – Volunteers, including Lisa and her coworker, arrive, each greeted by a coordinator who points to a station.\nThe board in the background now glows brighter, a growing chain of blue clips.\nCOORDINATOR (warmly): \"Thanks for joining the chain. Every clip keeps the pantry running.\"\n\nSUPER: \"Visit the volunteer board. One click. One shift. Join the pulse.\"\nFADE OUT.",
+      "beats": [
+        "recognition",
+        "transformation",
+        "arrival"
+      ],
+      "cameraLanguage": "Steady handheld shots capture everyday realism; close-ups on the glowing paperclip board emphasize the subtle digital pulse, while medium shots show ordinary people stepping into volunteer roles, creating an inclusive, grounded visual tone.",
+      "narrativeStrategy": "Show the problem through a simple visual cue, then illustrate the easy action and its ripple effect, ending with the tangible result of community support, using a clear three‑beat structure that mirrors the audience’s desire for concrete, time‑friendly involvement.",
+      "emotionalTurning": "From uncertainty to confidence as the red alert becomes a personal commitment, then to shared pride when the volunteer chain visibly grows, reinforcing the feeling that a small, clear action makes a real difference.",
+      "lateralThinkingTechniques": [
+        "Constraint reversal – turning the lack of information into a visual cue (red paperclip) that guides action",
+        "Analogical thinking – using a paperclip chain as a metaphor for volunteer support",
+        "Simplification – reducing scheduling to a single click on a board"
+      ],
+      "evidenceReferences": [],
+      "canonicalContext": {
+        "rawBrief": "Client: A local nonprofit coordinating community food-pantry locations and volunteer shifts.\nTask: Encourage more residents to volunteer for a scheduled shift or share accurate information about pantry locations.\nChallenge: People may want to help but are unsure what is useful, while community organizations need practical support rather than one-time attention.\nAudience: Residents, local employers, and community groups in the metro area.\nAudience shift: People increasingly look for concrete ways to contribute locally, but have limited time and want clear expectations.\nCompetition: Other causes competing for volunteer time and charitable attention.\nKnown facts: No impact totals, eligibility rules, opening hours, or donation requirements are supplied.\nConstraints: Do not invent impact statistics, pantry locations, hours, eligibility rules, or donation outcomes. Use respectful language and a direct, realistic call to action.",
+        "brandOrProduct": [
+          "A local nonprofit coordinating community food-pantry locations and volunteer shifts."
+        ],
+        "jtbd": [
+          "Encourage more residents to volunteer for a scheduled shift or share accurate information about pantry locations."
+        ],
+        "challenge": [
+          "People may want to help but are unsure what is useful, while community organizations need practical support rather than one-time attention."
+        ],
+        "audience": [
+          "Residents, local employers, and community groups in the metro area."
+        ],
+        "audienceShift": [
+          "People increasingly look for concrete ways to contribute locally, but have limited time and want clear expectations."
+        ],
+        "marketSituation": [],
+        "competition": [
+          "Other causes competing for volunteer time and charitable attention."
+        ],
+        "history": [],
+        "background": [],
+        "mandatoryConstraints": [
+          "No impact totals, eligibility rules, opening hours, or donation requirements are supplied.",
+          "Do not invent impact statistics, pantry locations, hours, eligibility rules, or donation outcomes. Use respectful language and a direct, realistic call to action."
+        ]
+      },
+      "generation": {
+        "mode": "provider-response",
+        "providers": [
+          "Groq",
+          "OpenRouter"
+        ],
+        "models": [
+          "openai/gpt-oss-120b"
+        ],
+        "calls": [
+          {
+            "requestId": "a5860e39-929d-4dd2-8506-428be9bb9e59",
+            "provider": "Groq",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "8b43c6f7-8fe5-48e8-9766-f66d8e772dae",
+            "provider": "Groq",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "07a267c2-3712-4d9c-a1c6-42e66621ba2c",
+            "provider": "Groq",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "b8be1e7a-3de4-40f6-885e-a32bab9da951",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "611bdeb8-4618-4893-b71f-a63dacf3873e",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "1c66e56e-2594-430c-abe5-eed53b51e2eb",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "01df282d-f6e3-4635-aa9f-fbf07abab5d0",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "1452c65e-5747-4a04-8955-e491f74e5a13",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "657988bb-145d-4084-ad13-3e5360ff69d5",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "utility"
+          },
+          {
+            "requestId": "74decc2a-4e20-4b70-b83b-9dc781c5c173",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "bb39a085-793b-43e3-9c6c-10fd8c0df509",
+            "provider": "Groq",
+            "model": "openai/gpt-oss-120b",
+            "task": "final-artifact"
+          }
+        ]
+      }
+    },
+    "generation": {
+      "mode": "provider-response",
+      "providers": [
+        "Groq",
+        "OpenRouter"
+      ],
+      "models": [
+        "openai/gpt-oss-120b"
+      ],
+      "calls": [
+        {
+          "requestId": "a5860e39-929d-4dd2-8506-428be9bb9e59",
+          "provider": "Groq",
+          "model": "openai/gpt-oss-120b",
+          "task": "candidate-generation"
+        },
+        {
+          "requestId": "8b43c6f7-8fe5-48e8-9766-f66d8e772dae",
+          "provider": "Groq",
+          "model": "openai/gpt-oss-120b",
+          "task": "candidate-generation"
+        },
+        {
+          "requestId": "07a267c2-3712-4d9c-a1c6-42e66621ba2c",
+          "provider": "Groq",
+          "model": "openai/gpt-oss-120b",
+          "task": "candidate-generation"
+        },
+        {
+          "requestId": "b8be1e7a-3de4-40f6-885e-a32bab9da951",
+          "provider": "OpenRouter",
+          "model": "openai/gpt-oss-120b",
+          "task": "candidate-generation"
+        },
+        {
+          "requestId": "611bdeb8-4618-4893-b71f-a63dacf3873e",
+          "provider": "OpenRouter",
+          "model": "openai/gpt-oss-120b",
+          "task": "candidate-generation"
+        },
+        {
+          "requestId": "1c66e56e-2594-430c-abe5-eed53b51e2eb",
+          "provider": "OpenRouter",
+          "model": "openai/gpt-oss-120b",
+          "task": "candidate-generation"
+        },
+        {
+          "requestId": "01df282d-f6e3-4635-aa9f-fbf07abab5d0",
+          "provider": "OpenRouter",
+          "model": "openai/gpt-oss-120b",
+          "task": "candidate-generation"
+        },
+        {
+          "requestId": "1452c65e-5747-4a04-8955-e491f74e5a13",
+          "provider": "OpenRouter",
+          "model": "openai/gpt-oss-120b",
+          "task": "candidate-generation"
+        },
+        {
+          "requestId": "657988bb-145d-4084-ad13-3e5360ff69d5",
+          "provider": "OpenRouter",
+          "model": "openai/gpt-oss-120b",
+          "task": "utility"
+        },
+        {
+          "requestId": "74decc2a-4e20-4b70-b83b-9dc781c5c173",
+          "provider": "OpenRouter",
+          "model": "openai/gpt-oss-120b",
+          "task": "candidate-generation"
+        },
+        {
+          "requestId": "bb39a085-793b-43e3-9c6c-10fd8c0df509",
+          "provider": "Groq",
+          "model": "openai/gpt-oss-120b",
+          "task": "final-artifact"
+        }
+      ]
+    },
+    "pipelineStatus": "complete"
+  },
+  "attemptHistory": [
+    {
+      "httpStatus": 502,
+      "error": "Groq is temporarily unavailable.",
+      "at": "2026-12-06T22:50:56.834Z"
+    },
+    {
+      "httpStatus": 502,
+      "error": "Groq is temporarily unavailable.",
+      "at": "2026-12-06T22:56:51.514Z"
+    },
+    {
+      "httpStatus": 500,
+      "error": "Analogy generation: provider returned an invalid analogy.",
+      "at": "2026-12-06T22:58:05.082Z"
+    },
+    {
+      "httpStatus": 500,
+      "error": "Analogy generation: provider returned an invalid analogy.",
+      "at": "2026-12-06T22:58:54.647Z"
+    }
+  ]
+}

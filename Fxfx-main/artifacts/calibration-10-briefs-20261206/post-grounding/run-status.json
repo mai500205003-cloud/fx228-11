@@ -1,0 +1,62 @@
+{
+  "status": "blocked",
+  "reason": "The required single-brief sanity check returned HTTP 502 after the provider returned HTTP 402. The exact ten-brief batch was not started.",
+  "providerSetup": {
+    "selection": "auto",
+    "primary": "Groq",
+    "fallback": "OpenRouter",
+    "model": "openai/gpt-oss-120b"
+  },
+  "completedBriefs": 0,
+  "singleBriefSanityCheck": {
+    "file": "01-egypt-juice-fmcg.json",
+    "httpStatus": 502,
+    "pipelineStatus": null,
+    "providerError": "OpenRouter request failed (HTTP 402).",
+    "batchStarted": false,
+    "savedOutput": "single-brief-sanity.json"
+  },
+  "attemptedBriefs": [
+    {
+      "file": "01-egypt-juice-fmcg.json",
+      "httpStatus": 502,
+      "attempts": 3,
+      "errors": [
+        "OpenRouter request failed (HTTP 402).",
+        "OpenRouter request failed (HTTP 402).",
+        "OpenRouter is temporarily unavailable."
+      ]
+    },
+    {
+      "file": "02-egypt-restaurant.json",
+      "httpStatus": 502,
+      "attempts": 3,
+      "errors": [
+        "OpenRouter is temporarily unavailable.",
+        "OpenRouter is temporarily unavailable.",
+        "OpenRouter request failed (HTTP 402)."
+      ]
+    },
+    {
+      "file": "03-egypt-education.json",
+      "httpStatus": 502,
+      "attempts": 3,
+      "errors": [
+        "OpenRouter is temporarily unavailable.",
+        "OpenRouter is temporarily unavailable.",
+        "OpenRouter is temporarily unavailable."
+      ]
+    }
+  ],
+  "unattemptedBriefs": [
+    "04-egypt-culture-tourism.json",
+    "05-gulf-banking.json",
+    "06-gulf-real-estate.json",
+    "07-gulf-food-delivery.json",
+    "08-english-public-transit.json",
+    "09-english-outdoor-apparel.json",
+    "10-english-community-food-network.json"
+  ],
+  "afterGroundingQualityScores": null,
+  "baselineReport": "../evaluation-report.json"
+}

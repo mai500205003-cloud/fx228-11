@@ -31,16 +31,15 @@ test('truncated Concept JSON becomes an explicit provider-output error, never a 
   )
 })
 
-test('Concept JSON missing required fields is rejected as invalid provider output', async () => {
-  await assert.rejects(
-    mapConcept('A familiar routine can begin differently.', contextFor(JSON.stringify({
-      title: 'A different beginning',
-    }))),
-    error => {
-      assert.ok(error instanceof InvalidProviderOutputError)
-      assert.equal(error.status, 502)
-      assert.match(error.message, /omitted required field "tagline"/)
-      return true
-    },
-  )
+test('Concept JSON missing tagline and optional fields is healed deterministically', async () => {
+  const concept = await mapConcept('A familiar routine can begin differently.', contextFor(JSON.stringify({
+    title: 'A different beginning',
+  })))
+  assert.equal(concept.title, 'A different beginning')
+  assert.equal(concept.tagline, 'A response to the supplied brief')
+  assert.ok(concept.coreIdea.includes('A repetitive routine'))
+  assert.ok(concept.coreIdea.includes('A familiar routine can begin differently.'))
+  assert.ok(concept.visualNotes)
+  assert.ok(concept.emotionalArc)
+  assert.ok(concept.targetParadox)
 })

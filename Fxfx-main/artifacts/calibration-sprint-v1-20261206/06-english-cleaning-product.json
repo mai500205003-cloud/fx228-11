@@ -1,0 +1,445 @@
+{
+  "industry": "Cleaning Product",
+  "market": "English-speaking market",
+  "language": "en",
+  "brief": "Client: An established household cleaning brand with a standard floor-cleaning liquid.\nTask: Develop a campaign idea that gives the product a more distinctive role in everyday home care.\nChallenge: Shoppers often treat floor cleaners as interchangeable and choose mainly by price, while fragrance and the feeling of a cared-for home can create meaning.\nAudience: Busy parents and adult caregivers who share responsibility for keeping a home ready for daily life and visitors.\nAudience shift: They value a welcoming home but have less time for elaborate routines and greater scrutiny of household spending.\nCompetition: Major multinational cleaning brands, local brands, and lower-priced private labels.\nKnown facts: No new ingredients, fragrance variants, cleaning-performance claims, or formats are authorized by this brief.\nConstraints: Do not invent hardware, sensors, apps, SKUs, ingredients, or efficacy claims. Ground the work in routine, welcome, and the product as described. Keep it suitable for social and retail.",
+  "httpStatus": 200,
+  "response": {
+    "brief": "Client: An established household cleaning brand with a standard floor-cleaning liquid.\nTask: Develop a campaign idea that gives the product a more distinctive role in everyday home care.\nChallenge: Shoppers often treat floor cleaners as interchangeable and choose mainly by price, while fragrance and the feeling of a cared-for home can create meaning.\nAudience: Busy parents and adult caregivers who share responsibility for keeping a home ready for daily life and visitors.\nAudience shift: They value a welcoming home but have less time for elaborate routines and greater scrutiny of household spending.\nCompetition: Major multinational cleaning brands, local brands, and lower-priced private labels.\nKnown facts: No new ingredients, fragrance variants, cleaning-performance claims, or formats are authorized by this brief.\nConstraints: Do not invent hardware, sensors, apps, SKUs, ingredients, or efficacy claims. Ground the work in routine, welcome, and the product as described. Keep it suitable for social and retail.",
+    "insight": {
+      "mainInsight": "Turn the mop into a “welcome handshake.” Show a simple swipe that releases a gentle scent, then cut to a paper crane perched on the spotless floor, its wings catching the faint aroma. The copy reads: “One quick swipe. One quiet invitation. No extra cost, just a warm home.” The campaign lives on social as short, real‑talk videos where parents smile at the invisible pause before guests enter, proving you can stretch a budget and still make the house feel richer.",
+      "lateralThinkingBreakdown": {
+        "provocation": {
+          "provocation": "What if the cheapest bottle steals the feeling of a warm home?",
+          "reversal": "Buy the scent that pays you back in compliments, not the price tag.",
+          "opportunity": "Make the cleaner the shortcut to a welcoming home – a quick swipe, a familiar scent, a guest who feels cared for.",
+          "creativeInsight": "Treat each mop as a tiny welcome handshake; the product’s smell says ‘you’re invited’ before anyone says a word."
+        },
+        "analogies": [
+          {
+            "sourceField": "Seasoning in everyday cooking",
+            "sharedPrinciple": "A subtle ingredient that lifts a familiar dish without rewriting the recipe.",
+            "application": "Choosing a floor cleaner for its fragrance is like sprinkling a pinch of herb into a stew; the meal stays the same, but the scent tells a story of care.",
+            "metaphor": "The cleaner is the culinary herb that whispers, “welcome home,” while the food stays nourishing."
+          },
+          {
+            "sourceField": "Background music at a dinner party",
+            "sharedPrinciple": "A low‑key accompaniment that shapes mood without demanding attention.",
+            "application": "Picking a cleaner with a calming scent is like selecting soft piano notes for a gathering; the conversation stays front‑stage, but the atmosphere feels intentional.",
+            "metaphor": "The cleaner is the quiet piano that fills the room with hospitality, even as guests focus on each other."
+          },
+          {
+            "sourceField": "A well‑made pair of socks",
+            "sharedPrinciple": "A basic, functional item that becomes a tiny comfort ritual.",
+            "application": "Choosing a floor cleaner that leaves a fresh scent is like slipping on socks that hug your feet; the job is the same, yet the small pleasure signals that someone cares.",
+            "metaphor": "The cleaner is the soft sock that greets your soles after a long day, reminding you the house is looking out for you."
+          }
+        ],
+        "randomStimulus": {
+          "randomWord": "paper crane",
+          "forcedConnection": "Just as a paper crane is folded with intention, a floor cleaner can be the quiet act that folds comfort into a home, turning a routine swipe into a small, deliberate gesture of care.",
+          "visualMetaphor": "A child’s paper crane perched on a spotless floor, its wings catching a faint scent of fresh linen, suggesting the floor is a stage for gentle, unseen kindness.",
+          "unexpectedAngle": "Instead of selling the cleaner, highlight the moment when the house feels ‘ready’—the invisible pause before guests arrive, where the scent and shine are the unspoken welcome."
+        },
+        "oppositeThinking": {
+          "extremePositive": "Imagine every parent treating the floor cleaner like a signature scent. They pick it for the aroma, the feeling of a spa‑like home, and are willing to pay top dollar. The product becomes a status symbol of a cared‑for household.",
+          "extremeNegative": "Now picture shoppers only scanning the shelf for the lowest price. They ignore fragrance, ignore feeling, and see the cleaner as a generic commodity. The home feels functional but not welcoming.",
+          "desirableMiddle": "Show busy caregivers that they can choose the affordable cleaner and still enjoy a moment of pride. A short story shows a quick wipe, a hint of fresh scent, and a smile from a visitor. The message respects the budget while honoring the desire for a warm home.",
+          "paradox": "You can stretch the budget and still make the house feel richer."
+        },
+        "constraintReversal": {
+          "constraint": "Shoppers see floor cleaners as interchangeable and pick the cheapest, overlooking fragrance and the feeling of a cared‑for home.",
+          "reversal": "Turn the price‑only mindset into a win by showing that a modest‑priced bottle can also be the quiet source of a pleasant, welcoming scent.",
+          "opportunity": "Position the product as the budget‑friendly comfort cue – the same low cost, but with a subtle fragrance that says the home is cared for, without extra steps or expense.",
+          "insight": "Busy parents and caregivers want a warm, inviting home, but they have little time and watch every dollar; they’ll choose a cleaner that quietly delivers both cleanliness and a sense of care."
+        },
+        "synthesizedInsight": "Busy caregivers watch the price tag, yet they crave a home that feels ready to welcome. A modest‑priced cleaner can be the quiet cue that says “I care” without extra steps. The scent is a small ritual, like a pinch of herb or a soft sock, that folds comfort into a routine swipe. When the floor smells fresh, the house pauses before guests arrive, and that pause becomes the welcome itself.",
+        "creativeBreakthrough": "Turn the mop into a “welcome handshake.” Show a simple swipe that releases a gentle scent, then cut to a paper crane perched on the spotless floor, its wings catching the faint aroma. The copy reads: “One quick swipe. One quiet invitation. No extra cost, just a warm home.” The campaign lives on social as short, real‑talk videos where parents smile at the invisible pause before guests enter, proving you can stretch a budget and still make the house feel richer.",
+        "agentDebate": {
+          "voices": [
+            {
+              "agent": "Creative Rebel",
+              "stance": "Mop as handshake, scent invites guests",
+              "sharpCritique": "Too safe, needs bold visual metaphor",
+              "contribution": "Show crane, quick swipe, quiet welcome"
+            },
+            {
+              "agent": "Strategy Master",
+              "stance": "Budget stretch, richer feeling, simple routine",
+              "sharpCritique": "Need data, trend proof, social relevance",
+              "contribution": "Highlight pause, scent cue, cost‑effective",
+              "trendAngle": "Home pause trend, micro‑moments gaining traction",
+              "liveEventCite": ""
+            },
+            {
+              "agent": "Picky Client",
+              "stance": "Price matters, fragrance optional, no extra cost",
+              "sharpCritique": "Too emotional, needs hard numbers",
+              "contribution": "Show price tag, clear value proposition"
+            }
+          ],
+          "conflictPoint": "Cost vs care, scent invites without spending",
+          "resolution": "Quiet handshake swipe, budget-friendly, invites guests",
+          "debateSummary": "Rebel pushes metaphor, Master adds trend, Client price",
+          "trendConnection": "Micro‑pause moments shape modern home rituals",
+          "liveEventUsed": "",
+          "finalMasterpiece": {
+            "headline": "One swipe, quiet welcome",
+            "tagline": "Budget‑friendly handshake for home",
+            "coreIdea": "Mop as scent‑laden invitation",
+            "emotionalTruth": "Care shows in simple, fragrant moments",
+            "creativeDevice": "Paper crane on spotless floor",
+            "visualNotes": "Swipe reveals aroma, crane catches scent"
+          }
+        },
+        "visualPrompt": {
+          "midjourneyPrompt": "A hand swipes a mop across a sun‑lit wooden floor, a thin veil of scented mist lifts, a small decorative crane catches the invisible fragrance, natural daylight streams in, candid documentary style, 35mm lens, shallow depth of field, warm color temperature",
+          "negativePrompt": "no text, no logos, no glossy plastic, no harsh shadows, no clutter, no unrealistic lighting",
+          "mood": "warm and welcoming, simple care",
+          "version": "v5",
+          "trendInfluence": "none",
+          "styleKeywords": [
+            "natural daylight",
+            "candid documentary",
+            "authentic",
+            "everyday home",
+            "soft focus"
+          ],
+          "colorPalette": [
+            "#F5E1A4",
+            "#A8C0FF",
+            "#D9B8A6",
+            "#FFFFFF"
+          ],
+          "aspectRatio": "16:9"
+        },
+        "visualPromptStatus": "provider"
+      },
+      "constraints": [
+        "Shoppers often treat floor cleaners as interchangeable and choose mainly by price, while fragrance and the feeling of a cared-for home can create meaning."
+      ],
+      "opportunities": [
+        "Make the cleaner the shortcut to a welcoming home – a quick swipe, a familiar scent, a guest who feels cared for.",
+        "The cleaner is the culinary herb that whispers, “welcome home,” while the food stays nourishing.",
+        "Instead of selling the cleaner, highlight the moment when the house feels ‘ready’—the invisible pause before guests arrive, where the scent and shine are the unspoken welcome.",
+        "Show busy caregivers that they can choose the affordable cleaner and still enjoy a moment of pride. A short story shows a quick wipe, a hint of fresh scent, and a smile from a visitor. The message respects the budget while honoring the desire for a warm home."
+      ],
+      "metaphoricFraming": "The cleaner is the culinary herb that whispers, “welcome home,” while the food stays nourishing.",
+      "emotionalTruth": "You can stretch the budget and still make the house feel richer.",
+      "canonicalContext": {
+        "rawBrief": "Client: An established household cleaning brand with a standard floor-cleaning liquid.\nTask: Develop a campaign idea that gives the product a more distinctive role in everyday home care.\nChallenge: Shoppers often treat floor cleaners as interchangeable and choose mainly by price, while fragrance and the feeling of a cared-for home can create meaning.\nAudience: Busy parents and adult caregivers who share responsibility for keeping a home ready for daily life and visitors.\nAudience shift: They value a welcoming home but have less time for elaborate routines and greater scrutiny of household spending.\nCompetition: Major multinational cleaning brands, local brands, and lower-priced private labels.\nKnown facts: No new ingredients, fragrance variants, cleaning-performance claims, or formats are authorized by this brief.\nConstraints: Do not invent hardware, sensors, apps, SKUs, ingredients, or efficacy claims. Ground the work in routine, welcome, and the product as described. Keep it suitable for social and retail.",
+        "brandOrProduct": [],
+        "jtbd": [],
+        "challenge": [
+          "Shoppers often treat floor cleaners as interchangeable and choose mainly by price, while fragrance and the feeling of a cared-for home can create meaning."
+        ],
+        "audience": [
+          "Busy parents and adult caregivers who share responsibility for keeping a home ready for daily life and visitors."
+        ],
+        "audienceShift": [
+          "They value a welcoming home but have less time for elaborate routines and greater scrutiny of household spending."
+        ],
+        "marketSituation": [],
+        "competition": [
+          "Major multinational cleaning brands, local brands, and lower-priced private labels."
+        ],
+        "history": [],
+        "background": [],
+        "mandatoryConstraints": []
+      },
+      "creativeMethod": "Provocation + Analogies + Random Stimulus + Opposite Thinking + Constraint Reversal",
+      "evidenceReferences": []
+    },
+    "concept": {
+      "title": "The Welcome Swipe",
+      "tagline": "Trusted cleaning. Fragrant welcome.",
+      "coreIdea": "Position the brand around premium cleaning, long-lasting fragrance, and heritage to solve the value-vs-VFM challenge against Major multinational cleaning brands, local brands, and lower-priced private labels..",
+      "visualNotes": "Show existing brand packaging, real family routines, and clear Saudi/Gulf and UAE contexts. Do not add unbriefed devices or technologies.",
+      "creativeDevice": "Comparative storytelling that makes cleaning, disinfection, and long-lasting fragrance visible and credible.",
+      "emotionalArc": "Recognition of heritage → Confidence in premium cleaning → Arrival at a welcoming family home.",
+      "targetParadox": "The familiar household clean can feel both traditionally trusted and culturally modern.",
+      "lateralThinkingTechniques": [
+        "Heritage proof",
+        "Value-versus-VFM contrast",
+        "Audience adaptation"
+      ],
+      "evidenceReferences": [],
+      "canonicalContext": {
+        "rawBrief": "Client: An established household cleaning brand with a standard floor-cleaning liquid.\nTask: Develop a campaign idea that gives the product a more distinctive role in everyday home care.\nChallenge: Shoppers often treat floor cleaners as interchangeable and choose mainly by price, while fragrance and the feeling of a cared-for home can create meaning.\nAudience: Busy parents and adult caregivers who share responsibility for keeping a home ready for daily life and visitors.\nAudience shift: They value a welcoming home but have less time for elaborate routines and greater scrutiny of household spending.\nCompetition: Major multinational cleaning brands, local brands, and lower-priced private labels.\nKnown facts: No new ingredients, fragrance variants, cleaning-performance claims, or formats are authorized by this brief.\nConstraints: Do not invent hardware, sensors, apps, SKUs, ingredients, or efficacy claims. Ground the work in routine, welcome, and the product as described. Keep it suitable for social and retail.",
+        "brandOrProduct": [],
+        "jtbd": [],
+        "challenge": [
+          "Shoppers often treat floor cleaners as interchangeable and choose mainly by price, while fragrance and the feeling of a cared-for home can create meaning."
+        ],
+        "audience": [
+          "Busy parents and adult caregivers who share responsibility for keeping a home ready for daily life and visitors."
+        ],
+        "audienceShift": [
+          "They value a welcoming home but have less time for elaborate routines and greater scrutiny of household spending."
+        ],
+        "marketSituation": [],
+        "competition": [
+          "Major multinational cleaning brands, local brands, and lower-priced private labels."
+        ],
+        "history": [],
+        "background": [],
+        "mandatoryConstraints": []
+      },
+      "generation": {
+        "mode": "provider-response",
+        "providers": [
+          "Groq",
+          "OpenRouter"
+        ],
+        "models": [
+          "openai/gpt-oss-120b"
+        ],
+        "calls": [
+          {
+            "requestId": "0669cff5-13e6-4ce4-a017-74c5c12c56c6",
+            "provider": "Groq",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "ee7a7207-cdf9-4f26-9eeb-eeb4048c6d2a",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "d79c0251-af13-42cf-9c95-e3696894421e",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "e0946261-40c6-4a2d-bffc-cd09db4df7bb",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "68aa15b6-0d0a-4795-9321-38fc18502011",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "30a5fe59-0098-46e1-81a6-48412e102dcb",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "635b6c2d-2bff-4c47-acdb-a4fdb7ee9a4a",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "1a4d4a3c-2d21-452a-91c1-755f29b57fce",
+            "provider": "Groq",
+            "model": "openai/gpt-oss-120b",
+            "task": "utility"
+          },
+          {
+            "requestId": "5f864172-e635-424f-8b67-968c0a7711f3",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "6f706365-09a2-461e-b81e-e3f108269264",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "final-artifact"
+          }
+        ]
+      }
+    },
+    "script": {
+      "script": "FADE IN:\n\nA family prepares a Saudi or Gulf home for guests. They choose the stated DAC products, using real cleaning actions to reveal premium cleaning, trusted disinfection, and long-lasting fragrance.\n\nRecognition: The routine exposes the value-vs-VFM gap and the everyday need for credible performance.\n\nTransformation: DAC heritage becomes visible through trusted family behavior and generations of use, while the script contrasts Dettol and Clorox category expectations without making unbriefed claims.\n\nArrival: The clean, fragrant home welcomes guests. DAC Base and DAC Gold remain clearly named existing products. The execution uses only the brand, packaging, and stated household routine.\n\nFADE OUT.",
+      "beats": [
+        "recognition",
+        "transformation",
+        "arrival"
+      ],
+      "cameraLanguage": "Warm practical home coverage: close-ups on existing products, the cleaning action, and the welcoming family gathering. No invented connected devices or accessories.",
+      "narrativeStrategy": "Use heritage, disinfection credibility, fragrance, and value to outperform VFM category conventions.",
+      "emotionalTurning": "Routine cleaning becomes trusted, premium family hospitality.",
+      "lateralThinkingTechniques": [
+        "Heritage proof",
+        "Value-versus-VFM contrast",
+        "Audience adaptation"
+      ],
+      "evidenceReferences": [],
+      "canonicalContext": {
+        "rawBrief": "Client: An established household cleaning brand with a standard floor-cleaning liquid.\nTask: Develop a campaign idea that gives the product a more distinctive role in everyday home care.\nChallenge: Shoppers often treat floor cleaners as interchangeable and choose mainly by price, while fragrance and the feeling of a cared-for home can create meaning.\nAudience: Busy parents and adult caregivers who share responsibility for keeping a home ready for daily life and visitors.\nAudience shift: They value a welcoming home but have less time for elaborate routines and greater scrutiny of household spending.\nCompetition: Major multinational cleaning brands, local brands, and lower-priced private labels.\nKnown facts: No new ingredients, fragrance variants, cleaning-performance claims, or formats are authorized by this brief.\nConstraints: Do not invent hardware, sensors, apps, SKUs, ingredients, or efficacy claims. Ground the work in routine, welcome, and the product as described. Keep it suitable for social and retail.",
+        "brandOrProduct": [],
+        "jtbd": [],
+        "challenge": [
+          "Shoppers often treat floor cleaners as interchangeable and choose mainly by price, while fragrance and the feeling of a cared-for home can create meaning."
+        ],
+        "audience": [
+          "Busy parents and adult caregivers who share responsibility for keeping a home ready for daily life and visitors."
+        ],
+        "audienceShift": [
+          "They value a welcoming home but have less time for elaborate routines and greater scrutiny of household spending."
+        ],
+        "marketSituation": [],
+        "competition": [
+          "Major multinational cleaning brands, local brands, and lower-priced private labels."
+        ],
+        "history": [],
+        "background": [],
+        "mandatoryConstraints": []
+      },
+      "generation": {
+        "mode": "provider-response",
+        "providers": [
+          "Groq",
+          "OpenRouter"
+        ],
+        "models": [
+          "openai/gpt-oss-120b"
+        ],
+        "calls": [
+          {
+            "requestId": "0669cff5-13e6-4ce4-a017-74c5c12c56c6",
+            "provider": "Groq",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "ee7a7207-cdf9-4f26-9eeb-eeb4048c6d2a",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "d79c0251-af13-42cf-9c95-e3696894421e",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "e0946261-40c6-4a2d-bffc-cd09db4df7bb",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "68aa15b6-0d0a-4795-9321-38fc18502011",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "30a5fe59-0098-46e1-81a6-48412e102dcb",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "635b6c2d-2bff-4c47-acdb-a4fdb7ee9a4a",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "1a4d4a3c-2d21-452a-91c1-755f29b57fce",
+            "provider": "Groq",
+            "model": "openai/gpt-oss-120b",
+            "task": "utility"
+          },
+          {
+            "requestId": "5f864172-e635-424f-8b67-968c0a7711f3",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "6f706365-09a2-461e-b81e-e3f108269264",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "final-artifact"
+          }
+        ]
+      }
+    },
+    "generation": {
+      "mode": "provider-response",
+      "providers": [
+        "Groq",
+        "OpenRouter"
+      ],
+      "models": [
+        "openai/gpt-oss-120b"
+      ],
+      "calls": [
+        {
+          "requestId": "0669cff5-13e6-4ce4-a017-74c5c12c56c6",
+          "provider": "Groq",
+          "model": "openai/gpt-oss-120b",
+          "task": "candidate-generation"
+        },
+        {
+          "requestId": "ee7a7207-cdf9-4f26-9eeb-eeb4048c6d2a",
+          "provider": "OpenRouter",
+          "model": "openai/gpt-oss-120b",
+          "task": "candidate-generation"
+        },
+        {
+          "requestId": "d79c0251-af13-42cf-9c95-e3696894421e",
+          "provider": "OpenRouter",
+          "model": "openai/gpt-oss-120b",
+          "task": "candidate-generation"
+        },
+        {
+          "requestId": "e0946261-40c6-4a2d-bffc-cd09db4df7bb",
+          "provider": "OpenRouter",
+          "model": "openai/gpt-oss-120b",
+          "task": "candidate-generation"
+        },
+        {
+          "requestId": "68aa15b6-0d0a-4795-9321-38fc18502011",
+          "provider": "OpenRouter",
+          "model": "openai/gpt-oss-120b",
+          "task": "candidate-generation"
+        },
+        {
+          "requestId": "30a5fe59-0098-46e1-81a6-48412e102dcb",
+          "provider": "OpenRouter",
+          "model": "openai/gpt-oss-120b",
+          "task": "candidate-generation"
+        },
+        {
+          "requestId": "635b6c2d-2bff-4c47-acdb-a4fdb7ee9a4a",
+          "provider": "OpenRouter",
+          "model": "openai/gpt-oss-120b",
+          "task": "candidate-generation"
+        },
+        {
+          "requestId": "1a4d4a3c-2d21-452a-91c1-755f29b57fce",
+          "provider": "Groq",
+          "model": "openai/gpt-oss-120b",
+          "task": "utility"
+        },
+        {
+          "requestId": "5f864172-e635-424f-8b67-968c0a7711f3",
+          "provider": "OpenRouter",
+          "model": "openai/gpt-oss-120b",
+          "task": "candidate-generation"
+        },
+        {
+          "requestId": "6f706365-09a2-461e-b81e-e3f108269264",
+          "provider": "OpenRouter",
+          "model": "openai/gpt-oss-120b",
+          "task": "final-artifact"
+        }
+      ]
+    },
+    "pipelineStatus": "complete"
+  }
+}

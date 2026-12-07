@@ -1,0 +1,471 @@
+{
+  "file": "telecom.json",
+  "industry": "Telecom",
+  "market": "English-speaking market",
+  "language": "en",
+  "brief": "Client: A regional telecom provider offering existing mobile and home internet plans.\nTask: Create one campaign platform that makes dependable connectivity feel relevant to everyday life.\nChallenge: Consumers see providers as interchangeable and focus on monthly price, while the brand needs to earn consideration without making unsupported network claims.\nAudience: Freelancers, hybrid workers, and households balancing work, study, and entertainment at home.\nAudience shift: People expect work and personal life to move across locations, but are more careful about recurring costs.\nCompetition: National carriers, low-cost mobile brands, and home broadband providers.\nKnown facts: No verified speed, coverage, uptime, or plan-specific claims are supplied.\nConstraints: Do not invent network features, coverage, speeds, discounts, devices, or plan names. Keep the idea adaptable to social and out-of-home.",
+  "httpStatus": 200,
+  "response": {
+    "brief": "Client: A regional telecom provider offering existing mobile and home internet plans.\nTask: Create one campaign platform that makes dependable connectivity feel relevant to everyday life.\nChallenge: Consumers see providers as interchangeable and focus on monthly price, while the brand needs to earn consideration without making unsupported network claims.\nAudience: Freelancers, hybrid workers, and households balancing work, study, and entertainment at home.\nAudience shift: People expect work and personal life to move across locations, but are more careful about recurring costs.\nCompetition: National carriers, low-cost mobile brands, and home broadband providers.\nKnown facts: No verified speed, coverage, uptime, or plan-specific claims are supplied.\nConstraints: Do not invent network features, coverage, speeds, discounts, devices, or plan names. Keep the idea adaptable to social and out-of-home.",
+    "insight": {
+      "mainInsight": "The \"Paperclip\" concept – a thin, glowing paperclip that stretches across everyday scenes (kitchen desk, café table, park bench) linking the moments that matter. Each visual shows a simple story – a freelancer lands a client call, a student streams a lesson, a family enjoys a movie – all staying together because the link never falters. The tagline reads, \"Quietly there, so your day stays together.\" The visual works in social clips, OOH posters, and stickers, inviting people to share their own \"clipped\" moments and reinforcing the brand as the dependable, everyday friend.",
+      "lateralThinkingBreakdown": {
+        "provocation": {
+          "provocation": "What if the cheapest plan isn’t the real bargain, because the hidden cost is the work, study, or movie you miss when the signal falters?",
+          "reversal": "Stop comparing monthly price tags; start comparing the price of a day without dependable connectivity.",
+          "opportunity": "Show the brand as the steady friend who keeps the day moving, no matter where you set up shop, without bragging about speeds or coverage.",
+          "creativeInsight": "Treat connectivity like a reliable cup of coffee – you don’t need to know the exact beans, you just need it there when you reach for it, day after day."
+        },
+        "analogies": [
+          {
+            "sourceField": "Neighborhood coffee shop",
+            "sharedPrinciple": "A familiar spot that delivers the same quality cup whether you’re grabbing a quick espresso before a meeting or settling in for a long study session.",
+            "application": "The telecom is the coffee shop of connectivity – a reliable habit that fits work, school, and play, and costs the same each month.",
+            "metaphor": "Your signal is the latte you can sip at any table, every day."
+          },
+          {
+            "sourceField": "Community tool library",
+            "sharedPrinciple": "You borrow the right tool when the job calls for it, without worrying about ownership or hidden fees.",
+            "application": "Customers treat the network like a tool library: they need the right connection for every task, and they appreciate a clear, predictable subscription.",
+            "metaphor": "Connectivity is the wrench you can reach for, no matter the project."
+          },
+          {
+            "sourceField": "Public transit pass",
+            "sharedPrinciple": "A single pass gets you from home to office, to a café, to the park, without buying a ticket each stop.",
+            "application": "The brand positions its service as a transit pass for data – one simple payment lets you move between work, study, and entertainment without surprise costs.",
+            "metaphor": "Your internet plan is the all‑day bus ticket for the digital road."
+          }
+        ],
+        "randomStimulus": {
+          "randomWord": "paperclip",
+          "forcedConnection": "Just as a paperclip quietly holds pages together, reliable connectivity quietly keeps work, study, and fun linked across rooms and cafés.",
+          "visualMetaphor": "A giant paperclip stretched across a cityscape, clipping homes, cafés, and co‑working spaces together with a thin glowing line of light.",
+          "unexpectedAngle": "Instead of shouting about speed, we celebrate the unnoticed moments when everything stays together without a fuss."
+        },
+        "oppositeThinking": {
+          "extremePositive": "Picture every corner of your life—home desk, café table, park bench—turning into a seamless workspace where connectivity never hiccups and the monthly bill feels as ordinary as your morning coffee, no extra fuss.",
+          "extremeNegative": "Treat your internet like a slot machine: you toss in a payment, pull the lever, and hope something works, while every drop feels like a gamble and every pause feels like a wasted minute.",
+          "desirableMiddle": "We’re the friend who makes reliable connectivity feel like a natural part of your day—flexible enough for work, study, and play, dependable without bragging, and priced like any other regular bill you already budget for.",
+          "paradox": "The quieter the brand talks about its network, the louder you notice it never missing a beat."
+        },
+        "constraintReversal": {
+          "constraint": "Consumers treat every provider as interchangeable and judge only by monthly price, while we cannot cite speeds, coverage, uptime, or plan specifics.",
+          "reversal": "Flip the focus from price to the hidden cost of a missed call or a buffering video that costs time and peace of mind.",
+          "opportunity": "Show real‑life moments— a client call from the kitchen, a class streamed in the park, a movie night at home— where a steady link simply lets life keep moving, positioning the brand as the reliable friend who shows up when it matters.",
+          "insight": "Freelancers and households realize the biggest expense isn’t the bill, it’s the lost work, study or fun when connection drops; they value a familiar, local provider that quietly keeps those moments intact."
+        },
+        "synthesizedInsight": "People judge internet by the monthly price tag, yet the true cost is the time and peace lost when a connection drops. A missed call, a buffering lecture, a frozen film – those are the hidden expenses that matter to freelancers, hybrid workers, and families. If the conversation shifts from dollars to the value of an uninterrupted day, the brand can step in as the reliable friend who quietly keeps work, study and play moving, no matter where the user sets up shop.",
+        "creativeBreakthrough": "The \"Paperclip\" concept – a thin, glowing paperclip that stretches across everyday scenes (kitchen desk, café table, park bench) linking the moments that matter. Each visual shows a simple story – a freelancer lands a client call, a student streams a lesson, a family enjoys a movie – all staying together because the link never falters. The tagline reads, \"Quietly there, so your day stays together.\" The visual works in social clips, OOH posters, and stickers, inviting people to share their own \"clipped\" moments and reinforcing the brand as the dependable, everyday friend.",
+        "agentDebate": {
+          "voices": [
+            {
+              "agent": "Creative Rebel",
+              "stance": "Bold visual metaphor for everyday continuity.",
+              "sharpCritique": "Feels safe, needs more edge.",
+              "contribution": "Paperclip linking calls, lessons, movies."
+            },
+            {
+              "agent": "Strategy Master",
+              "stance": "Grounds insight in friend‑like reliability.",
+              "sharpCritique": "May sound vague without proof.",
+              "contribution": "Highlight hidden time cost, quiet support.",
+              "trendAngle": "Invisible tech support becoming cultural norm.",
+              "liveEventCite": ""
+            },
+            {
+              "agent": "Picky Client",
+              "stance": "Insists on price and measurable claims.",
+              "sharpCritique": "Can't promise speed, needs numbers.",
+              "contribution": "Requests clear cost comparison and data."
+            }
+          ],
+          "conflictPoint": "Balancing bold metaphor with price expectations.",
+          "resolution": "Tie paperclip to hidden time value.",
+          "debateSummary": "Rebel: surprise; Master: insight; Client: data.",
+          "trendConnection": "Quiet support trend backs dependable friend narrative.",
+          "liveEventUsed": "",
+          "finalMasterpiece": {
+            "headline": "Your day stays together, quietly.",
+            "tagline": "Quietly there, so your day stays together.",
+            "coreIdea": "Paperclip visual linking everyday moments.",
+            "emotionalTruth": "Lost minutes hurt more than monthly bills.",
+            "creativeDevice": "Glowing paperclip bridges work, study, play.",
+            "visualNotes": "Clip stretches across kitchen, café, park scenes."
+          }
+        },
+        "visualPrompt": {
+          "midjourneyPrompt": "A thin metallic paperclip stretches like a quiet thread across three candid vignettes: a sunlit kitchen table with a steaming mug and notebook, a bustling café window where a laptop glows under natural light, and a park bench where a sketchbook lies beside a coffee cup. The scenes are captured in documentary style with natural daylight from the left, soft shadows, 35mm lens, shallow depth of field, subtle textures of wood, concrete, and grass, warm color temperature, authentic candid moments.",
+          "negativePrompt": "no high contrast, no neon, no futuristic elements, no glossy surfaces, no cartoon style, no text overlay, no brand logos, no speed or coverage claims, no unrealistic lighting, no staged poses",
+          "mood": "quiet reassurance",
+          "version": "5",
+          "trendInfluence": "none",
+          "styleKeywords": [
+            "documentary",
+            "natural light",
+            "everyday moments",
+            "quiet continuity",
+            "real friend"
+          ],
+          "colorPalette": [
+            "#F5E8C7",
+            "#A8D5E2",
+            "#D4BFAA",
+            "#FFFFFF",
+            "#7A8B9E"
+          ],
+          "aspectRatio": "16:9"
+        },
+        "visualPromptStatus": "provider"
+      },
+      "constraints": [
+        "Consumers see providers as interchangeable and focus on monthly price, while the brand needs to earn consideration without making unsupported network claims. | No verified speed, coverage, uptime, or plan-specific claims are supplied. | Do not invent network features, coverage, speeds, discounts, devices, or plan names. Keep the idea adaptable to social and out-of-home."
+      ],
+      "opportunities": [
+        "Show the brand as the steady friend who keeps the day moving, no matter where you set up shop, without bragging about speeds or coverage.",
+        "Your signal is the latte you can sip at any table, every day.",
+        "Instead of shouting about speed, we celebrate the unnoticed moments when everything stays together without a fuss.",
+        "We’re the friend who makes reliable connectivity feel like a natural part of your day—flexible enough for work, study, and play, dependable without bragging, and priced like any other regular bill you already budget for."
+      ],
+      "metaphoricFraming": "Your signal is the latte you can sip at any table, every day.",
+      "emotionalTruth": "The quieter the brand talks about its network, the louder you notice it never missing a beat.",
+      "canonicalContext": {
+        "rawBrief": "Client: A regional telecom provider offering existing mobile and home internet plans.\nTask: Create one campaign platform that makes dependable connectivity feel relevant to everyday life.\nChallenge: Consumers see providers as interchangeable and focus on monthly price, while the brand needs to earn consideration without making unsupported network claims.\nAudience: Freelancers, hybrid workers, and households balancing work, study, and entertainment at home.\nAudience shift: People expect work and personal life to move across locations, but are more careful about recurring costs.\nCompetition: National carriers, low-cost mobile brands, and home broadband providers.\nKnown facts: No verified speed, coverage, uptime, or plan-specific claims are supplied.\nConstraints: Do not invent network features, coverage, speeds, discounts, devices, or plan names. Keep the idea adaptable to social and out-of-home.",
+        "brandOrProduct": [
+          "A regional telecom provider offering existing mobile and home internet plans."
+        ],
+        "jtbd": [
+          "Create one campaign platform that makes dependable connectivity feel relevant to everyday life."
+        ],
+        "challenge": [
+          "Consumers see providers as interchangeable and focus on monthly price, while the brand needs to earn consideration without making unsupported network claims."
+        ],
+        "audience": [
+          "Freelancers, hybrid workers, and households balancing work, study, and entertainment at home."
+        ],
+        "audienceShift": [
+          "People expect work and personal life to move across locations, but are more careful about recurring costs."
+        ],
+        "marketSituation": [],
+        "competition": [
+          "National carriers, low-cost mobile brands, and home broadband providers."
+        ],
+        "history": [],
+        "background": [],
+        "mandatoryConstraints": [
+          "No verified speed, coverage, uptime, or plan-specific claims are supplied.",
+          "Do not invent network features, coverage, speeds, discounts, devices, or plan names. Keep the idea adaptable to social and out-of-home."
+        ]
+      },
+      "creativeMethod": "Provocation + Analogies + Random Stimulus + Opposite Thinking + Constraint Reversal",
+      "evidenceReferences": []
+    },
+    "concept": {
+      "title": "The Quiet Thread",
+      "tagline": "Your day stays together, without you noticing.",
+      "coreIdea": "A campaign built around a thin, softly glowing thread that appears in everyday moments – a freelancer’s laptop on a café table, a family’s living‑room TV, a student’s study desk in a park. The thread never breaks, symbolising dependable connectivity that quietly follows the user from home to work to play. The narrative invites people to spot the thread in their own daily scenes and share their \"clipped\" moments, positioning the brand as the reliable, everyday companion that simply works, no hype required.",
+      "visualNotes": "Visuals use a minimalist palette of calm blues and warm neutrals. Posters feature the thread winding through real‑world settings – a coffee cup, a bookshelf, a bike‑rack – with a subtle luminescent glow that draws the eye without overwhelming the scene. Social‑media clips are short, single‑shot sequences where the thread gently stretches from one device to another, ending in a quiet pulse. OOH billboards place the thread across city landmarks, inviting passersby to trace it with their eyes. Fonts are clean, human‑scaled, reinforcing the Everyman tone.",
+      "creativeDevice": "Invisible Thread Metaphor – an everyday object turned visual anchor that conveys reliability without stating speed or coverage. The thread doubles as a participatory sticker that people can place on personal photos or storefront windows, turning user‑generated content into extensions of the campaign.",
+      "emotionalArc": "1. Subtle tension – the viewer feels a momentary glitch or pause in daily flow. 2. Discovery – the thread appears, linking the broken fragment. 3. Relief – the connection feels natural and effortless. 4. Confidence – the audience trusts that their day will stay stitched together, even when budgets tighten.",
+      "targetParadox": "People seek cost‑effective plans yet desire a seamless, invisible connection that never lets them down; they want connectivity that is both unobtrusive and undeniably present.",
+      "lateralThinkingTechniques": [
+        "Metaphor Shift (turning a paperclip into a glowing thread)",
+        "Constraint Reversal (using ‘no claim’ rule as a creative catalyst)",
+        "Everyday Object Amplification (elevating a simple thread to a brand symbol)",
+        "Negative Space Emphasis (showing what’s not there – the thread’s invisibility)",
+        "Story Stitching (linking separate daily scenes into a single narrative thread)"
+      ],
+      "evidenceReferences": [],
+      "canonicalContext": {
+        "rawBrief": "Client: A regional telecom provider offering existing mobile and home internet plans.\nTask: Create one campaign platform that makes dependable connectivity feel relevant to everyday life.\nChallenge: Consumers see providers as interchangeable and focus on monthly price, while the brand needs to earn consideration without making unsupported network claims.\nAudience: Freelancers, hybrid workers, and households balancing work, study, and entertainment at home.\nAudience shift: People expect work and personal life to move across locations, but are more careful about recurring costs.\nCompetition: National carriers, low-cost mobile brands, and home broadband providers.\nKnown facts: No verified speed, coverage, uptime, or plan-specific claims are supplied.\nConstraints: Do not invent network features, coverage, speeds, discounts, devices, or plan names. Keep the idea adaptable to social and out-of-home.",
+        "brandOrProduct": [
+          "A regional telecom provider offering existing mobile and home internet plans."
+        ],
+        "jtbd": [
+          "Create one campaign platform that makes dependable connectivity feel relevant to everyday life."
+        ],
+        "challenge": [
+          "Consumers see providers as interchangeable and focus on monthly price, while the brand needs to earn consideration without making unsupported network claims."
+        ],
+        "audience": [
+          "Freelancers, hybrid workers, and households balancing work, study, and entertainment at home."
+        ],
+        "audienceShift": [
+          "People expect work and personal life to move across locations, but are more careful about recurring costs."
+        ],
+        "marketSituation": [],
+        "competition": [
+          "National carriers, low-cost mobile brands, and home broadband providers."
+        ],
+        "history": [],
+        "background": [],
+        "mandatoryConstraints": [
+          "No verified speed, coverage, uptime, or plan-specific claims are supplied.",
+          "Do not invent network features, coverage, speeds, discounts, devices, or plan names. Keep the idea adaptable to social and out-of-home."
+        ]
+      },
+      "generation": {
+        "mode": "provider-response",
+        "providers": [
+          "Groq",
+          "OpenRouter"
+        ],
+        "models": [
+          "openai/gpt-oss-120b"
+        ],
+        "calls": [
+          {
+            "requestId": "e05b2722-4e1d-447e-abc7-0918c883185e",
+            "provider": "Groq",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "4936356a-2815-4b5c-975e-e1d1cfa69799",
+            "provider": "Groq",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "b7f0cc4c-89f5-43d1-86a8-9bd469a755eb",
+            "provider": "Groq",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "a5e7c7f2-d76a-40d6-bb85-7141ed8e7710",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "e8cc0d30-44cf-4d92-9182-50689b146996",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "260cac09-55d3-4578-99e4-1c2562e6d634",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "59c30b2a-e734-4ae6-99ff-ec852cbd74f3",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "6bedfa1d-c34a-4c15-ac5d-d8724329d145",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "utility"
+          },
+          {
+            "requestId": "748de03e-b54e-46d4-adcf-99181425e9ad",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "43d8d449-a3e3-4e29-8cb3-dd8504c7d7e9",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "final-artifact"
+          }
+        ]
+      }
+    },
+    "script": {
+      "script": "INT. CAFE – MORNING (recognition)\nA freelancer settles at a small table, laptop open. A thin, softly glowing thread slips out from the laptop’s edge, drifts across the wood, and brushes the rim of a coffee cup. It’s barely there, unnoticed, but it hums with quiet presence.\n\nCUT TO: LIVING ROOM – AFTERNOON (recognition)\nA family lounges, the TV flickers. The same faint thread trails from the wall‑mounted router, weaves through the air, and gently lands on the TV screen, linking the device to the room’s laughter.\n\nCUT TO: PARK – EVENING (recognition)\nA student sits on a bench, tablet glowing. The thread appears from the tablet, spirals upward, and stretches toward a distant tree, tying study to nature.\n\n---\nTRANSFORMATION:\nThe thread brightens just enough to be seen by each person. They pause, eyes following its path. The freelancer smiles, the family exchanges a knowing glance, the student nods appreciatively. The thread subtly pulls the three scenes together, forming a seamless line that crosses from the cafe, through the home, into the park.\n\n---\nARRIVAL:\nAll three characters look up, see the thread linking their moments, and feel a quiet confidence. The screen softens to the brand’s logo with the tagline: “Your day stays together, without you noticing.” A gentle voice‑over says, “Dependable connectivity, quietly with you wherever you go.”",
+      "beats": [
+        "recognition",
+        "transformation",
+        "arrival"
+      ],
+      "cameraLanguage": "Steady, medium‑close shots that linger just long enough to let the faint thread become noticeable. Slow, deliberate dolly movements follow the thread’s path, while shallow depth of field keeps the background soft, emphasizing the glowing line as a subtle visual anchor. Lighting is natural, with a warm hue that makes the thread’s glow stand out without overt sparkle.",
+      "narrativeStrategy": "Show everyday moments first, then reveal the invisible connective thread, turning an ordinary routine into a shared experience. The story uses a visual metaphor to convey reliability without stating technical specs, inviting viewers to spot the thread in their own lives and feel the brand’s quiet presence.",
+      "emotionalTurning": "From unnoticed routine to a quiet moment of awareness, the audience moves from complacency to gentle appreciation of a dependable companion that simply works, reinforcing confidence without hype.",
+      "lateralThinkingTechniques": [
+        "Metaphorical substitution – using a glowing thread to stand in for connectivity",
+        "Contrast inversion – highlighting the invisible by making it subtly visible",
+        "Parallel narrative – weaving three unrelated daily scenes into one continuous line",
+        "Negative space emphasis – letting the background recede so the thread becomes the focal point"
+      ],
+      "evidenceReferences": [],
+      "canonicalContext": {
+        "rawBrief": "Client: A regional telecom provider offering existing mobile and home internet plans.\nTask: Create one campaign platform that makes dependable connectivity feel relevant to everyday life.\nChallenge: Consumers see providers as interchangeable and focus on monthly price, while the brand needs to earn consideration without making unsupported network claims.\nAudience: Freelancers, hybrid workers, and households balancing work, study, and entertainment at home.\nAudience shift: People expect work and personal life to move across locations, but are more careful about recurring costs.\nCompetition: National carriers, low-cost mobile brands, and home broadband providers.\nKnown facts: No verified speed, coverage, uptime, or plan-specific claims are supplied.\nConstraints: Do not invent network features, coverage, speeds, discounts, devices, or plan names. Keep the idea adaptable to social and out-of-home.",
+        "brandOrProduct": [
+          "A regional telecom provider offering existing mobile and home internet plans."
+        ],
+        "jtbd": [
+          "Create one campaign platform that makes dependable connectivity feel relevant to everyday life."
+        ],
+        "challenge": [
+          "Consumers see providers as interchangeable and focus on monthly price, while the brand needs to earn consideration without making unsupported network claims."
+        ],
+        "audience": [
+          "Freelancers, hybrid workers, and households balancing work, study, and entertainment at home."
+        ],
+        "audienceShift": [
+          "People expect work and personal life to move across locations, but are more careful about recurring costs."
+        ],
+        "marketSituation": [],
+        "competition": [
+          "National carriers, low-cost mobile brands, and home broadband providers."
+        ],
+        "history": [],
+        "background": [],
+        "mandatoryConstraints": [
+          "No verified speed, coverage, uptime, or plan-specific claims are supplied.",
+          "Do not invent network features, coverage, speeds, discounts, devices, or plan names. Keep the idea adaptable to social and out-of-home."
+        ]
+      },
+      "generation": {
+        "mode": "provider-response",
+        "providers": [
+          "Groq",
+          "OpenRouter"
+        ],
+        "models": [
+          "openai/gpt-oss-120b"
+        ],
+        "calls": [
+          {
+            "requestId": "e05b2722-4e1d-447e-abc7-0918c883185e",
+            "provider": "Groq",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "4936356a-2815-4b5c-975e-e1d1cfa69799",
+            "provider": "Groq",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "b7f0cc4c-89f5-43d1-86a8-9bd469a755eb",
+            "provider": "Groq",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "a5e7c7f2-d76a-40d6-bb85-7141ed8e7710",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "e8cc0d30-44cf-4d92-9182-50689b146996",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "260cac09-55d3-4578-99e4-1c2562e6d634",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "59c30b2a-e734-4ae6-99ff-ec852cbd74f3",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "6bedfa1d-c34a-4c15-ac5d-d8724329d145",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "utility"
+          },
+          {
+            "requestId": "748de03e-b54e-46d4-adcf-99181425e9ad",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "43d8d449-a3e3-4e29-8cb3-dd8504c7d7e9",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "final-artifact"
+          }
+        ]
+      }
+    },
+    "generation": {
+      "mode": "provider-response",
+      "providers": [
+        "Groq",
+        "OpenRouter"
+      ],
+      "models": [
+        "openai/gpt-oss-120b"
+      ],
+      "calls": [
+        {
+          "requestId": "e05b2722-4e1d-447e-abc7-0918c883185e",
+          "provider": "Groq",
+          "model": "openai/gpt-oss-120b",
+          "task": "candidate-generation"
+        },
+        {
+          "requestId": "4936356a-2815-4b5c-975e-e1d1cfa69799",
+          "provider": "Groq",
+          "model": "openai/gpt-oss-120b",
+          "task": "candidate-generation"
+        },
+        {
+          "requestId": "b7f0cc4c-89f5-43d1-86a8-9bd469a755eb",
+          "provider": "Groq",
+          "model": "openai/gpt-oss-120b",
+          "task": "candidate-generation"
+        },
+        {
+          "requestId": "a5e7c7f2-d76a-40d6-bb85-7141ed8e7710",
+          "provider": "OpenRouter",
+          "model": "openai/gpt-oss-120b",
+          "task": "candidate-generation"
+        },
+        {
+          "requestId": "e8cc0d30-44cf-4d92-9182-50689b146996",
+          "provider": "OpenRouter",
+          "model": "openai/gpt-oss-120b",
+          "task": "candidate-generation"
+        },
+        {
+          "requestId": "260cac09-55d3-4578-99e4-1c2562e6d634",
+          "provider": "OpenRouter",
+          "model": "openai/gpt-oss-120b",
+          "task": "candidate-generation"
+        },
+        {
+          "requestId": "59c30b2a-e734-4ae6-99ff-ec852cbd74f3",
+          "provider": "OpenRouter",
+          "model": "openai/gpt-oss-120b",
+          "task": "candidate-generation"
+        },
+        {
+          "requestId": "6bedfa1d-c34a-4c15-ac5d-d8724329d145",
+          "provider": "OpenRouter",
+          "model": "openai/gpt-oss-120b",
+          "task": "utility"
+        },
+        {
+          "requestId": "748de03e-b54e-46d4-adcf-99181425e9ad",
+          "provider": "OpenRouter",
+          "model": "openai/gpt-oss-120b",
+          "task": "candidate-generation"
+        },
+        {
+          "requestId": "43d8d449-a3e3-4e29-8cb3-dd8504c7d7e9",
+          "provider": "OpenRouter",
+          "model": "openai/gpt-oss-120b",
+          "task": "final-artifact"
+        }
+      ]
+    },
+    "pipelineStatus": "complete"
+  }
+}

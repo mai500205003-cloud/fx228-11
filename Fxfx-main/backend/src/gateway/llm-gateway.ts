@@ -4,8 +4,8 @@
  * Single entrypoint for ALL AI provider calls.
  *
  * Features:
- *  - Groq and OpenRouter server-side adapters
- *  - No automatic provider fallback or retry after a generation request
+ *  - Groq, OpenRouter, and Gemini server-side adapters
+ *  - Bounded transient retry and configured-provider fallback for automatic selection
  *  - 30 s abortable timeout per provider request
  *  - Provider health tracking (mark unhealthy after 3 consecutive failures; recover after 60 s)
  *  - Concurrency limiter (max 10 parallel LLM calls, queued)
@@ -580,31 +580,44 @@ export async function callLLM(
         const providerHealth = getHealth(candidate.label)
         if (!isHealthy(candidate.label)) {
           lastError = new ProviderRequestError(candidate.label, undefined, `${candidate.label} is temporarily unavailable.`)
-          throw lastError
+          failedAttempts.push({ candidate, error: lastError })
+          continue
         }
 
         providerHealth.totalCalls++
         attemptedCandidates.add(candidate.id)
-        try {
-          response = await callProvider(candidate, prompt, systemPrompt, temperature, maxTokens, context.signal)
-          selectedCandidate = candidate
-          const candidateReservation = reservation.candidateReservedUsd[candidate.id]
-          if (response.usageEstimated) {
-            response.estimatedCostUsd = candidateReservation
-          } else if (response.estimatedCostUsd > candidateReservation + COST_EPSILON_USD) {
-            throw new GatewayBudgetExceededError('Provider usage estimate exceeded its reservation; the result was withheld.')
+        const transientRetryLimit = 1
+        for (let attempt = 0; attempt <= transientRetryLimit; attempt++) {
+          try {
+            response = await callProvider(candidate, prompt, systemPrompt, temperature, maxTokens, context.signal)
+            response.retries = attempt
+            selectedCandidate = candidate
+            const candidateReservation = reservation.candidateReservedUsd[candidate.id]
+            if (response.usageEstimated) {
+              response.estimatedCostUsd = candidateReservation
+            } else if (response.estimatedCostUsd > candidateReservation + COST_EPSILON_USD) {
+              throw new GatewayBudgetExceededError('Provider usage estimate exceeded its reservation; the result was withheld.')
+            }
+            markSuccess(candidate.label)
+            providerHealth.totalTokens += response.usage.totalTokens
+            providerHealth.totalCostUsd += response.estimatedCostUsd
+            break
+          } catch (error) {
+            const failure = error instanceof Error ? error : new Error('Provider request failed.')
+            const providerError = failure instanceof ProviderRequestError ? failure : undefined
+            const transientStatus = providerError?.status === 402
+              || providerError?.status === 429
+              || providerError?.status === 503
+              || /timed out|timeout|network|abort/i.test(failure.message)
+            markFailure(candidate.label, failure.message.includes('timed out'))
+            const priorAttempt = failedAttempts.findIndex(item => item.candidate.id === candidate.id)
+            if (priorAttempt >= 0) failedAttempts.splice(priorAttempt, 1)
+            failedAttempts.push({ candidate, error: failure })
+            lastError = failure
+            if (providerError?.status === 402 || attempt >= transientRetryLimit || !transientStatus) break
           }
-          markSuccess(candidate.label)
-          providerHealth.totalTokens += response.usage.totalTokens
-          providerHealth.totalCostUsd += response.estimatedCostUsd
-          break
-        } catch (error) {
-          const failure = error instanceof Error ? error : new Error('Provider request failed.')
-          markFailure(candidate.label, failure.message.includes('timed out'))
-          failedAttempts.push({ candidate, error: failure })
-          lastError = failure
-          throw failure
         }
+        if (response && selectedCandidate) break
       }
 
       if (!response || !selectedCandidate) throw lastError
@@ -643,6 +656,11 @@ export async function callLLM(
       return response
     } catch (error) {
       const finalError = error instanceof Error ? error : new Error('Provider request failed.')
+      if (lastError instanceof ProviderRequestError && !(finalError as Error & { provider?: ProviderLabel }).provider) {
+        Object.defineProperty(finalError, 'provider', { value: lastError.provider, enumerable: true, configurable: true })
+        if (lastError.status !== undefined) Object.defineProperty(finalError, 'status', { value: lastError.status, enumerable: true, configurable: true })
+        if (lastError.responseMetadata) Object.defineProperty(finalError, 'responseMetadata', { value: lastError.responseMetadata, enumerable: true, configurable: true })
+      }
       const chargedCostUsd = [...attemptedCandidates].reduce(
         (sum, candidateId) => sum + reservation.candidateReservedUsd[candidateId],
         0,

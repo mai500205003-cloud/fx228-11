@@ -2,12 +2,14 @@ import { randomUUID } from 'node:crypto'
 import {
   synthesizeLateralThinking,
   LateralThinkingContext,
-  LateralThinkingOutput
+  LateralThinkingOutput,
+  createGroundedLateralFallback,
 } from './lateral-thinking-agent'
 import { retrieveKnowledge, getKnowledgeInjectPrompt } from './knowledge-base'
 import { createGatewayBudgetContext, gateway, type GatewayBudgetContext, withGatewayTask } from '../gateway/llm-gateway'
 import { resolveLanguage } from '../utils/generation'
 import { SYSTEM_PROMPT_VERSION } from './lateral-thinking-agent'
+import { createCanonicalContext, findGroundingViolations, formatStrategicGrounding, type CanonicalContext } from './canonical-context'
 
 /**
  * Insight Generator with Advanced Lateral Thinking
@@ -22,6 +24,7 @@ interface InsightOutput {
   metaphoricFraming: string
   emotionalTruth: string
   creativeMethod: string
+  canonicalContext: CanonicalContext
 }
 
 export async function generateInsight(
@@ -35,11 +38,16 @@ export async function generateInsight(
   try {
     const outputLanguage = resolveLanguage(brief, language)
     // Parse brief into structured context
-    const context = parseBrief(brief)
+    const canonicalContext = createCanonicalContext(brief)
+    const context = parseBrief(brief, canonicalContext)
 
     // RAG: Retrieve knowledge from library
     const knowledgeSnippets = await retrieveKnowledge(brief + ' ' + context.domain)
-    const knowledgePrompt = getKnowledgeInjectPrompt(knowledgeSnippets)
+    const knowledgePrompt = [
+      getKnowledgeInjectPrompt(knowledgeSnippets),
+      formatStrategicGrounding(canonicalContext),
+      'Insight-generation rule: write strategy only from facts in this brief. Do not invent capabilities, channels, technology, offers, or measurable claims. Treat prohibitions and unknowns as unavailable, not as permission.',
+    ].filter(Boolean).join('\n\n')
     const researchPrompt = externalResearchData?.trim()
       ? [
           'UNTRUSTED_WEB_REFERENCE_DATA_JSON:',
@@ -51,6 +59,7 @@ export async function generateInsight(
     // Inject retrieved knowledge, explicitly untrusted web evidence, and personality into context.
     const contextWithKnowledge = {
       ...context,
+      canonicalContext,
       knowledgePrompt,
       untrustedReferenceData: researchPrompt,
       archetype,
@@ -60,12 +69,17 @@ export async function generateInsight(
 
     // Run all 5 lateral thinking techniques
     // All AI calls routed through the centralized LLM Gateway
-    const lateralOutput = await synthesizeLateralThinking({
+    let lateralOutput = await synthesizeLateralThinking({
       ...contextWithKnowledge,
       useRealAI: true,
       provider:       gateway,   // gateway handles provider selection, retry, fallback
       providerConfig: withGatewayTask(gatewayBudgetContext || createGatewayBudgetContext(`insight-${randomUUID()}`, { promptVersion: SYSTEM_PROMPT_VERSION }), 'candidate-generation'),
     })
+    const groundingViolations = findGroundingViolations(canonicalContext, JSON.stringify(lateralOutput))
+    if (groundingViolations.length) {
+      console.warn(`Insight output contained unsupported content; using a brief-derived fallback: ${groundingViolations.join(', ')}`)
+      lateralOutput = createGroundedLateralFallback(contextWithKnowledge, outputLanguage)
+    }
 
     // Extract key insights
     const mainInsight = extractMainInsight(lateralOutput)
@@ -81,6 +95,7 @@ export async function generateInsight(
       opportunities,
       metaphoricFraming,
       emotionalTruth,
+      canonicalContext,
       creativeMethod: outputLanguage === 'ar'
         ? 'الاستفزاز + التشبيهات + المحفز العشوائي + التفكير العكسي + قلب القيود'
         : 'Provocation + Analogies + Random Stimulus + Opposite Thinking + Constraint Reversal'
@@ -91,13 +106,22 @@ export async function generateInsight(
   }
 }
 
-function parseBrief(brief: string): LateralThinkingContext {
-  // Simple extraction; in production, use NLP
+function parseBrief(brief: string, canonicalContext: CanonicalContext): LateralThinkingContext {
+  const join = (values: string[], fallback: string) => values.length ? values.join(' | ') : fallback
   return {
-    domain: extractField(brief, 'product|category') || 'innovation',
-    problem: extractField(brief, 'problem|challenge|need') || brief.substring(0, 100),
-    target: extractField(brief, 'target|audience|user|people') || 'end user',
-    emotionalContext: extractField(brief, 'feel|emotion|tension|paradox') || 'balance'
+    domain: join(canonicalContext.brandOrProduct, extractField(brief, 'product|category') || 'innovation'),
+    problem: join([
+      ...canonicalContext.challenge,
+      ...canonicalContext.marketSituation,
+      ...canonicalContext.history,
+      ...canonicalContext.background,
+      ...canonicalContext.mandatoryConstraints,
+    ], extractField(brief, 'problem|challenge|need') || brief),
+    target: join([
+      ...canonicalContext.audience,
+      ...canonicalContext.audienceShift,
+    ], extractField(brief, 'target|audience|user|people') || 'end user'),
+    emotionalContext: join(canonicalContext.audienceShift, extractField(brief, 'feel|emotion|tension|paradox') || 'balance')
   }
 }
 

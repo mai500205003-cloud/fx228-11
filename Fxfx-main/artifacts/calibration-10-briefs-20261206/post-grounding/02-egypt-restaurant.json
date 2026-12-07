@@ -1,0 +1,32 @@
+{
+  "file": "02-egypt-restaurant.json",
+  "industry": "Restaurant",
+  "market": "Egypt",
+  "language": "ar",
+  "brief": "العميل: مطعم مصري عائلي يقدم أطباقاً شعبية من منيوه الحالي.\nالمهمة: تشجيع سكان الحي على اختيار المطعم للغداء خلال أيام العمل.\nالتحدي: كثير من الناس يربطون الأكل الشعبي بالوجبة السريعة فقط، ولا يتذكرون المطعم عند التخطيط للغداء.\nالجمهور: موظفون وأسر في حي سكني بالقاهرة، يبحثون عن وجبة مألوفة وقريبة.\nتحول الجمهور: يفضلون الأماكن الأصيلة، لكنهم يعتمدون أكثر على توصيات الأصدقاء والمحتوى المحلي.\nالمنافسة: مطاعم الحي، المطابخ المنزلية، وخيارات الوجبات السريعة.\nالحقائق: المنيو وساعات العمل الحالية فقط معتمدة؛ لا توجد عروض أو خدمة توصيل مؤكدة في هذا البريف.\nالقيود: لا تضف أطباقاً أو أسعاراً أو خصومات أو وسائل طلب جديدة. اكتب بالمصرية، وركز على تجربة المكان والطعام المذكورين.",
+  "httpStatus": 502,
+  "response": {
+    "error": "OpenRouter request failed (HTTP 402).",
+    "code": "PROVIDER_REQUEST_FAILED",
+    "provider": "OpenRouter",
+    "upstreamStatus": 402,
+    "providerErrorCode": 402
+  },
+  "attemptHistory": [
+    {
+      "attempt": 1,
+      "httpStatus": 502,
+      "error": "OpenRouter is temporarily unavailable."
+    },
+    {
+      "attempt": 2,
+      "httpStatus": 502,
+      "error": "OpenRouter is temporarily unavailable."
+    },
+    {
+      "attempt": 3,
+      "httpStatus": 502,
+      "error": "OpenRouter request failed (HTTP 402)."
+    }
+  ]
+}

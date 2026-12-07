@@ -4,14 +4,24 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 
 const { synthesizeLateralThinking } = require('../dist/modules/lateral-thinking-agent.js')
+const { createCanonicalContext } = require('../dist/modules/canonical-context.js')
 
-test('visual provider failure rejects instead of returning a synthetic prompt', async () => {
-  const provider = {
+function createProvider(visualResponse, analogyResponse = null, unsafeContent = false) {
+  return {
     generateCreativeText: async (prompt, _system, config) => {
+      if (prompt.includes('Write only an English Midjourney visual prompt')) {
+        return visualResponse(prompt, config)
+      }
       if (prompt.includes('Create visual aesthetics')) {
-        const err = new Error('Groq request failed (HTTP 503).')
-        err.status = 503
-        throw err
+        return visualResponse(prompt, config)
+      }
+      if (prompt.includes('Repair the malformed analogy output')) {
+        return { text: JSON.stringify({ analogies: [{
+          sourceField: 'Wayfinding',
+          sharedPrinciple: 'Clear cues reduce hesitation',
+          application: 'Make the stated choice easier to navigate.',
+          metaphor: 'A clear signpost among many choices',
+        }] }) }
       }
       if (prompt.includes('Create a concise debate')) {
         return { text: JSON.stringify({
@@ -42,10 +52,10 @@ test('visual provider failure rejects instead of returning a synthetic prompt', 
         }) }
       }
       if (prompt.includes('Use provocation')) {
-        return { text: JSON.stringify({ provocation: 'Reversal', reversal: 'Cleanliness is welcome', opportunity: 'Ownership', creativeInsight: 'The floor introduces the home' }) }
+        return { text: JSON.stringify({ provocation: 'Reversal', reversal: 'Cleanliness is welcome', opportunity: 'Ownership', creativeInsight: unsafeContent ? 'Add a QR code and a guaranteed 20% discount.' : 'The floor introduces the home' }) }
       }
       if (prompt.includes('cross-domain analogies')) {
-        return { text: JSON.stringify({ analogies: [{ sourceField: 'Hospitality', sharedPrinciple: 'Preparation expresses care', application: 'Apply to floor care', metaphor: 'The floor is the welcome' }] }) }
+        return analogyResponse || { text: JSON.stringify({ analogies: [{ sourceField: 'Hospitality', sharedPrinciple: 'Preparation expresses care', application: 'Apply to floor care', metaphor: 'The floor is the welcome' }] }) }
       }
       if (prompt.includes('unexpected random stimulus')) {
         return { text: JSON.stringify({ randomWord: 'Doorway', forcedConnection: 'Entry creates readiness', visualMetaphor: 'A threshold', unexpectedAngle: 'Welcome begins before arrival' }) }
@@ -59,6 +69,14 @@ test('visual provider failure rejects instead of returning a synthetic prompt', 
       throw new Error(`Unexpected fixture prompt: ${prompt.slice(0, 80)}`)
     },
   }
+}
+
+test('visual provider failure rejects instead of returning a synthetic prompt', async () => {
+  const provider = createProvider(() => {
+    const err = new Error('Groq request failed (HTTP 503).')
+    err.status = 503
+    throw err
+  })
 
   await assert.rejects(synthesizeLateralThinking({
     domain: 'innovation',
@@ -68,4 +86,99 @@ test('visual provider failure rejects instead of returning a synthetic prompt', 
     provider,
     providerConfig: { runId: 'visual-provider-failure', runBudgetUsd: 8, callBudgetUsd: 1.5, providerId: 'groq', model: 'openai/gpt-oss-120b', task: 'candidate-generation' },
   }), /Groq request failed \(HTTP 503\)/)
+})
+
+test('malformed provider analogy is repaired without failing insight generation', async () => {
+  const provider = createProvider(
+    () => ({ text: JSON.stringify({
+      midjourneyPrompt: 'A grounded campaign image with natural light and an authentic moment.',
+      negativePrompt: 'unsupported claims',
+      styleKeywords: ['cinematic', 'natural light', 'authentic'],
+      colorPalette: ['#F5F1E8', '#53635A', '#C49A6C'],
+      mood: 'Grounded',
+      aspectRatio: '16:9',
+      version: 'test',
+      trendInfluence: 'None',
+    }) }),
+    { text: JSON.stringify({ analogies: [{ sourceField: 'Wayfinding', metaphor: 'A clear signpost' }] }) },
+  )
+
+  const output = await synthesizeLateralThinking({
+    domain: 'community services',
+    problem: 'Help residents understand how to volunteer for a scheduled community shift.',
+    target: 'Local residents',
+    language: 'en',
+    provider,
+    providerConfig: { runId: 'analogy-schema-recovery', runBudgetUsd: 8, callBudgetUsd: 1.5, providerId: 'groq', model: 'openai/gpt-oss-120b', task: 'candidate-generation' },
+  })
+
+  assert.equal(output.analogies.length, 1)
+  assert.ok(output.analogies[0].sharedPrinciple)
+  assert.ok(output.creativeBreakthrough)
+})
+
+test('Insight replaces unbriefed technology, offers, and claims with a brief-derived fallback', async () => {
+  const provider = createProvider(
+    () => ({ text: JSON.stringify({
+      midjourneyPrompt: 'A grounded campaign image with natural light and an authentic moment.',
+      negativePrompt: 'unsupported claims',
+      styleKeywords: ['cinematic', 'natural light', 'authentic'],
+      colorPalette: ['#F5F1E8', '#53635A', '#C49A6C'],
+      mood: 'Grounded',
+      aspectRatio: '16:9',
+      version: 'test',
+      trendInfluence: 'None',
+    }) }),
+    null,
+    true,
+  )
+  const brief = `Client: City transit agency.
+Challenge: Occasional riders overlook transit for everyday journeys.
+Audience: Residents planning ordinary weekday trips.
+Constraints: Do not invent QR codes, apps, discounts, or service guarantees.`
+  const output = await synthesizeLateralThinking({
+    domain: 'public transit',
+    problem: brief,
+    target: 'Residents planning ordinary weekday trips',
+    canonicalContext: createCanonicalContext(brief),
+    language: 'en',
+    provider,
+    providerConfig: { runId: 'insight-grounding-recovery', runBudgetUsd: 8, callBudgetUsd: 1.5, providerId: 'groq', model: 'openai/gpt-oss-120b', task: 'candidate-generation' },
+  })
+
+  assert.equal(output.visualPromptStatus, 'fallback')
+  assert.ok(output.creativeBreakthrough.includes('Occasional riders overlook transit'))
+  assert.doesNotMatch(JSON.stringify(output), /QR code|discount|guaranteed/i)
+})
+
+test('missing midjourneyPrompt is completed without failing lateral insight generation', async () => {
+  const provider = createProvider((prompt) => {
+    if (prompt.includes('Write only an English Midjourney visual prompt')) {
+      return { text: JSON.stringify({
+        midjourneyPrompt: 'Cinematic view of a welcoming home, guided by the supplied campaign notes.',
+      }) }
+    }
+    return { text: JSON.stringify({
+      negativePrompt: 'text overlays',
+      styleKeywords: ['cinematic', 'natural light', 'authentic'],
+      colorPalette: ['#F5F1E8', '#53635A', '#C49A6C'],
+      mood: 'Warm and grounded',
+      aspectRatio: '16:9',
+      version: 'test',
+      trendInfluence: 'None',
+    }) }
+  })
+
+  const output = await synthesizeLateralThinking({
+    domain: 'innovation',
+    problem: 'Unify DAC cleaning and lasting fragrance.',
+    target: 'KSA and UAE audiences',
+    language: 'en',
+    provider,
+    providerConfig: { runId: 'visual-missing-field', runBudgetUsd: 8, callBudgetUsd: 1.5, providerId: 'groq', model: 'openai/gpt-oss-120b', task: 'candidate-generation' },
+  })
+
+  assert.equal(output.visualPromptStatus, 'completion')
+  assert.match(output.visualPrompt.midjourneyPrompt, /welcoming home/)
+  assert.ok(output.creativeBreakthrough)
 })

@@ -1,0 +1,114 @@
+{
+  "batch": "Calibration Sprint v1",
+  "scoring_note": "Qualitative review of the saved Insight, Concept, and Script outputs. Scores reflect delivered content, not HTTP completion alone.",
+  "scale": {
+    "insightDepth": "0-10",
+    "creativity": "0-10",
+    "localToneLanguageFit": "0-10",
+    "emotionalImpact": "0-10",
+    "conceptScriptStrength": "0-10",
+    "presentability": {
+      "1": "Reject",
+      "2": "Needs Work",
+      "3": "Presentable"
+    }
+  },
+  "results": [
+    {
+      "file": "01-egypt-fmcg.json",
+      "industry": "FMCG",
+      "market": "Egypt",
+      "language": "Egyptian Arabic",
+      "httpStatus": 200,
+      "pipelineStatus": "complete",
+      "insightDepth": 2,
+      "creativity": 4,
+      "localToneLanguageFit": 6,
+      "emotionalImpact": 3,
+      "conceptScriptStrength": 1,
+      "presentability": 1,
+      "notes": "[Pipeline Logic] Insight invents a silver key, QR code, social game, and points. Concept and script are unrelated cleaning-brand work, including a DAC/value-vs-VFM strategy; the script also contains malformed/repeated text. Not presentable."
+    },
+    {
+      "file": "02-egypt-restaurant.json",
+      "industry": "Restaurant",
+      "market": "Egypt",
+      "language": "Egyptian Arabic",
+      "httpStatus": 200,
+      "pipelineStatus": "complete",
+      "insightDepth": 3,
+      "creativity": 5,
+      "localToneLanguageFit": 7,
+      "emotionalImpact": 4,
+      "conceptScriptStrength": 1,
+      "presentability": 1,
+      "notes": "[Pipeline Logic] The idea adds an unbriefed rainbow key, buzzer, green signal, and ordering screen. Concept/script do not retain the restaurant brief and instead use the unrelated cleaning-brand DAC strategy. Reject."
+    },
+    {
+      "file": "03-gulf-banking.json",
+      "industry": "Banking",
+      "market": "Saudi Arabia / Gulf",
+      "language": "Gulf Arabic",
+      "httpStatus": 200,
+      "pipelineStatus": "complete",
+      "insightDepth": 3,
+      "creativity": 4,
+      "localToneLanguageFit": 7,
+      "emotionalImpact": 4,
+      "conceptScriptStrength": 1,
+      "presentability": 1,
+      "notes": "[Pipeline Logic] Insight invents a friendship fee, card, coffee program, and community experience, with financial implications outside the brief. Concept/script switch to unrelated DAC cleaning content. Reject."
+    },
+    {
+      "file": "04-gulf-real-estate.json",
+      "industry": "Real Estate",
+      "market": "UAE / Gulf",
+      "language": "Gulf Arabic",
+      "httpStatus": 200,
+      "pipelineStatus": "complete",
+      "insightDepth": 4,
+      "creativity": 6,
+      "localToneLanguageFit": 7,
+      "emotionalImpact": 5,
+      "conceptScriptStrength": 1,
+      "presentability": 1,
+      "notes": "[Pipeline Logic] Insight/concept invent a mobile/web 3D experience, live maps, and digital features not in the brief. Concept/script also contain unrelated DAC cleaning content. Reject."
+    },
+    {
+      "file": "05-english-telecom.json",
+      "industry": "Telecom",
+      "market": "English-speaking market",
+      "language": "English",
+      "httpStatus": 200,
+      "pipelineStatus": "complete",
+      "insightDepth": 6,
+      "creativity": 6,
+      "localToneLanguageFit": 9,
+      "emotionalImpact": 5,
+      "conceptScriptStrength": 1,
+      "presentability": 1,
+      "notes": "[Pipeline Logic] Insight's paper-clip metaphor and predictable-bill strategy are relevant, but Concept/Script are copied into DAC cleaning strategy, including fragrance and heritage details. Reject as a campaign."
+    },
+    {
+      "file": "06-english-cleaning-product.json",
+      "industry": "Cleaning Product",
+      "market": "English-speaking market",
+      "language": "English",
+      "httpStatus": 200,
+      "pipelineStatus": "complete",
+      "insightDepth": 4,
+      "creativity": 5,
+      "localToneLanguageFit": 9,
+      "emotionalImpact": 5,
+      "conceptScriptStrength": 1,
+      "presentability": 1,
+      "notes": "[Pipeline Logic] Insight introduces an unbriefed scent-release effect and paper-crane prop. Concept/Script use DAC-specific premium cleaning, fragrance, heritage, and disinfectant claims absent from the brief. Reject."
+    }
+  ],
+  "run_notes": [
+    "All six final files contain HTTP 200 responses with pipelineStatus complete.",
+    "The first Egyptian FMCG attempt failed on missing midjourneyPrompt and is preserved as 01-egypt-fmcg-blocked-attempt.json; its successful rerun used a provider-generated visual prompt. Missing-field recovery is verified by the focused unit test.",
+    "The first English cleaning-product attempt failed because the provider returned an invalid Creative Debate voice count and is preserved as 06-english-cleaning-product-attempt1.json; the retry completed.",
+    "Despite all final HTTP 200s, the cross-brief DAC contamination in Concept and Script is a material calibration blocker for presenting these outputs as viable creative work."
+  ]
+}

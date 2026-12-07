@@ -200,7 +200,7 @@ app.use('/api', (req: Request, res: Response, next: NextFunction) => {
   apiAuthenticationMiddleware(req, res, next)
 })
 
-const PROVIDER_SELECTIONS: ProviderSelection[] = ['auto', 'groq']
+const PROVIDER_SELECTIONS: ProviderSelection[] = ['auto', 'groq', 'openrouter', 'gemini']
 
 function requestBudgetContext(req: Request, res: Response) {
   const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body)
@@ -208,7 +208,7 @@ function requestBudgetContext(req: Request, res: Response) {
     : {}
   const provider = body.provider === undefined ? 'auto' : body.provider
   if (typeof provider !== 'string' || !PROVIDER_SELECTIONS.includes(provider as ProviderSelection)) {
-    res.status(400).json({ error: 'provider must be auto or groq.' })
+    res.status(400).json({ error: 'provider must be auto, groq, openrouter, or gemini.' })
     return undefined
   }
   const model = body.model

@@ -1,0 +1,30 @@
+{
+  "file": "03-egypt-education.json",
+  "industry": "Education",
+  "market": "Egypt",
+  "language": "ar",
+  "brief": "العميل: مركز تدريب مهني في الإسكندرية يقدم حالياً دورات قصيرة في التصميم الجرافيكي وصيانة الأجهزة المنزلية.\nالمهمة: جعل التدريب المهني خياراً مفهوماً ومحترماً للشباب الذين يحددون خطوتهم التالية بعد المدرسة.\nالتحدي: بعض الأسر ترى أن المسار المهني أقل قيمة من المسار الجامعي، بينما يحتاج الشباب إلى اختيار يناسب اهتماماتهم وقدراتهم.\nالجمهور: شباب وشابات من 17 إلى 23 عاماً وأسرهم في الإسكندرية.\nتحول الجمهور: يبحث الشباب عن استقلالهم، فيما تريد الأسر رؤية مسار جاد وواضح.\nالمنافسة: الجامعات، مراكز التدريب الأخرى، والتعلم الذاتي عبر الإنترنت.\nالحقائق: لا توجد بيانات موثقة عن التوظيف أو الاعتماد أو الرواتب.\nالقيود: لا تعد بوظيفة أو شهادة معتمدة أو دخل محدد. لا تضف دورات غير المذكورة. استخدم مصرية محترمة تصلح للسوشيال والفعاليات التعريفية.",
+  "httpStatus": 502,
+  "response": {
+    "error": "OpenRouter is temporarily unavailable.",
+    "code": "PROVIDER_REQUEST_FAILED",
+    "provider": "OpenRouter"
+  },
+  "attemptHistory": [
+    {
+      "attempt": 1,
+      "httpStatus": 502,
+      "error": "OpenRouter is temporarily unavailable."
+    },
+    {
+      "attempt": 2,
+      "httpStatus": 502,
+      "error": "OpenRouter is temporarily unavailable."
+    },
+    {
+      "attempt": 3,
+      "httpStatus": 502,
+      "error": "OpenRouter is temporarily unavailable."
+    }
+  ]
+}

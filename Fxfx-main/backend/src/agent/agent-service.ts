@@ -17,6 +17,7 @@ import type { CreativeCourtDecision } from '../modules/creative-court'
 import type { mapConcept } from '../modules/concept-mapper'
 import { writeScript } from '../modules/script-writer'
 import { getLateralThinkingSystemPrompt, SYSTEM_PROMPT_VERSION, type LateralThinkingContext } from '../modules/lateral-thinking-agent'
+import { createCanonicalContext } from '../modules/canonical-context'
 import { recordUsage } from '../saas/saas-state'
 import { recordCandidateDecision, deleteCandidateArchive } from '../modules/candidate-archive'
 import { createArtifactApproval, validateArtifactApproval, type ApprovalBasis, type ArtifactApproval, type ApprovalValidation } from './approval-integrity'
@@ -478,6 +479,7 @@ async function runAgentInternal(input: AgentRunRequest, dependencies: AgentPipel
     domain: 'innovation',
     problem: brief,
     target: goal,
+    canonicalContext: createCanonicalContext(brief),
     language,
     runId,
     promptVersion: SYSTEM_PROMPT_VERSION,

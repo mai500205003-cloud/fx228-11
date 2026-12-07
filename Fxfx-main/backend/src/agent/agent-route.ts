@@ -154,9 +154,9 @@ router.get('/audit', (req: Request, res: Response) => {
 router.post('/run', async (req: Request, res: Response) => {
   const body = (req.body || {}) as AgentRunRequest
   const goal = typeof body.goal === 'string' ? body.goal.trim() : ''
-  const allowedProviders = ['auto', 'groq']
+  const allowedProviders = ['auto', 'groq', 'openrouter', 'gemini']
   if (body.provider !== undefined && (typeof body.provider !== 'string' || !allowedProviders.includes(body.provider))) {
-    return void res.status(400).json({ error: 'provider must be auto or groq.' })
+    return void res.status(400).json({ error: 'provider must be auto, groq, openrouter, or gemini.' })
   }
   if (body.model !== undefined && (typeof body.model !== 'string' || !body.model.trim() || body.model.length > 200)) {
     return void res.status(400).json({ error: 'model must be a non-empty string of at most 200 characters.' })

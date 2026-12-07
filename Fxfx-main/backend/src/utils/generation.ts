@@ -159,3 +159,22 @@ export function parseJsonObject<T extends object>(text: string, label: string): 
   }
   return parsed as T
 }
+
+export function mergeCompletedFields<T extends Record<string, unknown>>(
+  partial: T,
+  completion: unknown,
+): T {
+  if (!completion || typeof completion !== 'object' || Array.isArray(completion)) return partial
+  const completed = completion as Record<string, unknown>
+  const merged = { ...partial }
+  for (const [key, value] of Object.entries(completed)) {
+    const current = (merged as Record<string, unknown>)[key]
+    const currentValid = typeof current === 'string'
+      ? !!current.trim()
+      : Array.isArray(current)
+        ? current.length > 0
+        : !!current
+    if (!currentValid && value !== undefined) (merged as Record<string, unknown>)[key] = value
+  }
+  return merged
+}

@@ -1,0 +1,11 @@
+{
+  "file": "06-english-cleaning-product.json",
+  "industry": "Cleaning Product",
+  "market": "English-speaking market",
+  "language": "en",
+  "brief": "Client: An established household cleaning brand with a standard floor-cleaning liquid.\nTask: Develop a campaign idea that gives the product a more distinctive role in everyday home care.\nChallenge: Shoppers often treat floor cleaners as interchangeable and choose mainly by price, while fragrance and the feeling of a cared-for home can create meaning.\nAudience: Busy parents and adult caregivers who share responsibility for keeping a home ready for daily life and visitors.\nAudience shift: They value a welcoming home but have less time for elaborate routines and greater scrutiny of household spending.\nCompetition: Major multinational cleaning brands, local brands, and lower-priced private labels.\nKnown facts: No new ingredients, fragrance variants, cleaning-performance claims, or formats are authorized by this brief.\nConstraints: Do not invent hardware, sensors, apps, SKUs, ingredients, or efficacy claims. Ground the work in routine, welcome, and the product as described. Keep it suitable for social and retail.",
+  "httpStatus": 500,
+  "response": {
+    "error": "Creative debate: provider must return exactly three voices."
+  }
+}

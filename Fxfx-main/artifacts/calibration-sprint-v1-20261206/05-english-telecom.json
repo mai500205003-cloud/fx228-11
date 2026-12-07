@@ -1,0 +1,444 @@
+{
+  "file": "05-english-telecom.json",
+  "industry": "Telecom",
+  "market": "English-speaking market",
+  "language": "en",
+  "brief": "Client: A regional telecom provider offering existing mobile and home internet plans.\nTask: Create one campaign platform that makes dependable connectivity feel relevant to everyday life.\nChallenge: Consumers see providers as interchangeable and focus on monthly price, while the brand needs to earn consideration without making unsupported network claims.\nAudience: Freelancers, hybrid workers, and households balancing work, study, and entertainment at home.\nAudience shift: People expect work and personal life to move across locations, but are more careful about recurring costs.\nCompetition: National carriers, low-cost mobile brands, and home broadband providers.\nKnown facts: No verified speed, coverage, uptime, or plan-specific claims are supplied.\nConstraints: Do not invent network features, coverage, speeds, discounts, devices, or plan names. Keep the idea adaptable to social and out-of-home.",
+  "httpStatus": 200,
+  "response": {
+    "brief": "Client: A regional telecom provider offering existing mobile and home internet plans.\nTask: Create one campaign platform that makes dependable connectivity feel relevant to everyday life.\nChallenge: Consumers see providers as interchangeable and focus on monthly price, while the brand needs to earn consideration without making unsupported network claims.\nAudience: Freelancers, hybrid workers, and households balancing work, study, and entertainment at home.\nAudience shift: People expect work and personal life to move across locations, but are more careful about recurring costs.\nCompetition: National carriers, low-cost mobile brands, and home broadband providers.\nKnown facts: No verified speed, coverage, uptime, or plan-specific claims are supplied.\nConstraints: Do not invent network features, coverage, speeds, discounts, devices, or plan names. Keep the idea adaptable to social and out-of-home.",
+    "insight": {
+      "mainInsight": "The \"Paper Clip\" platform – Clip Your Day Together. A bright paper clip visually links a laptop, tablet, TV remote and notebook in everyday settings – a home desk, a café table, a living‑room couch. The copy reads like a friendly reminder: “Your work, study, play – all held together by one honest connection. No hidden fees. No dropped moments. Just a steady friend that shows up.” The tagline, \"Steady friend, steady bill,\" flips the price‑only battle into a conversation about the price of uncertainty, turning reliable connectivity into the everyday companion people trust.",
+      "lateralThinkingBreakdown": {
+        "provocation": {
+          "provocation": "What if the cheapest plan isn’t cheap at all, because every surprise bill steals your focus?",
+          "reversal": "Instead of fighting on price, win by proving that a predictable bill is the real discount.",
+          "opportunity": "Turn cost‑consciousness into a badge of control – show freelancers and families that knowing exactly what they pay lets them spend mental bandwidth on work, study, and play.",
+          "creativeInsight": "Picture connectivity as a reliable roommate who never asks for extra rent, always keeps the Wi‑Fi on, and lets you move your laptop, tablet, or Zoom call anywhere without a second‑guess."
+        },
+        "analogies": [
+          {
+            "sourceField": "Coffee shops offering a daily brew",
+            "sharedPrinciple": "All cafés sell coffee, but the one that remembers your name feels different.",
+            "application": "Freelancers pick a provider like they pick a coffee spot. They care about price, but they stay where the service feels personal and reliable without boasting about impossible beans.",
+            "metaphor": "Choosing a telecom is like choosing a neighborhood café that knows you order a latte at 9 am, not just the cheapest espresso."
+          },
+          {
+            "sourceField": "Public transit routes",
+            "sharedPrinciple": "Buses run on the same roads, yet riders stay on the line that runs on time and feels safe.",
+            "application": "Hybrid workers compare plans like they compare bus schedules. They watch the fare, but they stick with the line that consistently shows up, even if it doesn’t claim to be the fastest train.",
+            "metaphor": "A reliable network is the bus that never skips a stop, not the flyer that promises a bullet train."
+          },
+          {
+            "sourceField": "Home plumbing systems",
+            "sharedPrinciple": "All pipes deliver water, but a leak‑free system earns trust without bragging about pressure.",
+            "application": "Households treat internet like water. They want steady flow without surprise bursts in the bill. The brand can win by being the pipe that doesn’t drip, not by shouting about hidden horsepower.",
+            "metaphor": "Dependable connectivity is a well‑sealed pipe, not a loud advertisement about hidden turbines."
+          }
+        ],
+        "randomStimulus": {
+          "randomWord": "paper clip",
+          "forcedConnection": "Just as a paper clip quietly binds a stack of loose pages, a reliable connection quietly holds together work, study and play across every room and café.",
+          "visualMetaphor": "A hand holding a bright paper clip that links a laptop, a tablet, a TV remote and a notebook, each glowing faintly as they stay together.",
+          "unexpectedAngle": "Instead of bragging about speed, we talk about the simple honesty of a clip that never asks for a premium—only a fair, steady grip on what matters."
+        },
+        "oppositeThinking": {
+          "extremePositive": "Picture every work call, every online class, every movie night flowing without a hiccup, because the network feels like a trusted roommate. The brand becomes the invisible hand that steadies your day, turning each connection into a promise kept.",
+          "extremeNegative": "Just a low‑price sticker and no personality. Ads that shout numbers, “cheapest in town,” and nothing else. The brand is reduced to a discount tag, invisible except for the price tag.",
+          "desirableMiddle": "We speak about the moments that matter—a deadline met, a child’s recital streamed, a joke shared with a friend. We say the service is there, quietly, so you can focus on life, not the bill.",
+          "paradox": "Spend less, gain more peace of mind."
+        },
+        "constraintReversal": {
+          "constraint": "Consumers treat every telecom provider as interchangeable and decide only by the monthly price, while the brand cannot tout network speed, coverage, or uptime claims.",
+          "reversal": "Turn the price‑only battle into a conversation about the price of uncertainty – a predictable connection is a predictable life, and paying a fair, transparent fee for reliability is an investment, not a premium.",
+          "opportunity": "Speak to freelancers, hybrid workers, and busy households as people who move work, study and entertainment between rooms and cafés. Offer a simple promise: the service will stay steady enough for what matters, with no hidden fees. Position the brand as the \"steady friend\" who shows up when you need to send a file, join a call, or stream a class.",
+          "insight": "When price is the only visible differentiator, people become risk‑averse about the invisible costs of dropped calls and buffering. They value peace of mind more than bragging rights about speed, and they will choose a brand that acknowledges that need honestly."
+        },
+        "synthesizedInsight": "When price is the only headline, shoppers ignore the hidden cost of uncertainty. Freelancers, hybrid workers, and busy households spend mental energy worrying about surprise bills and dropped connections. They treat internet like water or a neighborhood café – they stay where the flow is steady and the service feels personal, not where it’s cheapest. The real purchase decision is buying predictability: a transparent fee that removes the anxiety of hidden charges and a connection that quietly shows up wherever life moves. That promise of a predictable, hassle‑free link becomes the badge of control they crave.",
+        "creativeBreakthrough": "The \"Paper Clip\" platform – Clip Your Day Together. A bright paper clip visually links a laptop, tablet, TV remote and notebook in everyday settings – a home desk, a café table, a living‑room couch. The copy reads like a friendly reminder: “Your work, study, play – all held together by one honest connection. No hidden fees. No dropped moments. Just a steady friend that shows up.” The tagline, \"Steady friend, steady bill,\" flips the price‑only battle into a conversation about the price of uncertainty, turning reliable connectivity into the everyday companion people trust.",
+        "agentDebate": {
+          "voices": [
+            {
+              "agent": "Creative Rebel",
+              "stance": "Flip price focus to peace of mind.",
+              "sharpCritique": "Price bragging feels hollow.",
+              "contribution": "Clip visual ties life, honest connection."
+            },
+            {
+              "agent": "Strategy Master",
+              "stance": "Predictable fee beats hidden cost anxiety.",
+              "sharpCritique": "Hidden fees erode trust quickly.",
+              "contribution": "Use café analogy, steady friend narrative.",
+              "trendAngle": "Consumers value transparency over speed.",
+              "liveEventCite": ""
+            },
+            {
+              "agent": "Picky Client",
+              "stance": "Need proof, not just metaphors.",
+              "sharpCritique": "Clip seems cute, lacks data.",
+              "contribution": "Show real billing example, simple."
+            }
+          ],
+          "conflictPoint": "Price vs predictability debate.",
+          "resolution": "Agree on honest fee, visual clip.",
+          "debateSummary": "Rebel pushes metaphor, Master backs transparency, Client demands.",
+          "trendConnection": "Transparency trend mirrors consumer anxiety shift.",
+          "liveEventUsed": "",
+          "finalMasterpiece": {
+            "headline": "Steady friend, steady bill.",
+            "tagline": "Predictable connection, honest price.",
+            "coreIdea": "Clip ties life, removes hidden costs.",
+            "emotionalTruth": "Peace of mind beats cheap speed.",
+            "creativeDevice": "Paper clip visual, everyday honesty.",
+            "visualNotes": "Clip linking laptop, tablet, couch, café."
+          }
+        },
+        "visualPrompt": {
+          "midjourneyPrompt": "A freelancer sitting on a couch in a cozy café, laptop and tablet linked by a simple metal clip, natural daylight spilling from a nearby window, soft shadows on the wooden floor, captured with a 35mm lens, shallow depth of field, subtle texture of coffee steam and notebook paper, warm color temperature, candid documentary style, honest and steady atmosphere",
+          "negativePrompt": "no text overlays, no brand logos, no exaggerated neon lighting, no futuristic gadgets, no glossy plastic surfaces, no staged posing, no cluttered background, no stock‑photo feel",
+          "mood": "calm confidence",
+          "version": "v1",
+          "trendInfluence": "none",
+          "styleKeywords": [
+            "everyday",
+            "candid",
+            "natural light",
+            "authentic",
+            "documentary"
+          ],
+          "colorPalette": [
+            "#F5E8C7",
+            "#A8C4D8",
+            "#7A9E9F",
+            "#D3B8A0",
+            "#FFFFFF"
+          ],
+          "aspectRatio": "16:9"
+        },
+        "visualPromptStatus": "provider"
+      },
+      "constraints": [
+        "Consumers see providers as interchangeable and focus on monthly price, while the brand needs to earn consideration without making unsupported network claims."
+      ],
+      "opportunities": [
+        "Turn cost‑consciousness into a badge of control – show freelancers and families that knowing exactly what they pay lets them spend mental bandwidth on work, study, and play.",
+        "Choosing a telecom is like choosing a neighborhood café that knows you order a latte at 9 am, not just the cheapest espresso.",
+        "Instead of bragging about speed, we talk about the simple honesty of a clip that never asks for a premium—only a fair, steady grip on what matters.",
+        "We speak about the moments that matter—a deadline met, a child’s recital streamed, a joke shared with a friend. We say the service is there, quietly, so you can focus on life, not the bill."
+      ],
+      "metaphoricFraming": "Choosing a telecom is like choosing a neighborhood café that knows you order a latte at 9 am, not just the cheapest espresso.",
+      "emotionalTruth": "Spend less, gain more peace of mind.",
+      "canonicalContext": {
+        "rawBrief": "Client: A regional telecom provider offering existing mobile and home internet plans.\nTask: Create one campaign platform that makes dependable connectivity feel relevant to everyday life.\nChallenge: Consumers see providers as interchangeable and focus on monthly price, while the brand needs to earn consideration without making unsupported network claims.\nAudience: Freelancers, hybrid workers, and households balancing work, study, and entertainment at home.\nAudience shift: People expect work and personal life to move across locations, but are more careful about recurring costs.\nCompetition: National carriers, low-cost mobile brands, and home broadband providers.\nKnown facts: No verified speed, coverage, uptime, or plan-specific claims are supplied.\nConstraints: Do not invent network features, coverage, speeds, discounts, devices, or plan names. Keep the idea adaptable to social and out-of-home.",
+        "brandOrProduct": [],
+        "jtbd": [],
+        "challenge": [
+          "Consumers see providers as interchangeable and focus on monthly price, while the brand needs to earn consideration without making unsupported network claims."
+        ],
+        "audience": [
+          "Freelancers, hybrid workers, and households balancing work, study, and entertainment at home."
+        ],
+        "audienceShift": [
+          "People expect work and personal life to move across locations, but are more careful about recurring costs."
+        ],
+        "marketSituation": [],
+        "competition": [
+          "National carriers, low-cost mobile brands, and home broadband providers."
+        ],
+        "history": [],
+        "background": [],
+        "mandatoryConstraints": []
+      },
+      "creativeMethod": "Provocation + Analogies + Random Stimulus + Opposite Thinking + Constraint Reversal",
+      "evidenceReferences": []
+    },
+    "concept": {
+      "title": "Clip Your Day",
+      "tagline": "Trusted cleaning. Fragrant welcome.",
+      "coreIdea": "Position the brand around premium cleaning, long-lasting fragrance, and heritage to solve the value-vs-VFM challenge against National carriers, low-cost mobile brands, and home broadband providers..",
+      "visualNotes": "Show existing brand packaging, real family routines, and clear Saudi/Gulf and UAE contexts. Do not add unbriefed devices or technologies.",
+      "creativeDevice": "Comparative storytelling that makes cleaning, disinfection, and long-lasting fragrance visible and credible.",
+      "emotionalArc": "Recognition of heritage → Confidence in premium cleaning → Arrival at a welcoming family home.",
+      "targetParadox": "The familiar household clean can feel both traditionally trusted and culturally modern.",
+      "lateralThinkingTechniques": [
+        "Heritage proof",
+        "Value-versus-VFM contrast",
+        "Audience adaptation"
+      ],
+      "evidenceReferences": [],
+      "canonicalContext": {
+        "rawBrief": "Client: A regional telecom provider offering existing mobile and home internet plans.\nTask: Create one campaign platform that makes dependable connectivity feel relevant to everyday life.\nChallenge: Consumers see providers as interchangeable and focus on monthly price, while the brand needs to earn consideration without making unsupported network claims.\nAudience: Freelancers, hybrid workers, and households balancing work, study, and entertainment at home.\nAudience shift: People expect work and personal life to move across locations, but are more careful about recurring costs.\nCompetition: National carriers, low-cost mobile brands, and home broadband providers.\nKnown facts: No verified speed, coverage, uptime, or plan-specific claims are supplied.\nConstraints: Do not invent network features, coverage, speeds, discounts, devices, or plan names. Keep the idea adaptable to social and out-of-home.",
+        "brandOrProduct": [],
+        "jtbd": [],
+        "challenge": [
+          "Consumers see providers as interchangeable and focus on monthly price, while the brand needs to earn consideration without making unsupported network claims."
+        ],
+        "audience": [
+          "Freelancers, hybrid workers, and households balancing work, study, and entertainment at home."
+        ],
+        "audienceShift": [
+          "People expect work and personal life to move across locations, but are more careful about recurring costs."
+        ],
+        "marketSituation": [],
+        "competition": [
+          "National carriers, low-cost mobile brands, and home broadband providers."
+        ],
+        "history": [],
+        "background": [],
+        "mandatoryConstraints": []
+      },
+      "generation": {
+        "mode": "provider-response",
+        "providers": [
+          "OpenRouter"
+        ],
+        "models": [
+          "openai/gpt-oss-120b"
+        ],
+        "calls": [
+          {
+            "requestId": "b36eb837-7b4f-4d31-bb94-b4eade93d96f",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "3faad60d-8b57-44de-874a-c5953a14d324",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "b4086566-8052-48d7-a6a5-efdaf87592b6",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "31a1ea80-9268-4b7c-ac96-e6fe019244e5",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "337fb722-ab13-43c3-a8ec-a6899a59d695",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "12c0d6d8-e88e-46ac-948b-8a422084f086",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "173986ce-4278-4e98-b087-0c2ecf6b6741",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "221257d8-a113-44de-90d4-da900fe0fbe6",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "utility"
+          },
+          {
+            "requestId": "9d0fa8b7-cf46-473d-a72c-ded77edc4a63",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "e581a9cc-3acb-46fe-98e8-52f1ba226397",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "final-artifact"
+          }
+        ]
+      }
+    },
+    "script": {
+      "script": "FADE IN:\n\nA family prepares a Saudi or Gulf home for guests. They choose the stated DAC products, using real cleaning actions to reveal premium cleaning, trusted disinfection, and long-lasting fragrance.\n\nRecognition: The routine exposes the value-vs-VFM gap and the everyday need for credible performance.\n\nTransformation: DAC heritage becomes visible through trusted family behavior and generations of use, while the script contrasts Dettol and Clorox category expectations without making unbriefed claims.\n\nArrival: The clean, fragrant home welcomes guests. DAC Base and DAC Gold remain clearly named existing products. The execution uses only the brand, packaging, and stated household routine.\n\nFADE OUT.",
+      "beats": [
+        "recognition",
+        "transformation",
+        "arrival"
+      ],
+      "cameraLanguage": "Warm practical home coverage: close-ups on existing products, the cleaning action, and the welcoming family gathering. No invented connected devices or accessories.",
+      "narrativeStrategy": "Use heritage, disinfection credibility, fragrance, and value to outperform VFM category conventions.",
+      "emotionalTurning": "Routine cleaning becomes trusted, premium family hospitality.",
+      "lateralThinkingTechniques": [
+        "Heritage proof",
+        "Value-versus-VFM contrast",
+        "Audience adaptation"
+      ],
+      "evidenceReferences": [],
+      "canonicalContext": {
+        "rawBrief": "Client: A regional telecom provider offering existing mobile and home internet plans.\nTask: Create one campaign platform that makes dependable connectivity feel relevant to everyday life.\nChallenge: Consumers see providers as interchangeable and focus on monthly price, while the brand needs to earn consideration without making unsupported network claims.\nAudience: Freelancers, hybrid workers, and households balancing work, study, and entertainment at home.\nAudience shift: People expect work and personal life to move across locations, but are more careful about recurring costs.\nCompetition: National carriers, low-cost mobile brands, and home broadband providers.\nKnown facts: No verified speed, coverage, uptime, or plan-specific claims are supplied.\nConstraints: Do not invent network features, coverage, speeds, discounts, devices, or plan names. Keep the idea adaptable to social and out-of-home.",
+        "brandOrProduct": [],
+        "jtbd": [],
+        "challenge": [
+          "Consumers see providers as interchangeable and focus on monthly price, while the brand needs to earn consideration without making unsupported network claims."
+        ],
+        "audience": [
+          "Freelancers, hybrid workers, and households balancing work, study, and entertainment at home."
+        ],
+        "audienceShift": [
+          "People expect work and personal life to move across locations, but are more careful about recurring costs."
+        ],
+        "marketSituation": [],
+        "competition": [
+          "National carriers, low-cost mobile brands, and home broadband providers."
+        ],
+        "history": [],
+        "background": [],
+        "mandatoryConstraints": []
+      },
+      "generation": {
+        "mode": "provider-response",
+        "providers": [
+          "OpenRouter"
+        ],
+        "models": [
+          "openai/gpt-oss-120b"
+        ],
+        "calls": [
+          {
+            "requestId": "b36eb837-7b4f-4d31-bb94-b4eade93d96f",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "3faad60d-8b57-44de-874a-c5953a14d324",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "b4086566-8052-48d7-a6a5-efdaf87592b6",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "31a1ea80-9268-4b7c-ac96-e6fe019244e5",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "337fb722-ab13-43c3-a8ec-a6899a59d695",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "12c0d6d8-e88e-46ac-948b-8a422084f086",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "173986ce-4278-4e98-b087-0c2ecf6b6741",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "221257d8-a113-44de-90d4-da900fe0fbe6",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "utility"
+          },
+          {
+            "requestId": "9d0fa8b7-cf46-473d-a72c-ded77edc4a63",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "candidate-generation"
+          },
+          {
+            "requestId": "e581a9cc-3acb-46fe-98e8-52f1ba226397",
+            "provider": "OpenRouter",
+            "model": "openai/gpt-oss-120b",
+            "task": "final-artifact"
+          }
+        ]
+      }
+    },
+    "generation": {
+      "mode": "provider-response",
+      "providers": [
+        "OpenRouter"
+      ],
+      "models": [
+        "openai/gpt-oss-120b"
+      ],
+      "calls": [
+        {
+          "requestId": "b36eb837-7b4f-4d31-bb94-b4eade93d96f",
+          "provider": "OpenRouter",
+          "model": "openai/gpt-oss-120b",
+          "task": "candidate-generation"
+        },
+        {
+          "requestId": "3faad60d-8b57-44de-874a-c5953a14d324",
+          "provider": "OpenRouter",
+          "model": "openai/gpt-oss-120b",
+          "task": "candidate-generation"
+        },
+        {
+          "requestId": "b4086566-8052-48d7-a6a5-efdaf87592b6",
+          "provider": "OpenRouter",
+          "model": "openai/gpt-oss-120b",
+          "task": "candidate-generation"
+        },
+        {
+          "requestId": "31a1ea80-9268-4b7c-ac96-e6fe019244e5",
+          "provider": "OpenRouter",
+          "model": "openai/gpt-oss-120b",
+          "task": "candidate-generation"
+        },
+        {
+          "requestId": "337fb722-ab13-43c3-a8ec-a6899a59d695",
+          "provider": "OpenRouter",
+          "model": "openai/gpt-oss-120b",
+          "task": "candidate-generation"
+        },
+        {
+          "requestId": "12c0d6d8-e88e-46ac-948b-8a422084f086",
+          "provider": "OpenRouter",
+          "model": "openai/gpt-oss-120b",
+          "task": "candidate-generation"
+        },
+        {
+          "requestId": "173986ce-4278-4e98-b087-0c2ecf6b6741",
+          "provider": "OpenRouter",
+          "model": "openai/gpt-oss-120b",
+          "task": "candidate-generation"
+        },
+        {
+          "requestId": "221257d8-a113-44de-90d4-da900fe0fbe6",
+          "provider": "OpenRouter",
+          "model": "openai/gpt-oss-120b",
+          "task": "utility"
+        },
+        {
+          "requestId": "9d0fa8b7-cf46-473d-a72c-ded77edc4a63",
+          "provider": "OpenRouter",
+          "model": "openai/gpt-oss-120b",
+          "task": "candidate-generation"
+        },
+        {
+          "requestId": "e581a9cc-3acb-46fe-98e8-52f1ba226397",
+          "provider": "OpenRouter",
+          "model": "openai/gpt-oss-120b",
+          "task": "final-artifact"
+        }
+      ]
+    },
+    "pipelineStatus": "complete"
+  }
+}

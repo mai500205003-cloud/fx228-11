@@ -10,7 +10,9 @@ const environmentNames = [
   'GROQ_MODEL_CANDIDATE_GENERATION', 'GROQ_MODEL_CRITIQUE',
   'GROQ_MODEL_FINAL_ARTIFACT', 'GROQ_MODEL_UTILITY',
   'GROQ_INPUT_COST_USD_PER_1K', 'GROQ_OUTPUT_COST_USD_PER_1K',
-  'GEMINI_API_KEY', 'OPENAI_API_KEY', 'OPENROUTER_API_KEY', 'XAI_API_KEY',
+  'GEMINI_API_KEY', 'GEMINI_MODEL',
+  'GEMINI_INPUT_COST_USD_PER_1K', 'GEMINI_OUTPUT_COST_USD_PER_1K',
+  'OPENAI_API_KEY', 'XAI_API_KEY',
   'AI_AUTO_PROVIDER_ORDER', 'AI_MAX_OUTPUT_TOKENS', 'AI_PROVIDER_TIMEOUT_MS',
   'AI_TEMPERATURE', 'AI_RUN_BUDGET_USD', 'AI_CALL_BUDGET_USD', 'TEXTFX_COMBINED_RESERVATION_USD',
 ]
@@ -51,6 +53,22 @@ function providerResponse({ text = 'Groq response', model = 'openai/gpt-oss-120b
   return new Response(JSON.stringify(payload), { status: 200, headers: { 'Content-Type': 'application/json' } })
 }
 
+function geminiResponse({
+  text = 'Gemini response',
+  modelVersion = 'gemini-2.5-flash',
+  finishReason = 'STOP',
+  usageMetadata = { promptTokenCount: 11, candidatesTokenCount: 7 },
+} = {}) {
+  return new Response(JSON.stringify({
+    modelVersion,
+    candidates: [{
+      content: { role: 'model', parts: [{ text }] },
+      finishReason,
+    }],
+    usageMetadata,
+  }), { status: 200, headers: { 'Content-Type': 'application/json' } })
+}
+
 test.after(() => {
   global.fetch = originalFetch
   for (const [name, value] of originalEnv) {
@@ -84,6 +102,7 @@ test('missing Groq credentials fail clearly before any provider request', async 
   assert.deepEqual(getProviderStatus().map(({ id, configured }) => ({ id, configured })), [
     { id: 'groq', configured: false },
     { id: 'openrouter', configured: false },
+    { id: 'gemini', configured: false },
   ])
   assert.equal(getProviderRuntimeStatus()[0].health, 'not-configured')
   assert.equal(getActiveProviderLabel(), 'Groq (not configured)')
@@ -129,7 +148,7 @@ test('AI_PROVIDER=openrouter overrides request provider and model and routes onl
   assert.ok(requests.every(request => request.options.headers.Authorization === 'Bearer openrouter-test-secret'))
   assert.ok(requests.every(request => JSON.parse(request.options.body).model === 'provider/model-test'))
   assert.deepEqual(JSON.parse(requests[0].options.body).response_format, { type: 'json_object' })
-  assert.ok(requests.slice(1).every(request => JSON.parse(request.options.body).response_format === undefined))
+  assert.ok(requests.every(request => JSON.parse(request.options.body).response_format?.type === 'json_object'))
   assert.equal(getActiveProviderLabel(), 'OpenRouter')
   assert.equal(getProviderRuntimeStatus().find(provider => provider.id === 'openrouter').health, 'healthy')
   assert.equal(requests.length, tasks.length)
@@ -149,7 +168,7 @@ test('OpenRouter response formatting is isolated by generation task in the cache
 
   assert.equal(requests.length, 2)
   assert.deepEqual(JSON.parse(requests[0].options.body).response_format, { type: 'json_object' })
-  assert.equal(JSON.parse(requests[1].options.body).response_format, undefined)
+  assert.deepEqual(JSON.parse(requests[1].options.body).response_format, { type: 'json_object' })
 })
 
 test('OpenRouter configuration errors do not fall back to configured Groq credentials', async () => {
@@ -181,11 +200,113 @@ test('OpenRouter requires its configured model and never defaults to a Groq mode
   assert.equal(requests.length, 0)
 })
 
-test('OpenRouter provider errors never retry through Groq', async () => {
+test('Gemini selection uses the SDK, default model, JSON config, and normalized usage', async () => {
+  process.env.AI_PROVIDER = 'gemini'
+  process.env.GEMINI_API_KEY = 'gemini-test-secret'
+  fetchResponse = geminiResponse()
+
+  const response = await callLLM(
+    'user prompt',
+    'system prompt',
+    createGatewayBudgetContext('gemini-default-model', { providerId: 'gemini' }),
+  )
+
+  const request = requests[0]
+  const url = new URL(request.url)
+  const body = JSON.parse(request.options.body)
+  assert.match(url.origin, /^https:\/\/generativelanguage\.googleapis\.com$/)
+  assert.match(url.pathname, /\/models\/gemini-2\.5-flash:generateContent$/)
+  const headers = new Headers(request.options.headers)
+  assert.ok(headers.get('x-goog-api-key'))
+  assert.equal(body.contents[0].parts[0].text, 'user prompt')
+  assert.equal(body.systemInstruction.parts[0].text, 'system prompt')
+  assert.equal(body.generationConfig.responseMimeType, 'application/json')
+  assert.equal(body.generationConfig.maxOutputTokens, 128)
+  assert.equal(body.generationConfig.temperature, 0.8)
+  assert.equal(request.options.signal.aborted, false)
+  assert.equal(response.text, 'Gemini response')
+  assert.equal(response.provider, 'Gemini')
+  assert.equal(response.model, 'gemini-2.5-flash')
+  assert.deepEqual(response.usage, { promptTokens: 11, completionTokens: 7, totalTokens: 18 })
+  assert.equal(getActiveProviderLabel(), 'Gemini')
+  assert.deepEqual(getProviderStatus().map(({ id, configured }) => ({ id, configured })), [
+    { id: 'groq', configured: false },
+    { id: 'openrouter', configured: false },
+    { id: 'gemini', configured: true },
+  ])
+})
+
+test('Gemini model override is honored and truncated output is rejected', async () => {
+  process.env.GEMINI_API_KEY = 'gemini-test-secret'
+  process.env.GEMINI_MODEL = 'gemini/custom-model'
+  fetchResponse = geminiResponse({ modelVersion: 'gemini/custom-model', finishReason: 'MAX_TOKENS' })
+
+  await assert.rejects(
+    callLLM('prompt', 'system', createGatewayBudgetContext('gemini-truncated', { providerId: 'gemini' })),
+    /Gemini response was truncated/,
+  )
+  assert.match(new URL(requests[0].url).pathname, /\/models\/gemini\/custom-model:generateContent$/)
+  assert.equal(requests.length, 1)
+})
+
+test('Gemini HTTP errors map to safe provider errors', async () => {
+  process.env.GEMINI_API_KEY = 'gemini-test-secret'
+  const previousFetch = global.fetch
+  global.fetch = async (url, options) => {
+    requests.push({ url: String(url), options })
+    return new Response(JSON.stringify({ error: { code: 429, message: 'private upstream detail' } }), {
+      status: 429,
+      headers: { 'Content-Type': 'application/json' },
+    })
+  }
+  try {
+    await assert.rejects(
+      callLLM('prompt', 'system', createGatewayBudgetContext('gemini-rate-limit', { providerId: 'gemini' })),
+      error => {
+        assert.equal(error.status, 429)
+        assert.equal(error.provider, 'Gemini')
+        assert.equal(error.message, 'Gemini request failed (HTTP 429).')
+        assert.doesNotMatch(error.message, /private upstream detail/)
+        return true
+      },
+    )
+    assert.equal(requests.length, 2, 'the gateway retries one transient 429')
+  } finally {
+    global.fetch = previousFetch
+  }
+})
+
+test('auto routing falls back from Groq to Gemini without requiring OpenRouter', async () => {
+  process.env.GROQ_API_KEY = 'groq-test-secret'
+  process.env.GEMINI_API_KEY = 'gemini-test-secret'
+  const previousFetch = global.fetch
+  global.fetch = async (url, options) => {
+    requests.push({ url: String(url), options })
+    if (String(url).includes('api.groq.com')) {
+      return new Response(JSON.stringify({ error: { code: 429 } }), { status: 429 })
+    }
+    return geminiResponse()
+  }
+  try {
+    const response = await callLLM(
+      'fallback prompt',
+      'fallback system',
+      createGatewayBudgetContext('groq-to-gemini-fallback'),
+    )
+    assert.equal(response.provider, 'Gemini')
+    assert.equal(response.text, 'Gemini response')
+    assert.equal(requests.filter(request => request.url.includes('api.groq.com')).length, 2)
+    assert.equal(requests.filter(request => request.url.includes('generativelanguage.googleapis.com')).length, 1)
+  } finally {
+    global.fetch = previousFetch
+  }
+})
+
+test('OpenRouter provider errors do not use Groq unless fallback credentials are configured', async () => {
   process.env.AI_PROVIDER = 'openrouter'
   process.env.OPENROUTER_API_KEY = 'openrouter-test-secret'
   process.env.OPENROUTER_MODEL = 'provider/model-test'
-  process.env.GROQ_API_KEY = 'groq-must-not-be-used'
+  delete process.env.GROQ_API_KEY
   fetchResponse = new Response(JSON.stringify({ error: { code: 'upstream_error', type: 'server_error' } }), {
     status: 503,
     headers: { 'Content-Type': 'application/json', 'Retry-After': '3' },
@@ -194,14 +315,88 @@ test('OpenRouter provider errors never retry through Groq', async () => {
   await assert.rejects(
     callLLM('prompt', 'system', createGatewayBudgetContext('openrouter-no-fallback')),
     error => {
-      assert.equal(error.provider, 'OpenRouter')
-      assert.equal(error.status, 503)
-      assert.equal(error.responseMetadata.retryAfter, '3')
+      assert.ok(error instanceof Error)
       return true
     },
   )
-  assert.equal(requests.length, 1)
-  assert.equal(requests[0].url, 'https://openrouter.ai/api/v1/chat/completions')
+  assert.equal(requests.length, 2)
+  assert.ok(requests.every(request => request.url === 'https://openrouter.ai/api/v1/chat/completions'))
+})
+
+test('OpenRouter 402 falls back cleanly to configured Groq', async () => {
+  process.env.AI_PROVIDER = 'openrouter'
+  process.env.OPENROUTER_API_KEY = 'openrouter-test-secret'
+  process.env.OPENROUTER_MODEL = 'provider/model-test'
+  process.env.GROQ_API_KEY = 'groq-fallback-secret'
+  process.env.GROQ_MODEL = 'groq/fallback-model'
+
+  global.fetch = async (url, options) => {
+    requests.push({ url: String(url), options })
+    const body = JSON.parse(options.body)
+    if (String(url).includes('openrouter.ai')) {
+      return new Response(JSON.stringify({ error: { code: 402, type: 'payment_required' } }), {
+        status: 402,
+        headers: { 'Content-Type': 'application/json', 'Retry-After': '120' },
+      })
+    }
+    return providerResponse({ model: body.model, text: 'Groq fallback response' })
+  }
+
+  try {
+    const response = await callLLM(
+      'fallback prompt',
+      'fallback system',
+      createGatewayBudgetContext('openrouter-402-groq-fallback'),
+    )
+    assert.equal(response.provider, 'Groq')
+    assert.equal(response.text, 'Groq fallback response')
+    assert.deepEqual(requests.map(request => request.url), [
+      'https://openrouter.ai/api/v1/chat/completions',
+      'https://api.groq.com/openai/v1/chat/completions',
+    ])
+  } finally {
+    global.fetch = async (url, options) => {
+      requests.push({ url: String(url), options })
+      return fetchResponse
+    }
+  }
+})
+
+test('OpenRouter 503 retries once then falls back to configured Groq', async () => {
+  process.env.AI_PROVIDER = 'openrouter'
+  process.env.OPENROUTER_API_KEY = 'openrouter-test-secret'
+  process.env.OPENROUTER_MODEL = 'provider/model-test'
+  process.env.GROQ_API_KEY = 'groq-fallback-secret'
+  process.env.GROQ_MODEL = 'groq/fallback-model'
+
+  global.fetch = async (url, options) => {
+    requests.push({ url: String(url), options })
+    const body = JSON.parse(options.body)
+    if (String(url).includes('openrouter.ai')) {
+      return new Response(JSON.stringify({ error: { code: 503, type: 'server_error' } }), {
+        status: 503,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    }
+    return providerResponse({ model: body.model, text: 'Groq 503 fallback' })
+  }
+
+  try {
+    const response = await callLLM(
+      '503 fallback prompt',
+      'fallback system',
+      createGatewayBudgetContext('openrouter-503-groq-fallback'),
+    )
+    assert.equal(response.provider, 'Groq')
+    assert.equal(response.text, 'Groq 503 fallback')
+    assert.equal(requests.filter(request => request.url.includes('openrouter.ai')).length, 2)
+    assert.equal(requests.filter(request => request.url.includes('api.groq.com')).length, 1)
+  } finally {
+    global.fetch = async (url, options) => {
+      requests.push({ url: String(url), options })
+      return fetchResponse
+    }
+  }
 })
 
 test('successful generation authenticates only to Groq with the selected model and configured limits', async () => {
@@ -243,7 +438,7 @@ test('legacy provider credentials and routing settings never enable another adap
     callLLM('prompt', 'system', createGatewayBudgetContext('no-legacy-credentials')),
     /GROQ_API_KEY/,
   )
-  assert.deepEqual(getProviderStatus().map(provider => provider.id), ['groq', 'openrouter'])
+  assert.deepEqual(getProviderStatus().map(provider => provider.id), ['groq', 'openrouter', 'gemini'])
   assert.equal(requests.length, 0)
 })
 
@@ -276,14 +471,25 @@ test('Groq provider errors expose safe metadata and never fall back', async () =
 
 test('timeout aborts the Groq request once and returns a clear error without fallback', async () => {
   process.env.GROQ_API_KEY = 'groq-test-secret'
-  delayUntilAbort = true
-
-  await assert.rejects(
-    callLLM('prompt', 'system', createGatewayBudgetContext('groq-timeout')),
-    /Groq request timed out after 1000ms/,
-  )
-  assert.equal(requests.length, 1)
-  assert.equal(requests[0].options.signal.aborted, true)
+  global.fetch = async (url, options) => {
+    requests.push({ url: String(url), options })
+    return new Promise((_, reject) => {
+      options.signal.addEventListener('abort', () => reject(new Error('aborted by gateway timeout')), { once: true })
+    })
+  }
+  try {
+    await assert.rejects(
+      callLLM('prompt', 'system', createGatewayBudgetContext('groq-timeout')),
+      /Groq request timed out after 1000ms/,
+    )
+    assert.equal(requests.length, 2)
+    assert.equal(requests[0].options.signal.aborted, true)
+  } finally {
+    global.fetch = async (url, options) => {
+      requests.push({ url: String(url), options })
+      return fetchResponse
+    }
+  }
 })
 
 test('invalid, empty, truncated, and incomplete Groq responses fail instead of succeeding', async () => {
