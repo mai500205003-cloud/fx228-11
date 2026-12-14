@@ -10,9 +10,9 @@
 
 import { generateVisualPrompt, VisualPrompt, ConceptInput } from './visual-prompt-generator'
 import { TrendBundle, buildTrendInjectionBlock } from './trend-service'
-import { assertLanguageMatch, mergeCompletedFields, parseJsonObject, resolveLanguage } from '../utils/generation'
+import { assertLanguageMatch, parseJsonObject, resolveLanguage } from '../utils/generation'
 import { withGatewayTask } from '../gateway/llm-gateway'
-import { findGroundingViolations, formatCanonicalContext, formatGroundedSourceFacts, formatStrategicGrounding, type CanonicalContext } from './canonical-context'
+import { createCanonicalContext, findGroundingViolations, formatCanonicalContext, formatGroundedSourceFacts, formatStrategicGrounding, type CanonicalContext } from './canonical-context'
 
 // ─────────────────────────────────────────────
 // TYPES
@@ -181,27 +181,7 @@ async function generateJson<T extends object = Record<string, unknown>>(
     getLateralThinkingSystemPrompt({ ...context, useRealAI: true }),
     withGatewayTask(context.providerConfig, 'candidate-generation')
   )
-  let parsed = parseJsonObject<Record<string, unknown>>(response.text, label)
-  const missingBefore = requiredFields.filter(field => {
-    const value = parsed[field]
-    return !(typeof value === 'string'
-      ? !!value.trim()
-      : Array.isArray(value)
-        ? value.length > 0
-        : !!value && typeof value === 'object')
-  })
-  if (missingBefore.length) {
-    try {
-      const completion = await context.provider.generateCreativeText(
-        `Complete only these missing JSON fields: ${missingBefore.join(', ')}.\nExisting partial response: ${JSON.stringify(parsed)}.\nOriginal request: ${prompt}\nReturn valid JSON only.`,
-        `${getLateralThinkingSystemPrompt({ ...context, useRealAI: true })}\n\nDo not add hardware or products not present in the brief.`,
-        withGatewayTask(context.providerConfig, 'candidate-generation'),
-      )
-      parsed = mergeCompletedFields(parsed, parseJsonObject<Record<string, unknown>>(completion.text, `${label} field completion`))
-    } catch {
-      // Existing-field fallbacks remain at stage-specific callers.
-    }
-  }
+  const parsed = parseJsonObject<Record<string, unknown>>(response.text, label)
   for (const field of requiredFields) {
     const value = parsed[field]
     const valid = typeof value === 'string'
@@ -242,28 +222,7 @@ export async function generateAnalogies(c: LateralThinkingContext): Promise<Anal
     throw new Error('Analogy generation: provider returned no analogies.')
   }
   if (!result.analogies.every(isValidAnalogy)) {
-    const completion = await c.provider!.generateCreativeText(
-      `Repair the malformed analogy output. Return a valid JSON object with an analogies array containing at least one object with non-empty string fields sourceField, sharedPrinciple, application, and metaphor. Use only this current brief context: ${c.problem}. Existing output: ${JSON.stringify(result.analogies)}.`,
-      `${getLateralThinkingSystemPrompt({ ...c, useRealAI: true })}\n\nReturn valid JSON only. Do not invent products, offers, or factual claims.`,
-      withGatewayTask(c.providerConfig, 'candidate-generation'),
-    )
-    try {
-      const repaired = parseJsonObject<{ analogies?: unknown[] }>(completion.text, 'Analogy field completion')
-      if (Array.isArray(repaired.analogies) && repaired.analogies.length && repaired.analogies.every(isValidAnalogy)) {
-        assertLanguageMatch(repaired, c.language || 'en', 'Analogy field completion')
-        return repaired.analogies
-      }
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unexpected completion error.'
-      console.warn(`Analogy field completion returned an invalid response; using a brief-derived fallback: ${message}`)
-    }
-    const arabic = c.language === 'ar'
-    return [{
-      sourceField: arabic ? 'احتياج الجمهور المذكور' : 'The stated audience need',
-      sharedPrinciple: arabic ? 'تسهيل الاختيار دون إضافة وعود' : 'Make the choice clearer without adding promises',
-      application: arabic ? `ربط هذا المبدأ بالتحدي الحالي: ${c.problem}` : `Apply this principle to the current challenge: ${c.problem}`,
-      metaphor: arabic ? 'علامة طريق واضحة وسط خيارات متعددة' : 'A clear signpost among many choices',
-    }]
+    throw new Error('Analogy generation: provider returned an incomplete or invalid analogy.')
   }
   return result.analogies as AnalogyResult[]
 }
@@ -338,11 +297,17 @@ export function createGroundedLateralFallback(
   context: Pick<LateralThinkingContext, 'domain' | 'problem' | 'target' | 'canonicalContext'>,
   language: 'en' | 'ar',
 ): LateralThinkingOutput {
-  const canonical = context.canonicalContext
-  const challenge = canonical?.challenge[0] || canonical?.jtbd[0] || context.problem
-  const audience = canonical?.audience[0] || context.target
-  const sourceDetails = formatGroundedSourceFacts(canonical) || `${challenge} ${audience}`
+  const canonical = context.canonicalContext || createCanonicalContext(context.problem)
   const arabic = language === 'ar'
+  const firstGroundedValue = (values: string[]) => values.find(value =>
+    !findGroundingViolations(canonical, value).length
+  )
+  const challenge = firstGroundedValue([...(canonical?.challenge || []), ...(canonical?.jtbd || [])])
+    || (arabic ? 'التحدي المذكور في الموجز' : 'the stated challenge')
+  const audience = firstGroundedValue(canonical?.audience || [])
+    || firstGroundedValue([context.target])
+    || (arabic ? 'الجمهور المذكور في الموجز' : 'the stated audience')
+  const sourceDetails = formatGroundedSourceFacts(canonical) || `${challenge} ${audience}`
   const grounded = arabic
     ? 'الاستجابة مستندة فقط إلى تفاصيل الموجز الحالي.'
     : 'This response uses only details stated in the current brief.'
@@ -361,7 +326,7 @@ export function createGroundedLateralFallback(
         { agent: 'Picky Client', stance: 'Ask for clarity', sharpCritique: 'Use the supplied details', contribution: grounded },
       ]
 
-  return {
+  const fallback: LateralThinkingOutput = {
     provocation: {
       provocation: grounded,
       reversal: challenge,
@@ -402,7 +367,7 @@ export function createGroundedLateralFallback(
       trendConnection: grounded,
       liveEventUsed: '',
       finalMasterpiece: {
-        headline: canonical?.brandOrProduct[0] || (arabic ? 'فكرة مستندة إلى الموجز' : 'Brief-grounded idea'),
+        headline: firstGroundedValue(canonical?.brandOrProduct || []) || (arabic ? 'فكرة مستندة إلى الموجز' : 'Brief-grounded idea'),
         tagline: challenge,
         coreIdea: sourceDetails,
         emotionalTruth: grounded,
@@ -422,6 +387,11 @@ export function createGroundedLateralFallback(
     },
     visualPromptStatus: 'fallback',
   }
+  const violations = findGroundingViolations(canonical, fallback)
+  if (violations.length) {
+    throw new Error(`Lateral-thinking fallback contains unsupported content: ${violations.join(', ')}.`)
+  }
+  return fallback
 }
 
 // ─────────────────────────────────────────────
@@ -495,7 +465,8 @@ export async function synthesizeLateralThinking(
   ctx: LateralThinkingContext
 ): Promise<LateralThinkingOutput> {
   const language = resolveLanguage([ctx.domain, ctx.problem, ctx.target].join('\n'), ctx.language)
-  const generationContext = { ...ctx, language, useRealAI: true }
+  const canonicalContext = ctx.canonicalContext || createCanonicalContext(ctx.problem)
+  const generationContext = { ...ctx, canonicalContext, language, useRealAI: true }
 
   const parentSignal = generationContext.providerConfig?.signal as AbortSignal | undefined
   const controller = new AbortController()
@@ -527,22 +498,12 @@ export async function synthesizeLateralThinking(
     parentSignal?.removeEventListener('abort', abortFromParent)
   }
 
-  let synthesis: { synthesizedInsight: string; creativeBreakthrough: string }
-  try {
-    synthesis = await generateJson<{ synthesizedInsight: string; creativeBreakthrough: string }>(
-      taskContext,
-      'Insight synthesis',
-      `Synthesize these five lateral-thinking outputs into one coherent strategic insight and one original creative breakthrough: ${JSON.stringify({ provocation, analogies, randomStimulus, oppositeThinking, constraintReversal })}.\nReturn JSON with non-empty string fields synthesizedInsight and creativeBreakthrough.`,
-      ['synthesizedInsight', 'creativeBreakthrough']
-    )
-  } catch {
-    const analogy = analogies[0]?.metaphor || 'a distinct strategic mechanism'
-    const opportunity = provocation?.opportunity || constraintReversal?.opportunity || 'a clear differentiated response'
-    synthesis = {
-      synthesizedInsight: `Resolve the brief through ${analogy}, turning ${opportunity} into a coherent strategic position grounded in the supplied challenge.`,
-      creativeBreakthrough: provocation?.creativeInsight || constraintReversal?.insight || `Transform the brief's central tension through ${analogy}.`,
-    }
-  }
+  const synthesis = await generateJson<{ synthesizedInsight: string; creativeBreakthrough: string }>(
+    taskContext,
+    'Insight synthesis',
+    `Synthesize these five lateral-thinking outputs into one coherent strategic insight and one original creative breakthrough: ${JSON.stringify({ provocation, analogies, randomStimulus, oppositeThinking, constraintReversal })}.\nReturn JSON with non-empty string fields synthesizedInsight and creativeBreakthrough.`,
+    ['synthesizedInsight', 'creativeBreakthrough']
+  )
 
   const raw = { provocation, analogies, randomStimulus, oppositeThinking, constraintReversal, ...synthesis }
 
@@ -573,10 +534,9 @@ export async function synthesizeLateralThinking(
     visualPrompt,
     visualPromptStatus,
   }
-  const groundingViolations = findGroundingViolations(taskContext.canonicalContext, JSON.stringify(output))
+  const groundingViolations = findGroundingViolations(taskContext.canonicalContext, output)
   if (groundingViolations.length) {
-    console.warn(`Insight generation contained unsupported content; replacing it with a brief-derived response: ${groundingViolations.join(', ')}`)
-    return createGroundedLateralFallback(taskContext, language)
+    throw new Error(`Insight generation: provider output violated strategic grounding: ${groundingViolations.join(', ')}.`)
   }
   return output
 }

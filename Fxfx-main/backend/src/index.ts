@@ -31,6 +31,7 @@ import rateLimit from 'express-rate-limit'
 import { generateInsight }  from './modules/insight-generator'
 import { mapConcept }       from './modules/concept-mapper'
 import { writeScript }      from './modules/script-writer'
+import { validateStrategicGrounding } from './modules/canonical-context'
 import { getLateralThinkingSystemPrompt, SYSTEM_PROMPT_VERSION } from './modules/lateral-thinking-agent'
 import {
   createGatewayBudgetContext,
@@ -531,6 +532,7 @@ app.post('/api/full-pipeline', async (req, res) => {
     const ctx     = buildCtx({ archetype, brandVoice, language }, budgetContext)
     const generatedInsight = await withTimeout(generateInsight(brief, archetype, brandVoice, language, budgetContext, attachment?.promptData), 180_000, 'insight', budgetContext.abort)
     const insight = { ...generatedInsight, evidenceReferences: attachment?.references || [] }
+    validateStrategicGrounding(insight.canonicalContext, insight.mainInsight, 'Insight generation')
     const concept = await withTimeout(mapConcept(insight, ctx), 90_000, 'concept', budgetContext.abort)
     const script  = await withTimeout(writeScript(concept, ctx), 90_000, 'script', budgetContext.abort)
     res.json({

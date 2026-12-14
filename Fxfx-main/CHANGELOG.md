@@ -194,3 +194,30 @@ See `release/README.md § Rollback instructions`.
 - Added `creative-run-stability.cjs` to quantify within-version score variability and compare repeated outputs across versions.
 - Added minimum-repeat gates and per-criterion variability; incomplete cases are excluded from paired comparison.
 - Added tests for variance, repeat thresholds, missing versions, and invalid ratings.
+
+## Current Backend Handoff — Provider Output and Grounding
+
+### Backend behavior
+
+- The direct `/api/full-pipeline` flow remains Brief → Insight → Concept → Script. It now checks the generated `mainInsight` against the original canonical Brief context before starting Concept generation.
+- Concept and Script stages validate generated content against canonical grounding context before returning it. Invalid generated content is not converted into a successful fabricated Concept or Script.
+
+### Grounding and validation
+
+- Added focused grounding rules and regression coverage for unsupported Saudi banking returns/recurring benefits, Kuwaiti delivery dishes and ordering capabilities, transit routes/stops/navigation, and community sponsorship/impact/facilities.
+- Tests cover legitimate metaphorical content as well as unsupported factual or operational claims.
+
+### Error handling
+
+- `InvalidProviderOutputError` exposes `PROVIDER_OUTPUT_INVALID` and HTTP 502 and is used for invalid Concept output.
+- Gateway handling now stops retry and candidate fallback on provider HTTP 429 and 503. A bounded retry for other errors classified as transient remains; this is not a global retry/fallback shutdown.
+
+### Tests and regression coverage
+
+- The current source build passed.
+- The focused run of seven grounding/pipeline suites passed all 72 tests. Three Insight test expectations were aligned with strict rejection for malformed analogies, missing required fields, and grounding violations; no repair, completion, or fallback behavior was reintroduced.
+- The test command used local fixtures/mocked provider boundaries; no external provider was called. Full backend `npm test` was not run for this handoff.
+
+### Documentation
+
+- Added the current evidence-based roadmap snapshot, agent handoff, and quality status in `ROADMAP.md`, `AGENT_HANDOFF.md`, and `docs/QUALITY_STATUS.md`.

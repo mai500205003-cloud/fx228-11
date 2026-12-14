@@ -573,6 +573,7 @@ export async function callLLM(
     const attemptedCandidates = new Set<string>()
     let response: GatewayResponse | undefined
     let selectedCandidate: ProviderCandidate | undefined
+    let stopAfterProviderError = false
     let lastError: Error = new Error('No configured provider could complete the request.')
     try {
       for (const candidate of candidates) {
@@ -605,19 +606,21 @@ export async function callLLM(
           } catch (error) {
             const failure = error instanceof Error ? error : new Error('Provider request failed.')
             const providerError = failure instanceof ProviderRequestError ? failure : undefined
+            const stopForStatus = providerError?.status === 429 || providerError?.status === 503
             const transientStatus = providerError?.status === 402
-              || providerError?.status === 429
-              || providerError?.status === 503
+              || stopForStatus
               || /timed out|timeout|network|abort/i.test(failure.message)
             markFailure(candidate.label, failure.message.includes('timed out'))
             const priorAttempt = failedAttempts.findIndex(item => item.candidate.id === candidate.id)
             if (priorAttempt >= 0) failedAttempts.splice(priorAttempt, 1)
             failedAttempts.push({ candidate, error: failure })
             lastError = failure
-            if (providerError?.status === 402 || attempt >= transientRetryLimit || !transientStatus) break
+            if (stopForStatus) stopAfterProviderError = true
+            if (providerError?.status === 402 || stopForStatus || attempt >= transientRetryLimit || !transientStatus) break
           }
         }
         if (response && selectedCandidate) break
+        if (stopAfterProviderError) break
       }
 
       if (!response || !selectedCandidate) throw lastError

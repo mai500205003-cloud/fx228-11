@@ -639,3 +639,27 @@ At the end, deliver a final summary stating:
 6. Where the final archive and raw logs are located.
 
 Begin now by locating and inspecting the exact Increment20 archive. Do not ask what to do next after each increment; this roadmap is the execution plan.
+
+## Current Backend Handoff Status — 2026-12-14
+
+This evidence-based snapshot supplements, and does not rewrite, the historical roadmap entries above. “Implemented” describes current source behavior; test status is recorded separately in [`docs/QUALITY_STATUS.md`](docs/QUALITY_STATUS.md).
+
+### Completed implementation
+
+| Work item | Status | Evidence and limits |
+|---|---|---|
+| Invalid provider-output fallback removal | Implemented for generated Insight, Concept, and Script content: malformed or ungrounded output is rejected rather than returned as a successful generated artifact. The optional visual-prompt path still has a distinct fallback and must not be conflated with invalid creative-output acceptance. | [`backend/src/modules/lateral-thinking-agent.ts`](backend/src/modules/lateral-thinking-agent.ts), [`backend/src/modules/concept-mapper.ts`](backend/src/modules/concept-mapper.ts), [`backend/src/modules/script-writer.ts`](backend/src/modules/script-writer.ts) |
+| Provider retry/fallback policy | 429 and 503 provider responses stop retries and candidate fallback. The gateway still permits one retry for other errors classified as transient; this is not a blanket removal of all retry or provider-selection behavior. | [`backend/src/gateway/llm-gateway.ts`](backend/src/gateway/llm-gateway.ts), [`backend/tests/full-pipeline-e2e.test.cjs`](backend/tests/full-pipeline-e2e.test.cjs) |
+| Typed invalid-provider-output errors | Implemented for invalid Concept output with `InvalidProviderOutputError`, code `PROVIDER_OUTPUT_INVALID`, and HTTP 502. Error mapping is not uniform for every Insight and Script failure. | [`backend/src/utils/generation.ts`](backend/src/utils/generation.ts), [`backend/src/modules/concept-mapper.ts`](backend/src/modules/concept-mapper.ts), [`backend/tests/concept-response.test.cjs`](backend/tests/concept-response.test.cjs) |
+| Grounding coverage for cases 05, 07, 08, and 10 | Implemented with focused positive and negative regression cases for financial claims, food/menu and ordering claims, transit routes/navigation, and community sponsorship/impact/facilities. Metaphorical language has explicit positive coverage. | [`backend/src/modules/canonical-context.ts`](backend/src/modules/canonical-context.ts), [`backend/tests/canonical-context.test.cjs`](backend/tests/canonical-context.test.cjs) |
+| Insight-to-Concept boundary | The full-pipeline route validates `mainInsight` against its original canonical context immediately before calling Concept generation. The current ungrounded-Insight E2E case stops earlier inside Insight synthesis, so direct exercise of the route-level guard remains a coverage gap. | [`backend/src/index.ts`](backend/src/index.ts), [`backend/tests/full-pipeline-e2e.test.cjs`](backend/tests/full-pipeline-e2e.test.cjs) |
+| Concept and Script validation | Both stages check required output structure, language, and strategic grounding before returning generated content. Concept validation uses the typed 502 error; Script errors do not currently share that exact error contract. | [`backend/src/modules/concept-mapper.ts`](backend/src/modules/concept-mapper.ts), [`backend/src/modules/script-writer.ts`](backend/src/modules/script-writer.ts) |
+| Regression and E2E coverage | The latest focused run passed 72/72 tests after the three Insight tests were updated to assert strict rejection without repair, completion, or fallback. The full backend suite remains unrun. | Details and exact command are in [`docs/QUALITY_STATUS.md`](docs/QUALITY_STATUS.md). |
+
+### Next
+
+1. **Script narrative quality analysis and improvements** — begin with read-only analysis of [`backend/src/modules/script-writer.ts`](backend/src/modules/script-writer.ts) and its tests. Do not implement until the analysis establishes evidence and scope.
+2. **Creative quality evaluation for the current pipeline** — define and execute a reproducible, paired evaluation. Existing evaluation utilities or historical outputs alone do not prove current output quality.
+3. **Generation provenance** — retain prompt version and provider/model/request/run metadata, and add traceability to the source revision used for each generated result. Source-revision provenance is not currently established.
+4. **Per-stage quality reporting** — define measurable stage-level reporting distinct from operational generation metadata.
+5. **Integration and regression verification** — add direct coverage for the route-level Insight boundary and run the appropriate broader deterministic suite. The seven focused suites pass; no live provider run is included in this verification.

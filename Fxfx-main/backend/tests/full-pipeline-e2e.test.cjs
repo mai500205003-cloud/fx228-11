@@ -68,8 +68,34 @@ global.fetch = async (url, options) => {
   if (scenario === 'invalid-schema' && prompt.includes('Use provocation')) {
     return providerResponse({ content: JSON.stringify({ provocation: 'Only one field.' }), finishReason: 'stop' })
   }
+  if (scenario === 'ungrounded-insight' && prompt.includes('Use provocation')) {
+    return providerResponse({
+      content: JSON.stringify({
+        provocation: 'Offer an unsupported 20% discount.',
+        reversal: 'Make the discount feel like a quiet pause.',
+        opportunity: 'Reward every hydration moment.',
+        creativeInsight: 'A discount turns hydration into a reward.',
+      }),
+      finishReason: 'stop',
+    })
+  }
   if (scenario === 'invalid-concept' && prompt.includes('Transform this strategic insight')) {
     return providerResponse({ content: JSON.stringify({ title: 'Incomplete concept' }), finishReason: 'stop' })
+  }
+  if (scenario === 'ungrounded-concept' && prompt.includes('Transform this strategic insight')) {
+    return providerResponse({
+      content: JSON.stringify({
+        title: 'The QR Sip',
+        tagline: 'Scan for a reward',
+        coreIdea: 'A QR code opens an app that gives a discount.',
+        visualNotes: 'The bottle label displays a QR code.',
+        creativeDevice: 'An app unlocks an offer.',
+        emotionalArc: 'From forgetfulness to reward.',
+        targetParadox: 'People forget hydration but want a reward.',
+        lateralThinkingTechniques: ['Technology'],
+      }),
+      finishReason: 'stop',
+    })
   }
   if (scenario === 'invalid-script' && prompt.includes('Write a cinematic 30-second screenplay')) {
     return providerResponse({ content: JSON.stringify({ script: 'Incomplete script' }), finishReason: 'stop' })
@@ -93,49 +119,88 @@ function providerResponse({ content, finishReason, includeUsage = true }) {
 }
 
 function fixtureFor(prompt) {
+  const hydrationBrief = /(?:reusable )?water bottle/i.test(prompt)
   if (prompt.includes('Use provocation')) {
-    return JSON.stringify({ provocation: 'Reverse the expected cue', reversal: 'Make the pause rewarding', opportunity: 'Create a caring ritual', creativeInsight: 'Care can feel self-directed' })
+    return JSON.stringify({ provocation: 'Reverse the expected cue', reversal: 'Make the pause intentional', opportunity: 'Create a caring ritual', creativeInsight: 'Care can feel self-directed' })
   }
   if (prompt.includes('Create original cross-domain analogies')) {
     return JSON.stringify({ analogies: [{ sourceField: 'Gardening', sharedPrinciple: 'Gentle repetition', application: 'Nurture a small routine', metaphor: 'A daily seedling' }] })
   }
   if (prompt.includes('Choose an unexpected random stimulus')) {
-    return JSON.stringify({ randomWord: 'Pebble', forcedConnection: 'Small reminders gather meaning', visualMetaphor: 'A trail of pebbles', unexpectedAngle: 'A quiet moment becomes visible' })
+    return JSON.stringify({ randomWord: 'Pause', forcedConnection: 'A small pause can make a routine more noticeable', visualMetaphor: 'A clear moment between tasks', unexpectedAngle: 'A quiet moment becomes visible' })
   }
   if (prompt.includes('Explore the positive and negative extremes')) {
-    return JSON.stringify({ extremePositive: 'Hydration happens effortlessly', extremeNegative: 'Reminders disappear', desirableMiddle: 'One gentle cue', paradox: 'A pause restores focus' })
+    return JSON.stringify({
+      extremePositive: hydrationBrief ? 'Hydration follows a chosen pause' : 'A daily habit follows a chosen pause',
+      extremeNegative: hydrationBrief ? 'Hydration is easy to forget during focused work' : 'A daily habit is easy to overlook',
+      desirableMiddle: 'One gentle cue',
+      paradox: 'A pause restores focus',
+    })
   }
   if (prompt.includes('Turn the constraint itself into a solution')) {
-    return JSON.stringify({ constraint: 'Reminders feel nagging', reversal: 'Let users choose the cue', opportunity: 'Make care feel personal', insight: 'Choice turns a cue into care' })
+    return JSON.stringify({
+      constraint: hydrationBrief ? 'Reminders feel nagging' : 'A daily routine is easy to overlook',
+      reversal: 'Let people choose the moment',
+      opportunity: 'Make care feel personal',
+      insight: 'Choice turns a pause into care',
+    })
   }
   if (prompt.includes('Synthesize these five lateral-thinking outputs')) {
-    return JSON.stringify({ synthesizedInsight: 'A chosen pause makes care feel rewarding.', creativeBreakthrough: 'Turn hydration into a quiet moment of care.' })
+    return JSON.stringify({
+      synthesizedInsight: hydrationBrief
+        ? 'A chosen pause makes hydration feel intentional.'
+        : 'A chosen pause makes a daily habit feel intentional.',
+      creativeBreakthrough: hydrationBrief
+        ? 'Turn hydration into a quiet moment of care.'
+        : 'Turn a daily habit into a quiet moment of care.',
+    })
   }
   if (prompt.includes('Create a concise debate')) {
     return JSON.stringify({
       voices: [
-        { agent: 'Creative Rebel', stance: 'Reject nagging', sharpCritique: 'Cues interrupt focus', contribution: 'Make the bottle respond gently' },
-        { agent: 'Strategy Master', stance: 'Keep choice central', sharpCritique: 'Avoid another notification', contribution: 'Reward a chosen pause', trendAngle: 'No event', liveEventCite: 'No event' },
-        { agent: 'Picky Client', stance: 'Show the ritual', sharpCritique: 'Benefit must be clear', contribution: 'Make progress visible' },
+        {
+          agent: 'Creative Rebel',
+          stance: hydrationBrief ? 'Reject nagging' : 'Invite curiosity',
+          sharpCritique: hydrationBrief ? 'Cues interrupt focus' : 'Routine can feel familiar',
+          contribution: hydrationBrief ? 'Keep the moment self-directed' : 'Make the first step noticeable',
+        },
+        {
+          agent: 'Strategy Master',
+          stance: 'Keep choice central',
+          sharpCritique: hydrationBrief ? 'Avoid another notification' : 'Avoid extra instructions',
+          contribution: 'Keep the pause self-directed',
+          trendAngle: 'No event',
+          liveEventCite: 'No event',
+        },
+        {
+          agent: 'Picky Client',
+          stance: 'Show the ritual',
+          sharpCritique: hydrationBrief ? 'Benefit must be clear' : 'Keep the action clear',
+          contribution: hydrationBrief ? 'Make progress visible' : 'Make the moment easy to recognize',
+        },
       ],
-      conflictPoint: 'Visibility versus interruption',
-      resolution: 'Use a chosen, quiet cue',
-      debateSummary: 'Choice makes hydration caring',
+      conflictPoint: hydrationBrief ? 'Visibility versus interruption' : 'Routine versus curiosity',
+      resolution: 'Use a chosen, quiet moment',
+      debateSummary: hydrationBrief ? 'Choice makes hydration caring' : 'Choice can renew a daily habit',
       trendConnection: 'No event',
       liveEventUsed: '',
       finalMasterpiece: {
-        headline: 'A Moment for You',
-        tagline: 'Care, one sip at a time',
-        coreIdea: 'A reusable bottle turns hydration into a chosen ritual.',
+        headline: hydrationBrief ? 'A Moment for You' : 'A Familiar Moment',
+        tagline: hydrationBrief ? 'Care, one sip at a time' : 'Care, one small step at a time',
+        coreIdea: hydrationBrief
+          ? 'A reusable water bottle supports a chosen hydration pause.'
+          : 'A familiar daily action becomes a chosen moment of care.',
         emotionalTruth: 'Small acts can restore attention.',
-        creativeDevice: 'A soft glow follows each chosen sip.',
-        visualNotes: 'A focused worker pauses in warm daylight.',
+        creativeDevice: 'A deliberate pause frames the familiar action.',
+        visualNotes: 'A person pauses during a familiar action.',
       },
     })
   }
   if (prompt.includes('Create visual aesthetics')) {
     return JSON.stringify({
-      midjourneyPrompt: 'Warm home office, reusable bottle, cinematic daylight',
+      midjourneyPrompt: hydrationBrief
+        ? 'Warm home office, reusable water bottle, cinematic daylight'
+        : 'Warm home setting, a person pausing during a daily routine, cinematic daylight',
       negativePrompt: 'No clutter',
       styleKeywords: ['natural', 'warm', 'cinematic'],
       colorPalette: ['#ffffff', '#b9d8d0', '#334455'],
@@ -147,22 +212,30 @@ function fixtureFor(prompt) {
   }
   if (prompt.includes('Transform this strategic insight into an original creative concept.')) {
     return JSON.stringify({
-      title: 'The Quiet Sip',
-      tagline: 'A little care, on your terms',
-      coreIdea: 'A reusable bottle makes a chosen hydration pause feel rewarding.',
-      visualNotes: 'A soft light marks each intentional sip.',
-      creativeDevice: 'A subtle bottle glow rewards a chosen pause.',
-      emotionalArc: 'From focused neglect to gentle self-care.',
-      targetParadox: 'Workers ignore reminders but welcome chosen rituals.',
+      title: hydrationBrief ? 'The Quiet Sip' : 'The Familiar First Step',
+      tagline: hydrationBrief ? 'A quiet pause, chosen freely' : 'A familiar first step, seen differently',
+      coreIdea: hydrationBrief
+        ? 'A reusable water bottle supports a chosen hydration pause.'
+        : 'A familiar first step can reveal an unexpected possibility.',
+      visualNotes: hydrationBrief
+        ? 'A person pauses with the reusable water bottle nearby.'
+        : 'A person pauses before taking a familiar first step.',
+      creativeDevice: 'The pause itself frames the moment.',
+      emotionalArc: hydrationBrief ? 'From focused neglect to a deliberate pause.' : 'From routine to renewed attention.',
+      targetParadox: hydrationBrief
+        ? 'Workers overlook reminders but can choose their own pause.'
+        : 'A familiar first step can reveal an unexpected possibility.',
       lateralThinkingTechniques: ['Reversal', 'Ritual'],
     })
   }
   if (prompt.includes('Write a cinematic 30-second screenplay')) {
     return JSON.stringify({
-      script: 'A remote worker ignores a buzzing reminder. They notice the bottle, choose a sip, and return to work refreshed.',
+      script: hydrationBrief
+        ? 'A remote worker pauses during focused work, takes a sip from a reusable water bottle, and returns to the task.'
+        : 'A person pauses before a familiar first step, then continues with renewed attention.',
       beats: ['recognition', 'transformation', 'arrival'],
-      cameraLanguage: 'A close-up opens into a warm, calm frame.',
-      narrativeStrategy: 'Show the choice through one quiet action.',
+      cameraLanguage: 'A close-up opens into a calm, wider frame.',
+      narrativeStrategy: 'Show a deliberate pause through one clear action.',
       emotionalTurning: 'The pause becomes an act of care.',
       lateralThinkingTechniques: ['Ritual', 'Visual reversal'],
     })
@@ -493,15 +566,17 @@ test('truncated debate output fails Insight and never starts Concept or Script',
   assert.ok(!providerRequests.some(item => item.prompt.includes('Write a cinematic 30-second screenplay')))
 })
 
-test('empty, malformed JSON, and invalid schema responses stop before downstream stages', async t => {
+test('invalid stage outputs stop before downstream stages', async t => {
   for (const [name, expectedStatus, expectedCalls] of [
     ['empty', 502, 5],
     ['invalid-json', 500, 5],
     ['invalid-envelope', 502, 5],
     ['unexpected-finish', 502, 5],
     ['invalid-schema', 500, 5],
-    ['invalid-concept', 500, 9],
+    ['invalid-concept', 502, 9],
     ['invalid-script', 500, 10],
+    ['ungrounded-insight', 500, 8],
+    ['ungrounded-concept', 502, 9],
   ]) {
     await t.test(name, async () => {
       scenario = name
@@ -511,10 +586,19 @@ test('empty, malformed JSON, and invalid schema responses stop before downstream
       assert.equal(providerRequests.length, expectedCalls)
       const conceptCalls = providerRequests.filter(item => item.prompt.includes('Transform this strategic insight')).length
       const scriptCalls = providerRequests.filter(item => item.prompt.includes('Write a cinematic 30-second screenplay')).length
-      assert.equal(conceptCalls, name === 'invalid-concept' || name === 'invalid-script' ? 1 : 0)
+      assert.equal(conceptCalls, name === 'invalid-concept' || name === 'invalid-script' || name === 'ungrounded-concept' ? 1 : 0)
       assert.equal(scriptCalls, name === 'invalid-script' ? 1 : 0)
       const body = await response.json()
       assert.notEqual(body.pipelineStatus, 'complete')
+      if (name === 'ungrounded-insight') {
+        assert.match(body.error, /Insight generation: provider output violated strategic grounding/)
+        assert.equal(conceptCalls, 0)
+        assert.equal(scriptCalls, 0)
+      }
+      if (name === 'ungrounded-concept') {
+        assert.equal(body.code, 'PROVIDER_OUTPUT_INVALID')
+        assert.equal(scriptCalls, 0)
+      }
       scenario = 'success'
     })
   }

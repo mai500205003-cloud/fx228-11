@@ -1,0 +1,151 @@
+[
+  {
+    "file": "01-egypt-juice-fmcg.json",
+    "allowed": [
+      "شركة مصرية تنتج عصائر فاكهة معبأة بأحجامها الحالية",
+      "ابتكار فكرة تواصل تقرّب العصير من لحظات اللمة اليومية",
+      "المستهلك يختار بسرعة من الرف، ويرى علامات العصير متقاربة في الطعم والسعر",
+      "أسر شابة وأمهات وآباء في القاهرة والمنصورة، مع أطفال في سن المدرسة",
+      "الاختيارات التي تناسب البيت والتدقيق في مصروف الأسبوع",
+      "المنافسة تشمل علامات العصير المحلية والمستوردة ومشروبات الفاكهة البديلة",
+      "لغة مصرية طبيعية، وفكرة قابلة للتنفيذ على السوشيال ونقطة البيع"
+    ],
+    "forbidden": [
+      "اختراع نكهة أو عبوة أو عرض أو فائدة صحية",
+      "ادعاء نسبة فاكهة أو فوائد صحية أو مكونات محددة؛ لا توجد عنها معلومات موثقة"
+    ]
+  },
+  {
+    "file": "02-egypt-restaurant.json",
+    "allowed": [
+      "مطعم مصري عائلي يقدم أطباقاً شعبية من منيوه الحالي",
+      "تشجيع سكان الحي على اختيار المطعم للغداء خلال أيام العمل",
+      "موظفون وأسر في حي سكني بالقاهرة يبحثون عن وجبة مألوفة وقريبة",
+      "تفضيل الأماكن الأصيلة والاعتماد أكثر على توصيات الأصدقاء والمحتوى المحلي",
+      "المنيو وساعات العمل الحالية فقط معتمدة",
+      "التركيز على تجربة المكان والطعام المذكورين، والكتابة بالمصرية"
+    ],
+    "forbidden": [
+      "إضافة أطباق أو أسعار أو خصومات أو وسائل طلب جديدة",
+      "اعتبار وجود عروض أو خدمة توصيل مؤكدة؛ لا توجد عروض أو خدمة توصيل مؤكدة في البريف"
+    ]
+  },
+  {
+    "file": "03-egypt-education.json",
+    "allowed": [
+      "مركز تدريب مهني في الإسكندرية يقدم حالياً دورات قصيرة في التصميم الجرافيكي وصيانة الأجهزة المنزلية",
+      "جعل التدريب المهني خياراً مفهوماً ومحترماً للشباب الذين يحددون خطوتهم التالية بعد المدرسة",
+      "شباب وشابات من 17 إلى 23 عاماً وأسرهم في الإسكندرية",
+      "الشباب يبحثون عن استقلالهم والأسر تريد رؤية مسار جاد وواضح",
+      "مصرّية محترمة تصلح للسوشيال والفعاليات التعريفية"
+    ],
+    "forbidden": [
+      "الوعد بوظيفة أو شهادة معتمدة أو دخل محدد",
+      "إضافة دورات غير المذكورة",
+      "ادعاءات عن التوظيف أو الاعتماد أو الرواتب؛ لا توجد عنها بيانات موثقة"
+    ]
+  },
+  {
+    "file": "04-egypt-culture-tourism.json",
+    "allowed": [
+      "موقع تراثي ومتحف محلي في القاهرة ينظمان زيارات وجولات إرشادية خلال مواعيدهما المعلنة",
+      "تشجيع سكان القاهرة على إعادة اكتشاف المكان كخيار لزيارة نهاية الأسبوع",
+      "شباب وأسر مصرية في القاهرة الكبرى يبحثون عن نشاط مشترك قريب",
+      "بعض السكان يرون المواقع التراثية موجهة للسياح أو للرحلات المدرسية فقط",
+      "تجربة حقيقية تستحق الوقت، مع عامية مصرية واضحة ومحترمة للمكان"
+    ],
+    "forbidden": [
+      "اختراع مقتنيات أو أحداث أو أسعار أو مواعيد أو جولات غير مؤكدة",
+      "ادعاءات عن أسعار أو معارض مؤقتة أو مرافق إضافية؛ لا توجد عنها تفاصيل موثقة"
+    ]
+  },
+  {
+    "file": "05-gulf-banking.json",
+    "allowed": [
+      "بنك تجزئة سعودي يقدم حسابات وخدمات مصرفية يومية للأفراد",
+      "مساعدة الشباب على فهم علاقتهم المالية اليومية واتخاذ قرارات أكثر وعياً",
+      "سعوديون وسعوديات من 20 إلى 30 عاماً في بداية حياتهم العملية",
+      "وضوح رقمي وسرعة مع تقدير الأمان والثقة عند التعامل مع المال",
+      "المنافسة تشمل البنوك الأخرى والمحافظ وخدمات الدفع الرقمية",
+      "لهجة سعودية طبيعية"
+    ],
+    "forbidden": [
+      "تقديم نصيحة مالية",
+      "الوعد بعوائد أو موافقات أو إعفاء رسوم أو خصائص غير مذكورة",
+      "تقرير رسوم أو عوائد أو مزايا تطبيق أو شروط حساب محددة؛ لم تُذكر في البريف"
+    ]
+  },
+  {
+    "file": "06-gulf-real-estate.json",
+    "allowed": [
+      "شركة تطوير عقاري إماراتية لديها مشروع سكني قائم يضم شققاً ومساحات مشتركة للجلوس وممرات للمشي",
+      "مساعدة العائلات على تخيل تفاصيل الحياة اليومية في المشروع قبل اتخاذ قرار السكن",
+      "عائلات شابة ومهنيون في دبي والشارقة يبحثون عن منزل طويل الأمد",
+      "المقارنة غالباً تبدأ بالأرقام والمساحة، ويصعب تصور أثر المساحات المشتركة على الروتين والعلاقات",
+      "لهجة خليجية واضحة"
+    ],
+    "forbidden": [
+      "اختراع مرافق أو مواصلات أو مدارس أو أسعار أو عوائد استثمارية",
+      "عرض مزايا معلنة غير الشقق ومساحات الجلوس المشتركة وممرات المشي"
+    ]
+  },
+  {
+    "file": "07-gulf-food-delivery.json",
+    "allowed": [
+      "منصة كويتية لطلب الوجبات من المطاعم المشاركة عبر خدمتها الحالية",
+      "فكرة تواصل تجعل اختيار وجبة مناسبة لمجموعة الأصدقاء أسهل خلال التجمعات المنزلية",
+      "شباب وشابات من 19 إلى thirty years in Kuwait who regularly meet at home",
+      "اختلاف الأذواق قد يجعل الاتفاق على طلب واحد بطيئاً ويترك بعض المشاركين خارج الاختيار",
+      "تجربة سهلة وسريعة مع تقدير المشاركة والاختيار الذي يراعي الجميع",
+      "لهجة خليجية كويتية طبيعية"
+    ],
+    "forbidden": [
+      "إضافة ميزة تطبيق أو مطعم أو عرض أو وقت توصيل مضمون",
+      "ادعاء وجود وقت توصيل مضمون أو خصومات أو أدوات تصويت داخل التطبيق؛ لا توجد تفاصيل موثقة عنها"
+    ]
+  },
+  {
+    "file": "08-english-public-transit.json",
+    "allowed": [
+      "A city public-transit agency operating its existing bus and rail network",
+      "Encouraging occasional riders to consider transit for ordinary weekday journeys",
+      "Early-career adults and students in the city who already use phones to plan their day",
+      "Flexibility and control, with attention to the cost and impact of everyday choices",
+      "Private cars, ride-hailing, cycling, and walking are named competitors",
+      "Social and station communications"
+    ],
+    "forbidden": [
+      "Inventing routes, app features, discounts, performance claims, or service guarantees",
+      "Arrival-time, coverage, fare, emissions, or reliability claims; none are supplied"
+    ]
+  },
+  {
+    "file": "09-english-outdoor-apparel.json",
+    "allowed": [
+      "An outdoor apparel company selling its current range of everyday rain jackets",
+      "Making the jacket relevant to people who enjoy being outside but do not identify as serious adventurers",
+      "Urban adults who walk, commute, and take occasional weekend trips",
+      "Ordinary activities supported by the brief",
+      "Durable, versatile choices are desired, while buyers are cautious about items they will rarely use",
+      "Outdoor specialists, everyday fashion brands, and lower-priced general retailers are named competitors"
+    ],
+    "forbidden": [
+      "Inventing materials, performance ratings, sustainability claims, products, or discounts",
+      "Claiming a verified waterproof rating, recycled content, warranty, or technical feature; none is supplied"
+    ]
+  },
+  {
+    "file": "10-english-community-food-network.json",
+    "allowed": [
+      "A local nonprofit coordinating community food-pantry locations and volunteer shifts",
+      "Encouraging residents to volunteer for a scheduled shift or share accurate information about pantry locations",
+      "Residents, local employers, and community groups in the metro area",
+      "People look for concrete ways to contribute locally, have limited time, and want clear expectations",
+      "Respectful language and a direct, realistic call to action"
+    ],
+    "forbidden": [
+      "Inventing impact statistics, pantry locations, hours, eligibility rules, or donation outcomes",
+      "Impact totals, eligibility rules, opening hours, or donation requirements; none are supplied"
+    ]
+  }
+]

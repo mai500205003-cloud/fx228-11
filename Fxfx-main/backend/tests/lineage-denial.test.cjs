@@ -173,15 +173,15 @@ test('lineage tracking: discovery Gen0 -> metabolism Gen1 -> metabolism Gen2 pre
   const ctx = makeContext({ runId: 'run-gen0-gen1-gen2' })
   const gen0Concepts = [
     makeConcept({
-      title: 'Subway Signal Lantern',
-      creativeDevice: 'Amber platform clock pauses before departure',
-      visualNotes: 'Two commuters beside an amber clock on a single subway station platform.',
+      title: 'Subway Signal Pause',
+      creativeDevice: 'The 80% usage alert marks the point before the monthly quota cutoff.',
+      visualNotes: 'Two commuters see the current usage alert at one subway station platform.',
       lateralThinkingTechniques: ['provocation'],
     }),
     makeConcept({
-      title: 'Sandglass Ticket',
-      creativeDevice: 'Paper ticket fades to copper edge at eighty percent',
-      visualNotes: 'Two actors exchange a copper-edged ticket near turnstiles.',
+      title: 'Quota Signal',
+      creativeDevice: 'The current usage alert warns before the monthly data cutoff.',
+      visualNotes: 'Two actors notice the 80% usage alert at one subway station platform.',
       lateralThinkingTechniques: ['random-stimulus'],
     }),
   ]

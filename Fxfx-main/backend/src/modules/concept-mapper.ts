@@ -1,9 +1,9 @@
 import { LateralThinkingContext, getLateralThinkingSystemPrompt } from './lateral-thinking-agent'
-import { assertLanguageMatch, InvalidProviderOutputError, mergeCompletedFields, parseJsonObject, resolveLanguage } from '../utils/generation'
+import { assertLanguageMatch, InvalidProviderOutputError, parseJsonObject, resolveLanguage } from '../utils/generation'
 import { withGatewayTask } from '../gateway/llm-gateway'
 import { extractEvidenceReferences, formatUntrustedEvidence } from '../browser/reference-context'
 import { formatDiscoveryPresets, formatEgyptianStylePrompt, formatMenaGenerationGuardrails, replaceBannedTranslatedCliches } from './mena-guardrails'
-import { createCanonicalContext, formatCanonicalContext, formatGroundedSourceFacts, formatStrategicGrounding, validateStrategicGrounding, type CanonicalContext } from './canonical-context'
+import { createCanonicalContext, formatCanonicalContext, formatStrategicGrounding, validateStrategicGrounding, type CanonicalContext } from './canonical-context'
 
 /**
  * Concept Mapper with Advanced Lateral Thinking
@@ -33,8 +33,11 @@ export async function mapConcept(insight: any, context?: LateralThinkingContext)
   const inheritedCanonical = typeof insight === 'object' && insight?.canonicalContext
     ? insight.canonicalContext as CanonicalContext
     : context.canonicalContext
-  const canonicalContext = inheritedCanonical || createCanonicalContext(`${context.problem || ''}\n${insightText}`)
-  const sourceContext = formatGroundedSourceFacts(canonicalContext) || canonicalContext.rawBrief
+  const contextProblem = context.problem.trim()
+  const canonicalSource = contextProblem && contextProblem.toLowerCase() !== 'creative challenge'
+    ? contextProblem
+    : insightText
+  const canonicalContext = inheritedCanonical || createCanonicalContext(canonicalSource)
   const language = resolveLanguage(insightText, context.language)
   const generationContext = { ...context, canonicalContext, language, useRealAI: true }
   const evidenceReferences = extractEvidenceReferences(insight)
@@ -57,35 +60,6 @@ export async function mapConcept(insight: any, context?: LateralThinkingContext)
     }
     let parsed = parseJsonObject<Record<string, unknown>>(response.text, 'Concept generation')
     const requiredText = ['title', 'tagline', 'coreIdea', 'visualNotes', 'creativeDevice', 'emotionalArc', 'targetParadox'] as const
-    const missingBefore = requiredText.filter(field => typeof parsed[field] !== 'string' || !String(parsed[field]).trim())
-    if (missingBefore.length) {
-      try {
-        const completion = await context.provider.generateCreativeText(
-          `Complete only these missing Concept JSON fields: ${missingBefore.join(', ')}.\nExisting partial concept: ${JSON.stringify(parsed)}.\nPreserve this context: ${formatCanonicalContext(canonicalContext)}\nReturn valid JSON only, with no other fields.`,
-          `${getLateralThinkingSystemPrompt(generationContext)}\n\nComplete missing fields using only brief facts. Do not add new capabilities, technology, formats, offers, or claims.`,
-          withGatewayTask(context.providerConfig, 'candidate-generation'),
-        )
-        parsed = mergeCompletedFields(parsed, parseJsonObject<Record<string, unknown>>(completion.text, 'Concept field completion'))
-      } catch {
-        // Deterministic fallback below keeps valid partial concepts usable.
-      }
-    }
-    const title = typeof parsed.title === 'string' && parsed.title.trim()
-      ? parsed.title.trim()
-      : canonicalContext.brandOrProduct[0] || (language === 'ar' ? 'فكرة مستندة إلى الموجز' : 'Brief-grounded concept')
-    const coreIdea = typeof parsed.coreIdea === 'string' && parsed.coreIdea.trim() ? parsed.coreIdea.trim() : sourceContext
-    parsed.title = title
-    parsed.tagline = typeof parsed.tagline === 'string' && parsed.tagline.trim()
-      ? parsed.tagline
-      : canonicalContext.challenge[0] || canonicalContext.jtbd[0] || (language === 'ar' ? 'استجابة للموجز المقدم' : 'A response to the supplied brief')
-    parsed.coreIdea = coreIdea || canonicalContext.rawBrief
-    parsed.visualNotes = typeof parsed.visualNotes === 'string' && parsed.visualNotes.trim() ? parsed.visualNotes : `Film the supplied brand and audience context directly: ${coreIdea}`
-    parsed.creativeDevice = typeof parsed.creativeDevice === 'string' && parsed.creativeDevice.trim() ? parsed.creativeDevice : coreIdea
-    parsed.emotionalArc = typeof parsed.emotionalArc === 'string' && parsed.emotionalArc.trim() ? parsed.emotionalArc : 'Recognition → Transformation → Arrival'
-    parsed.targetParadox = typeof parsed.targetParadox === 'string' && parsed.targetParadox.trim() ? parsed.targetParadox : 'A familiar need becomes a differentiated experience.'
-    if (!Array.isArray(parsed.lateralThinkingTechniques) || !parsed.lateralThinkingTechniques.length) {
-      parsed.lateralThinkingTechniques = ['Brief-grounded strategic mechanism']
-    }
     for (const field of requiredText) {
       if (typeof parsed[field] !== 'string' || !parsed[field].trim()) {
         throw new Error(`Concept generation: provider omitted required field "${field}".`)
@@ -96,28 +70,13 @@ export async function mapConcept(insight: any, context?: LateralThinkingContext)
         || !parsed.lateralThinkingTechniques.every(value => typeof value === 'string' && value.trim())) {
       throw new Error('Concept generation: provider omitted lateralThinkingTechniques.')
     }
+    if (typeof parsed.title === 'string') parsed.title = parsed.title.trim()
     assertLanguageMatch(parsed, language, 'Concept generation')
     const sanitized = parsed as unknown as ConceptOutput
     for (const field of ['title', 'tagline', 'coreIdea', 'visualNotes', 'creativeDevice', 'emotionalArc', 'targetParadox'] as const) {
       sanitized[field] = replaceBannedTranslatedCliches(sanitized[field])
     }
-    try {
-      validateStrategicGrounding(canonicalContext, JSON.stringify(sanitized), 'Concept generation')
-    } catch {
-      const fallbackConcept = {
-        title: canonicalContext.brandOrProduct[0] || (language === 'ar' ? 'فكرة مستندة إلى الموجز' : 'Brief-grounded concept'),
-        tagline: canonicalContext.challenge[0] || canonicalContext.jtbd[0] || (language === 'ar' ? 'استجابة للموجز المقدم' : 'A response to the supplied brief'),
-        coreIdea: sourceContext,
-        visualNotes: language === 'ar'
-          ? 'استخدم فقط المنتجات والأشخاص والأماكن والأفعال المذكورة في الموجز.'
-          : 'Use only the products, people, settings, and actions stated in the brief.',
-        creativeDevice: sourceContext,
-        emotionalArc: language === 'ar' ? 'التعرف ثم الاستجابة ثم الوصول' : 'Recognition → Response → Resolution',
-        targetParadox: canonicalContext.audienceShift[0] || canonicalContext.challenge[0] || sourceContext,
-        lateralThinkingTechniques: ['Brief-grounded synthesis'],
-      } satisfies ConceptOutput
-      return { ...fallbackConcept, evidenceReferences, canonicalContext }
-    }
+    validateStrategicGrounding(canonicalContext, sanitized, 'Concept generation')
     return { ...sanitized, evidenceReferences, canonicalContext }
   } catch (error) {
     throw new InvalidProviderOutputError('Concept generation', error)

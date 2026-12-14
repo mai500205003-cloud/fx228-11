@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { mapConcept } from './concept-mapper'
+import { createCanonicalContext, validateStrategicGrounding, type CanonicalContext } from './canonical-context'
 import { SYSTEM_PROMPT_VERSION, type LateralThinkingContext } from './lateral-thinking-agent'
 import type { CreativeCandidate } from '../core/creative-ir'
 import { formatDiscoveryPresets, formatMenaGenerationGuardrails, replaceBannedTranslatedCliches } from './mena-guardrails'
@@ -62,7 +63,7 @@ function jaccardSimilarity(a: Set<string>, b: Set<string>): number {
 }
 
 function conceptText(c: Concept): string {
-  return [c.title, c.tagline, c.coreIdea, c.visualNotes, c.creativeDevice, c.emotionalArc, c.targetParadox, ...(c.lateralThinkingTechniques || [])].join(' ')
+  return [c.title, c.tagline, c.coreIdea, c.visualNotes, c.creativeDevice, c.emotionalArc, c.targetParadox, ...(c.lateralThinkingTechniques || [])].join('\n')
 }
 
 function sanitizeConcept(concept: Concept): Concept {
@@ -93,6 +94,10 @@ export async function discoverConcepts(
   const generated: Array<{ lens: Lens; concept: Concept }> = []
   const failedLenses: DiscoveryResult['failedLenses'] = []
   const runId = context.runId || randomUUID()
+  const inheritedCanonical = typeof insight === 'object' && insight !== null
+    ? (insight as { canonicalContext?: CanonicalContext }).canonicalContext
+    : undefined
+  const canonicalContext = context.canonicalContext || inheritedCanonical || createCanonicalContext(context.problem)
   const menaGuidance = formatMenaGenerationGuardrails()
   const discoveryPresetGuidance = formatDiscoveryPresets()
   const regionalCreativeGuidance = menaGuidance
@@ -105,6 +110,7 @@ export async function discoverConcepts(
   for (const lens of lenses) {
     const lensContext: LateralThinkingContext = {
       ...context,
+      canonicalContext,
       runId,
       promptVersion: context.promptVersion || SYSTEM_PROMPT_VERSION,
       target: `${context.target}\nCreative technique: ${lens.name}. ${lens.instruction}${regionalCreativeGuidance}${presetGuidance}`,
@@ -112,6 +118,11 @@ export async function discoverConcepts(
     }
     try {
       const concept = sanitizeConcept(await mapConceptImpl(lensInsight(insight, lens), lensContext))
+      validateStrategicGrounding(
+        canonicalContext,
+        conceptText(concept),
+        `Discovery ${lens.name} concept`,
+      )
       generated.push({ lens, concept })
     } catch (error) {
       failedLenses.push({ lensId: lens.id, error: error instanceof Error ? error.message : String(error) })
