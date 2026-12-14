@@ -48,7 +48,14 @@ import agentRoutes from './agent/agent-route'
 import saasRoutes  from './saas/saas-route'
 import browserRoutes from './browser/browser-route'
 import { recordRequest, getMetrics } from './utils/metrics'
-import { apiAuthenticationMiddleware, policyCheck, redactText, sanitize } from './utils/security'
+import {
+  apiAuthenticationMiddleware,
+  isLoopbackAddress,
+  parseTrustedProxyConfig,
+  policyCheck,
+  redactText,
+  sanitize,
+} from './utils/security'
 import { authorizeBrowser, BrowserError, getBrowserPolicy, validateBrowserUrl } from './browser/browser-policy'
 import { BROWSER_LIMITS, loadBrowserResearchForSession, verifyEvidenceIntegrity } from './browser/browser-service'
 import { extractEvidenceReferences, type BrowserEvidenceReference } from './browser/reference-context'
@@ -64,6 +71,16 @@ const PORT      = parseInt(getArg('port', process.env.PORT || '3001')!, 10)
 const HOST      = process.env.HOST || '127.0.0.1'
 const CERT_PATH = getArg('cert')
 const KEY_PATH  = getArg('key')
+const TRUSTED_PROXIES = parseTrustedProxyConfig(process.env.TRUST_PROXY)
+
+function isLoopbackHost(host: string): boolean {
+  const normalizedHost = host.toLowerCase()
+  if (normalizedHost === 'localhost') return true
+  const address = normalizedHost.startsWith('[') && normalizedHost.endsWith(']')
+    ? normalizedHost.slice(1, -1)
+    : normalizedHost
+  return isLoopbackAddress(address)
+}
 
 // ─── Structured logger (PII-redacting) ───────────────────────────────────────
 const LOG_DIR = path.join(process.env.APPDATA || process.env.HOME || '.', 'fx-logs')
@@ -188,7 +205,7 @@ const sessionLimiter = rateLimit({
 })
 app.use('/api/session', sessionLimiter)
 import { createApiSession, destroyApiSession, getApiSessionStatus, isTrustedApiOrigin } from './utils/api-session'
-if (process.env.TRUST_PROXY?.trim()) app.set('trust proxy', process.env.TRUST_PROXY.trim())
+if (TRUSTED_PROXIES) app.set('trust proxy', TRUSTED_PROXIES)
 
 // Server-side API key authentication boundary (enforced when TEXTFX_API_KEY is set in environment)
 app.use('/api', (req: Request, res: Response, next: NextFunction) => {
@@ -200,6 +217,7 @@ app.use('/api', (req: Request, res: Response, next: NextFunction) => {
   }
   apiAuthenticationMiddleware(req, res, next)
 })
+app.use('/llm', apiAuthenticationMiddleware)
 
 const PROVIDER_SELECTIONS: ProviderSelection[] = ['auto', 'groq', 'openrouter', 'gemini']
 
@@ -614,7 +632,11 @@ function logStartupConfig(): void {
 export { app }
 
 if (require.main === module) {
-  const server = CERT_PATH && KEY_PATH && fs.existsSync(CERT_PATH) && fs.existsSync(KEY_PATH)
+  const tlsConfigured = CERT_PATH && KEY_PATH && fs.existsSync(CERT_PATH) && fs.existsSync(KEY_PATH)
+  if (!tlsConfigured && !isLoopbackHost(HOST)) {
+    throw new Error('TLS certificates are required when binding to a non-loopback host')
+  }
+  const server = tlsConfigured
     ? https.createServer({ cert: fs.readFileSync(CERT_PATH), key: fs.readFileSync(KEY_PATH) }, app)
     : http.createServer(app)
 

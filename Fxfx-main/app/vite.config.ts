@@ -13,8 +13,7 @@ export default defineConfig(({ mode }) => {
 
   server: {
     port: 5000,
-    host: '0.0.0.0',
-    allowedHosts: 'all',
+    host: 'localhost',
     proxy: {
       '/api': {
         target: backendTarget,
