@@ -3,6 +3,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const { discoverConcepts } = require('../dist/modules/discovery-engine.js')
+const { createCanonicalContext } = require('../dist/modules/canonical-context.js')
 const { metabolizeIdeas } = require('../dist/modules/idea-metabolism.js')
 const conceptMapper = require('../dist/modules/concept-mapper.js')
 const { regulateCreativeEntropy } = require('../dist/modules/creative-entropy.js')
@@ -52,6 +53,43 @@ test('a failed technique is recorded without discarding other valid candidates',
   assert.equal(result.candidates.length, 4)
   assert.deepEqual(result.failedLenses, [{ lensId: 'analogy', error: 'fixture lens failure' }])
   assert.ok(!result.candidates.some(item => item.lensId === 'analogy'))
+})
+
+test('discovery rejects an ungrounded candidate even when its mapper omits grounding checks', async () => {
+  const groundedContext = {
+    ...context,
+    canonicalContext: createCanonicalContext('Client: City transit agency.\nCompetition: Other agencies use QR codes.\nConstraints: Do not invent QR codes.'),
+  }
+  const result = await discoverConcepts(insight, groundedContext, 2, async (_text, lensContext) => (
+    {
+      ...(lensContext.problem.includes('Provocation')
+        ? { ...concept('unbriefed'), visualNotes: 'Add a QR code to the station.' }
+        : concept('grounded')),
+      canonicalContext: groundedContext.canonicalContext,
+    }
+  ))
+
+  assert.deepEqual(result.failedLenses, [{ lensId: 'provocation', error: 'Discovery Provocation concept: output contains unsupported or unbriefed content: QR technology.' }])
+  assert.equal(result.candidates.length, 1)
+  assert.equal(result.candidates[0].lensId, 'analogy')
+})
+
+test('discovery derives grounding context from the brief when the caller omits canonicalContext', async () => {
+  const result = await discoverConcepts(insight, {
+    ...context,
+    problem: 'Client: City transit agency.\nConstraints: Do not add QR codes.',
+  }, 2, async (_text, lensContext) => (
+    lensContext.problem.includes('Discovery technique: Provocation')
+      ? { ...concept('unbriefed'), visualNotes: 'Add a QR code to the station.' }
+      : concept('grounded')
+  ))
+
+  assert.deepEqual(result.failedLenses, [{
+    lensId: 'provocation',
+    error: 'Discovery Provocation concept: output contains unsupported or unbriefed content: QR technology.',
+  }])
+  assert.equal(result.candidates.length, 1)
+  assert.equal(result.candidates[0].lensId, 'analogy')
 })
 
 test('discovery uses Jaccard similarity so a subset concept is not misclassified as a duplicate', async () => {

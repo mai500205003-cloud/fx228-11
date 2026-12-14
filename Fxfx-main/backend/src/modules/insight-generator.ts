@@ -75,7 +75,7 @@ export async function generateInsight(
       provider:       gateway,   // gateway handles provider selection, retry, fallback
       providerConfig: withGatewayTask(gatewayBudgetContext || createGatewayBudgetContext(`insight-${randomUUID()}`, { promptVersion: SYSTEM_PROMPT_VERSION }), 'candidate-generation'),
     })
-    const groundingViolations = findGroundingViolations(canonicalContext, JSON.stringify(lateralOutput))
+    const groundingViolations = findGroundingViolations(canonicalContext, lateralOutput)
     if (groundingViolations.length) {
       console.warn(`Insight output contained unsupported content; using a brief-derived fallback: ${groundingViolations.join(', ')}`)
       lateralOutput = createGroundedLateralFallback(contextWithKnowledge, outputLanguage)

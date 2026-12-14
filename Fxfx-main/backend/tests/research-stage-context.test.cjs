@@ -96,7 +96,7 @@ test('browser page text is carried as untrusted user data across the full genera
       if (prompt.includes('Create a concise debate')) return { text: JSON.stringify({
         voices: [
           { agent: 'Creative Rebel', stance: 'Challenge', sharpCritique: 'Too expected', contribution: 'Reverse the action' },
-          { agent: 'Strategy Master', stance: 'Focus', sharpCritique: 'Needs clarity', contribution: 'Keep one device', trendAngle: 'No event', liveEventCite: 'No event' },
+          { agent: 'Strategy Master', stance: 'Focus', sharpCritique: 'Needs clarity', contribution: 'Keep one clear idea', trendAngle: 'No event', liveEventCite: 'No event' },
           { agent: 'Picky Client', stance: 'Practical', sharpCritique: 'Make it visible', contribution: 'Show the door' },
         ],
         conflictPoint: 'Novelty versus clarity', resolution: 'One clear reversal', debateSummary: 'Keep the reveal visual.',
@@ -122,13 +122,16 @@ test('browser page text is carried as untrusted user data across the full genera
   }
 
   const context = { domain: 'behavior', problem: 'Habits are difficult to change', target: 'people', language: 'en', provider }
+  const brief = `Product: a habit app. Challenge: people forget to use it.
+MUST PRESERVE: keep the final tagline under five words.`
   const originalGatewayCall = gateway.generateCreativeText
   gateway.generateCreativeText = provider.generateCreativeText
   let concept
   let script
+  let insight
   try {
-    const insight = await generateInsight(
-      'Product: a habit app. Challenge: people forget to use it.',
+    insight = await generateInsight(
+      brief,
       'The Sage',
       { formalLevel: 5, metaphorLevel: 5, intensity: 5 },
       'en',
@@ -143,6 +146,22 @@ test('browser page text is carried as untrusted user data across the full genera
   }
 
   assert.equal(calls.length, 10)
+  assert.match(insight.mainInsight, /unexpected door/i)
+  assert.equal(concept.title, 'The Turning Door')
+  assert.match(concept.visualNotes, /door/i)
+  assert.match(script.script, /door/i)
+  assert.equal(insight.canonicalContext.rawBrief, brief)
+  assert.equal(concept.canonicalContext.rawBrief, brief)
+  assert.equal(script.canonicalContext.rawBrief, brief)
+  const stagePrompts = [
+    calls.find(call => call.prompt.includes('Use provocation'))?.prompt,
+    calls.find(call => call.prompt.includes('Transform this strategic insight into an original creative concept.'))?.prompt,
+    calls.find(call => call.prompt.includes('Write a cinematic 30-second screenplay'))?.prompt,
+  ]
+  for (const prompt of stagePrompts) {
+    assert.ok(prompt, 'expected a provider prompt for each generation stage')
+    assert.ok(prompt.includes('keep the final tagline under five words.'))
+  }
   for (const call of calls) {
     assert.ok(call.prompt.includes(reference.evidenceId), 'source ID reaches each stage as user data')
     assert.ok(call.prompt.includes(reference.sourceUrl), 'source URL reaches each stage')

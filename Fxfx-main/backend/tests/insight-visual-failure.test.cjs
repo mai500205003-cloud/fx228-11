@@ -6,7 +6,7 @@ const assert = require('node:assert/strict')
 const { synthesizeLateralThinking } = require('../dist/modules/lateral-thinking-agent.js')
 const { createCanonicalContext } = require('../dist/modules/canonical-context.js')
 
-function createProvider(visualResponse, analogyResponse = null, unsafeContent = false) {
+function createProvider(visualResponse, analogyResponse = null, unsafeContent = false, omitProvocationInsight = false) {
   return {
     generateCreativeText: async (prompt, _system, config) => {
       if (prompt.includes('Write only an English Midjourney visual prompt')) {
@@ -52,7 +52,12 @@ function createProvider(visualResponse, analogyResponse = null, unsafeContent = 
         }) }
       }
       if (prompt.includes('Use provocation')) {
-        return { text: JSON.stringify({ provocation: 'Reversal', reversal: 'Cleanliness is welcome', opportunity: 'Ownership', creativeInsight: unsafeContent ? 'Add a QR code and a guaranteed 20% discount.' : 'The floor introduces the home' }) }
+        return { text: JSON.stringify({
+          provocation: 'Reversal',
+          reversal: 'Cleanliness is welcome',
+          opportunity: 'Ownership',
+          ...(omitProvocationInsight ? {} : { creativeInsight: unsafeContent ? 'Add a QR code and a guaranteed 20% discount.' : 'The floor introduces the home' }),
+        }) }
       }
       if (prompt.includes('cross-domain analogies')) {
         return analogyResponse || { text: JSON.stringify({ analogies: [{ sourceField: 'Hospitality', sharedPrinciple: 'Preparation expresses care', application: 'Apply to floor care', metaphor: 'The floor is the welcome' }] }) }
@@ -88,7 +93,7 @@ test('visual provider failure rejects instead of returning a synthetic prompt', 
   }), /Groq request failed \(HTTP 503\)/)
 })
 
-test('malformed provider analogy is repaired without failing insight generation', async () => {
+test('malformed provider analogy is rejected without a repair attempt', async () => {
   const provider = createProvider(
     () => ({ text: JSON.stringify({
       midjourneyPrompt: 'A grounded campaign image with natural light and an authentic moment.',
@@ -103,21 +108,61 @@ test('malformed provider analogy is repaired without failing insight generation'
     { text: JSON.stringify({ analogies: [{ sourceField: 'Wayfinding', metaphor: 'A clear signpost' }] }) },
   )
 
-  const output = await synthesizeLateralThinking({
+  await assert.rejects(synthesizeLateralThinking({
     domain: 'community services',
     problem: 'Help residents understand how to volunteer for a scheduled community shift.',
     target: 'Local residents',
     language: 'en',
     provider,
     providerConfig: { runId: 'analogy-schema-recovery', runBudgetUsd: 8, callBudgetUsd: 1.5, providerId: 'groq', model: 'openai/gpt-oss-120b', task: 'candidate-generation' },
-  })
-
-  assert.equal(output.analogies.length, 1)
-  assert.ok(output.analogies[0].sharedPrinciple)
-  assert.ok(output.creativeBreakthrough)
+  }), /Analogy generation: provider returned an incomplete or invalid analogy/)
 })
 
-test('Insight replaces unbriefed technology, offers, and claims with a brief-derived fallback', async () => {
+test('lateral field completion retains the canonical brief and grounding constraints', async () => {
+  const completionPrompts = []
+  const baseProvider = createProvider(
+    () => ({ text: JSON.stringify({
+      midjourneyPrompt: 'A grounded campaign image with natural light and an authentic moment.',
+      negativePrompt: 'unsupported claims',
+      styleKeywords: ['cinematic', 'natural light', 'authentic'],
+      colorPalette: ['#F5F1E8', '#53635A', '#C49A6C'],
+      mood: 'Grounded',
+      aspectRatio: '16:9',
+      version: 'test',
+      trendInfluence: 'None',
+    }) }),
+    null,
+    false,
+    true,
+  )
+  const provider = {
+    generateCreativeText: async (prompt, system, config) => {
+      if (prompt.includes('Complete only these missing JSON fields')) {
+        completionPrompts.push(prompt)
+        return { text: JSON.stringify({ creativeInsight: 'The floor introduces the home.' }) }
+      }
+      return baseProvider.generateCreativeText(prompt, system, config)
+    },
+  }
+  const brief = `Brand: DAC floor cleaner.
+Challenge: Unify daily floor cleaning and lasting fragrance.
+Audience: Residents preparing a home for guests.
+Constraints: Do not invent QR codes, apps, discounts, or service guarantees.`
+
+  await assert.rejects(synthesizeLateralThinking({
+    domain: 'home cleaning',
+    problem: brief,
+    target: 'Residents preparing a home for guests',
+    canonicalContext: createCanonicalContext(brief),
+    language: 'en',
+    provider,
+    providerConfig: { runId: 'grounded-field-completion', runBudgetUsd: 8, callBudgetUsd: 1.5, providerId: 'groq', model: 'openai/gpt-oss-120b', task: 'candidate-generation' },
+  }), /Provocation: provider omitted required field "creativeInsight"/)
+
+  assert.equal(completionPrompts.length, 0)
+})
+
+test('Insight rejects unbriefed technology, offers, and claims instead of returning a fallback', async () => {
   const provider = createProvider(
     () => ({ text: JSON.stringify({
       midjourneyPrompt: 'A grounded campaign image with natural light and an authentic moment.',
@@ -136,19 +181,14 @@ test('Insight replaces unbriefed technology, offers, and claims with a brief-der
 Challenge: Occasional riders overlook transit for everyday journeys.
 Audience: Residents planning ordinary weekday trips.
 Constraints: Do not invent QR codes, apps, discounts, or service guarantees.`
-  const output = await synthesizeLateralThinking({
+  await assert.rejects(synthesizeLateralThinking({
     domain: 'public transit',
     problem: brief,
     target: 'Residents planning ordinary weekday trips',
-    canonicalContext: createCanonicalContext(brief),
     language: 'en',
     provider,
     providerConfig: { runId: 'insight-grounding-recovery', runBudgetUsd: 8, callBudgetUsd: 1.5, providerId: 'groq', model: 'openai/gpt-oss-120b', task: 'candidate-generation' },
-  })
-
-  assert.equal(output.visualPromptStatus, 'fallback')
-  assert.ok(output.creativeBreakthrough.includes('Occasional riders overlook transit'))
-  assert.doesNotMatch(JSON.stringify(output), /QR code|discount|guaranteed/i)
+  }), /Insight generation: provider output violated strategic grounding:/)
 })
 
 test('missing midjourneyPrompt is completed without failing lateral insight generation', async () => {

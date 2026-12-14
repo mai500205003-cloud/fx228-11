@@ -6,6 +6,7 @@ const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
 const http = require('node:http')
+const { spawnSync } = require('node:child_process')
 const express = require('express')
 
 const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'textfx-sec-test-'))
@@ -37,6 +38,8 @@ const {
   apiAuthenticationMiddleware,
   authenticateApi,
   authorizeApproverToken,
+  isLoopbackAddress,
+  parseTrustedProxyConfig,
   policyCheck,
   redactText,
   sanitize,
@@ -115,6 +118,26 @@ test('security: validateRunId blocks path traversal and malicious characters', (
   assert.equal(validateRunId('run-1234; rm -rf /'), false)
   assert.equal(validateRunId('12345678-1234-4234-8234-1234567890ab'), true)
   assert.equal(validateRunId('valid-run-id-123'), true)
+})
+
+test('security: TRUST_PROXY accepts only explicit proxy addresses or the loopback preset', () => {
+  assert.equal(parseTrustedProxyConfig(undefined), undefined)
+  assert.deepEqual(parseTrustedProxyConfig('loopback,192.0.2.10,2001:db8::1'), [
+    'loopback',
+    '192.0.2.10',
+    '2001:db8::1',
+  ])
+  for (const value of ['true', '*', '1', '0.0.0.0', '::', '0.0.0.0/0', '192.0.2.10/24', 'loopback,,192.0.2.10', 'loopback,LOOPBACK']) {
+    assert.throws(() => parseTrustedProxyConfig(value), /TRUST_PROXY must be/)
+  }
+})
+
+test('security: loopback detection uses the socket peer and recognizes local address ranges', () => {
+  assert.equal(isLoopbackAddress('127.0.0.2'), true)
+  assert.equal(isLoopbackAddress('::ffff:127.0.0.2'), true)
+  assert.equal(isLoopbackAddress('::1'), true)
+  assert.equal(isLoopbackAddress('192.0.2.10'), false)
+  assert.equal(isLoopbackAddress(undefined), false)
 })
 
 test('security: API key authentication protects /api endpoints when configured', async () => {
@@ -235,7 +258,7 @@ test('security: API key exchange creates an origin-bound HttpOnly session withou
       method: 'POST', headers: { Origin: 'http://frontend.example', 'X-Forwarded-Proto': 'https', 'Content-Type': 'application/json' },
       body: JSON.stringify({ apiKey: process.env.TEXTFX_API_KEY }),
     })
-    assert.equal(insecureRemote.status, 401)
+    assert.equal(insecureRemote.status, 403)
     process.env.CORS_ORIGIN = origin
 
     const login = await fetch(`http://127.0.0.1:${port}/api/session`, {
@@ -494,6 +517,18 @@ test('security: missing API key permits only direct loopback requests', () => {
     assert.equal(authenticateApi(request('192.0.2.10')), false)
     assert.equal(authenticateApi(request('::ffff:192.0.2.10')), false)
     assert.equal(authenticateApi(request(undefined)), false)
+    assert.equal(authenticateApi({
+      ip: '127.0.0.1',
+      socket: { remoteAddress: '192.0.2.10' },
+      secure: false,
+      header: name => name === 'x-forwarded-for' ? '127.0.0.1' : undefined,
+    }), false)
+    assert.equal(authenticateApi({
+      ip: '203.0.113.10',
+      socket: { remoteAddress: '127.0.0.1' },
+      secure: true,
+      header: name => name === 'x-forwarded-for' ? '127.0.0.1' : 'https',
+    }), false)
   } finally {
     if (previous === undefined) delete process.env.TEXTFX_API_KEY
     else process.env.TEXTFX_API_KEY = previous
@@ -507,6 +542,7 @@ test('security: configured API and approver secrets are compared without ordinar
   process.env.TEXTFX_APPROVER_TOKEN = 'approver-secret-value'
   try {
     const request = token => ({
+      secure: true,
       socket: { remoteAddress: '203.0.113.5' },
       header: name => name === 'authorization' ? `Bearer ${token}` : undefined,
     })
@@ -519,6 +555,224 @@ test('security: configured API and approver secrets are compared without ordinar
     else process.env.TEXTFX_API_KEY = previousApi
     if (previousApprover === undefined) delete process.env.TEXTFX_APPROVER_TOKEN
     else process.env.TEXTFX_APPROVER_TOKEN = previousApprover
+  }
+})
+
+test('security: remote API authorization requires HTTPS for bearer and session access', () => {
+  const previous = process.env.TEXTFX_API_KEY
+  const apiKey = 'api-key-fixture-for-transport-test'
+  process.env.TEXTFX_API_KEY = apiKey
+  let sessionCookie = ''
+
+  const request = (secure, token, cookie) => ({
+    method: 'POST',
+    path: '/llm',
+    secure,
+    ip: '127.0.0.1',
+    socket: { remoteAddress: '203.0.113.20' },
+    header: name => {
+      if (name.toLowerCase() === 'authorization' && token) return `Bearer ${token}`
+      if (name.toLowerCase() === 'cookie' && cookie) return cookie
+      if (name.toLowerCase() === 'x-forwarded-for') return '127.0.0.1'
+      if (name.toLowerCase() === 'x-forwarded-proto') return 'https'
+      return undefined
+    },
+  })
+  const invoke = req => {
+    let statusCode
+    let responseBody
+    let nextCalled = false
+    const res = {
+      status(code) { statusCode = code; return this },
+      json(body) { responseBody = body; return this },
+    }
+    apiAuthenticationMiddleware(req, res, () => { nextCalled = true })
+    return { statusCode, responseBody, nextCalled }
+  }
+
+  try {
+    const insecureBearer = request(false, apiKey)
+    assert.equal(authenticateApi(insecureBearer), false)
+    assert.deepEqual(invoke(insecureBearer), {
+      statusCode: 403,
+      responseBody: { error: 'HTTPS required for remote access' },
+      nextCalled: false,
+    })
+
+    const sessionCreationRequest = {
+      secure: false,
+      socket: { remoteAddress: '203.0.113.20' },
+      header: name => name.toLowerCase() === 'origin' ? 'http://localhost:5000' : undefined,
+    }
+    assert.equal(
+      createApiSession(sessionCreationRequest, {
+        setHeader: (name, value) => { if (name === 'Set-Cookie') sessionCookie = value.split(';')[0] },
+      }, apiKey),
+      true,
+    )
+    assert.deepEqual(invoke(request(false, undefined, sessionCookie)), {
+      statusCode: 403,
+      responseBody: { error: 'HTTPS required for remote access' },
+      nextCalled: false,
+    })
+
+    const secureBearer = request(true, apiKey)
+    assert.equal(authenticateApi(secureBearer), true)
+    assert.deepEqual(invoke(secureBearer), {
+      statusCode: undefined,
+      responseBody: undefined,
+      nextCalled: true,
+    })
+
+    const unauthorizedSecureRequest = invoke(request(true, 'wrong-api-key'))
+    assert.equal(unauthorizedSecureRequest.statusCode, 401)
+    assert.equal(unauthorizedSecureRequest.nextCalled, false)
+  } finally {
+    if (previous === undefined) delete process.env.TEXTFX_API_KEY
+    else process.env.TEXTFX_API_KEY = previous
+    if (sessionCookie) {
+      destroyApiSession(
+        { header: name => name.toLowerCase() === 'cookie' ? sessionCookie : undefined },
+        { setHeader: () => undefined },
+      )
+    }
+  }
+})
+
+test('security: non-loopback HTTP server startup requires TLS certificates', () => {
+  const appData = fs.mkdtempSync(path.join(os.tmpdir(), 'textfx-tls-startup-'))
+  const env = {
+    PATH: process.env.PATH,
+    SystemRoot: process.env.SystemRoot,
+    APPDATA: appData,
+    HOME: appData,
+    HOST: '0.0.0.0',
+    DOTENV_CONFIG_PATH: path.join(appData, 'not-loaded.env'),
+  }
+
+  try {
+    const result = spawnSync(process.execPath, [
+      path.join(__dirname, '../dist/index.js'),
+      '--port=0',
+    ], {
+      cwd: path.join(__dirname, '..'),
+      encoding: 'utf8',
+      env,
+      timeout: 5000,
+    })
+    assert.equal(result.error, undefined)
+    assert.notEqual(result.status, 0)
+    assert.match(result.stderr, /TLS certificates are required when binding to a non-loopback host/)
+  } finally {
+    fs.rmSync(appData, { recursive: true, force: true })
+  }
+})
+
+test('security: broad TRUST_PROXY settings prevent backend startup', () => {
+  const appData = fs.mkdtempSync(path.join(os.tmpdir(), 'textfx-trust-proxy-'))
+  const env = {
+    PATH: process.env.PATH,
+    SystemRoot: process.env.SystemRoot,
+    APPDATA: appData,
+    HOME: appData,
+    HOST: '127.0.0.1',
+    TRUST_PROXY: '*',
+    DOTENV_CONFIG_PATH: path.join(appData, 'not-loaded.env'),
+  }
+
+  try {
+    const result = spawnSync(process.execPath, [
+      path.join(__dirname, '../dist/index.js'),
+      '--port=0',
+    ], {
+      cwd: path.join(__dirname, '..'),
+      encoding: 'utf8',
+      env,
+      timeout: 5000,
+    })
+    assert.equal(result.error, undefined)
+    assert.notEqual(result.status, 0)
+    assert.match(result.stderr, /TRUST_PROXY must be/)
+  } finally {
+    fs.rmSync(appData, { recursive: true, force: true })
+  }
+})
+
+test('security: /llm requires API authorization and preserves loopback generation', async () => {
+  const previousApiKey = process.env.TEXTFX_API_KEY
+  const previousAppData = process.env.APPDATA
+  const previousDotenvPath = process.env.DOTENV_CONFIG_PATH
+  const previousTrustProxy = process.env.TRUST_PROXY
+  const appData = fs.mkdtempSync(path.join(os.tmpdir(), 'textfx-llm-auth-'))
+  process.env.APPDATA = appData
+  process.env.DOTENV_CONFIG_PATH = path.join(appData, 'not-loaded.env')
+  delete process.env.TRUST_PROXY
+
+  let productionApp
+  try {
+    productionApp = require('../dist/index.js').app
+  } finally {
+    if (previousAppData === undefined) delete process.env.APPDATA
+    else process.env.APPDATA = previousAppData
+    if (previousDotenvPath === undefined) delete process.env.DOTENV_CONFIG_PATH
+    else process.env.DOTENV_CONFIG_PATH = previousDotenvPath
+    if (previousTrustProxy === undefined) delete process.env.TRUST_PROXY
+    else process.env.TRUST_PROXY = previousTrustProxy
+  }
+
+  const { gateway } = require('../dist/gateway/llm-gateway.js')
+  const originalGenerate = gateway.generateCreativeText
+  const apiKey = 'api-key-fixture-for-llm-test'
+  let generationCalls = 0
+  gateway.generateCreativeText = async () => {
+    generationCalls += 1
+    return { text: 'authorized test response', provider: 'Groq', model: 'test-model' }
+  }
+
+  const server = http.createServer(productionApp)
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  const endpoint = `http://127.0.0.1:${server.address().port}/llm`
+
+  try {
+    process.env.TEXTFX_API_KEY = apiKey
+    const unauthenticated = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ input: 'A valid local test prompt' }),
+    })
+    assert.equal(unauthenticated.status, 401)
+
+    const unauthorized = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer wrong-api-key' },
+      body: JSON.stringify({ input: 'A valid local test prompt' }),
+    })
+    assert.equal(unauthorized.status, 401)
+    assert.equal(generationCalls, 0)
+
+    const authorized = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify({ input: 'A valid local test prompt' }),
+    })
+    assert.equal(authorized.status, 200)
+    assert.equal((await authorized.json()).result, 'authorized test response')
+    assert.equal(generationCalls, 1)
+
+    delete process.env.TEXTFX_API_KEY
+    const loopbackDevelopment = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ input: 'A valid local test prompt' }),
+    })
+    assert.equal(loopbackDevelopment.status, 200)
+    assert.equal(generationCalls, 2)
+  } finally {
+    if (previousApiKey === undefined) delete process.env.TEXTFX_API_KEY
+    else process.env.TEXTFX_API_KEY = previousApiKey
+    gateway.generateCreativeText = originalGenerate
+    await new Promise(resolve => server.close(resolve))
+    fs.rmSync(appData, { recursive: true, force: true })
   }
 })
 
@@ -562,6 +816,7 @@ test('security: removing the API key revokes previously issued remote sessions',
     const request = {
       method: 'POST',
       path: '/protected',
+      secure: true,
       socket: { remoteAddress: '203.0.113.10' },
       header: name => {
         if (name.toLowerCase() === 'cookie') return cookie.split(';')[0]

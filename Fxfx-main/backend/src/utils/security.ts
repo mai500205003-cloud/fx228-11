@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from 'express'
 import { createHash, timingSafeEqual } from 'node:crypto'
+import { isIP } from 'node:net'
 import { redactText } from '../browser/redact'
 import { hasApiSession, isTrustedApiOrigin } from './api-session'
 
@@ -44,20 +45,56 @@ function safeSecretEqual(left: string, right: string): boolean {
   return timingSafeEqual(leftHash, rightHash)
 }
 
+export function parseTrustedProxyConfig(value: string | undefined): string[] | undefined {
+  const config = value?.trim()
+  if (!config) return undefined
+
+  const entries = config.split(',').map(entry => entry.trim())
+  if (
+    entries.length > 16 ||
+    entries.some(entry => !entry) ||
+    entries.some(entry => entry !== 'loopback' && isIP(entry) === 0) ||
+    entries.some(entry => ['0.0.0.0', '::'].includes(entry.toLowerCase())) ||
+    new Set(entries.map(entry => entry.toLowerCase())).size !== entries.length
+  ) {
+    throw new Error('TRUST_PROXY must be "loopback" or a comma-separated list of explicit proxy IP addresses')
+  }
+
+  return entries
+}
+
+export function isLoopbackAddress(address: string | undefined): boolean {
+  if (!address) return false
+  const normalized = address.toLowerCase()
+  if (normalized === '::1') return true
+
+  const ipv4Address = normalized.startsWith('::ffff:') ? normalized.slice(7) : normalized
+  return isIP(ipv4Address) === 4 && ipv4Address.startsWith('127.')
+}
+
 function isLoopbackRequest(req: Request): boolean {
-  const address = req.socket.remoteAddress?.toLowerCase()
-  return address === '127.0.0.1' || address === '::1' || address === '::ffff:127.0.0.1'
+  if (req.header('x-forwarded-for') || req.header('x-forwarded-proto')) return false
+  return isLoopbackAddress(req.socket.remoteAddress)
+}
+
+function hasSecureRemoteTransport(req: Request): boolean {
+  return isLoopbackRequest(req) || req.secure
 }
 
 export function authenticateApi(req: Request): boolean {
   const apiKey = process.env.TEXTFX_API_KEY?.trim()
   if (!apiKey) return isLoopbackRequest(req)
+  if (!hasSecureRemoteTransport(req)) return false
   const authHeader = req.header('authorization')?.trim()
   const token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : authHeader
   return !!token && safeSecretEqual(token, apiKey)
 }
 
 export function apiAuthenticationMiddleware(req: Request, res: Response, next: NextFunction): void {
+  if (!hasSecureRemoteTransport(req)) {
+    res.status(403).json({ error: 'HTTPS required for remote access' })
+    return
+  }
   if (
     req.path === '/health' || req.path === '/healthz' || req.path === '/key-status' ||
     req.path === '/session' || req.path === '/browser' || req.path.startsWith('/browser/')
