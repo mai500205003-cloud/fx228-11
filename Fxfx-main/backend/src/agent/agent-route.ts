@@ -3,6 +3,7 @@ import {
   approveAgentRun,
   deleteAgentRun,
   executeConsequentialAction,
+  AgentResumeError,
   getAgentRun,
   getAgentRunLifecycle,
   getAgentStatus,
@@ -10,6 +11,7 @@ import {
   listAgentAudit,
   listAgentRuns,
   runAgent,
+  resumeAgentRun,
   validateAgentRunApproval,
 } from './agent-service'
 import type { AgentRunRequest } from './types'
@@ -39,6 +41,61 @@ router.get('/runs/:runId', (req: Request, res: Response) => {
     return void res.status(404).json({ error: 'run not found' })
   }
   res.json({ run })
+})
+
+router.post('/runs/:runId/resume', async (req: Request, res: Response) => {
+  if (!validateRunId(req.params.runId)) {
+    return void res.status(400).json({ error: 'Invalid runId format' })
+  }
+  const body = (req.body || {}) as AgentRunRequest
+  const goal = typeof body.goal === 'string' ? body.goal.trim() : ''
+  if (!goal || goal.length > 2000) return void res.status(400).json({ error: 'goal must be a non-empty string of at most 2000 characters.' })
+  if (body.brief !== undefined && (typeof body.brief !== 'string' || body.brief.length > 8000)) {
+    return void res.status(400).json({ error: 'brief must be a string of at most 8000 characters.' })
+  }
+  if (body.provider !== undefined && !['groq', 'openrouter', 'gemini', 'auto'].includes(body.provider)) {
+    return void res.status(400).json({ error: 'provider must be auto, groq, openrouter, or gemini.' })
+  }
+  if (body.model !== undefined && (typeof body.model !== 'string' || !body.model.trim() || body.model.length > 200)) {
+    return void res.status(400).json({ error: 'model must be a non-empty string of at most 200 characters.' })
+  }
+  if (body.executionPolicy !== undefined && body.executionPolicy !== 'single-attempt') {
+    return void res.status(400).json({ error: 'executionPolicy must be single-attempt when provided.' })
+  }
+  if (body.archetype !== undefined && (typeof body.archetype !== 'string' || body.archetype.length > 100)) {
+    return void res.status(400).json({ error: 'archetype must be a string of at most 100 characters.' })
+  }
+  if (body.language !== undefined && (typeof body.language !== 'string' || body.language.length > 10)) {
+    return void res.status(400).json({ error: 'language must be a string code of at most 10 characters.' })
+  }
+  if (body.brief !== undefined) {
+    const sanitizedBrief = sanitize(body.brief)
+    if (!sanitizedBrief.ok) return void res.status(400).json({ error: sanitizedBrief.reason })
+    const briefPolicy = policyCheck(body.brief)
+    if (!briefPolicy.allowed) return void res.status(403).json({ error: `Policy blocked: ${briefPolicy.reason}` })
+  }
+  const sanitizedGoal = sanitize(goal)
+  if (!sanitizedGoal.ok) return void res.status(400).json({ error: sanitizedGoal.reason })
+  const goalPolicy = policyCheck(goal)
+  if (!goalPolicy.allowed) return void res.status(403).json({ error: `Policy blocked: ${goalPolicy.reason}` })
+
+  const tenantId = (typeof body.tenantId === 'string' && body.tenantId.trim())
+    || (typeof req.header('x-tenant-id') === 'string' && req.header('x-tenant-id')!.trim())
+    || undefined
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(new Error('Agent resume exceeded 30 minutes.')), 30 * 60 * 1000)
+  try {
+    const run = await resumeAgentRun(req.params.runId, { ...body, goal, tenantId }, controller.signal)
+    res.json(run)
+  } catch (error) {
+    if (error instanceof AgentResumeError) {
+      res.status(error.status).json({ error: redactText(error.message), code: error.code, runId: req.params.runId })
+      return
+    }
+    res.status(500).json({ error: redactText(error instanceof Error ? error.message : 'Agent resume failed') })
+  } finally {
+    clearTimeout(timer)
+  }
 })
 
 router.get('/runs/:runId/candidates', (req: Request, res: Response) => {
@@ -164,6 +221,9 @@ router.post('/run', async (req: Request, res: Response) => {
   if (body.model !== undefined && (!body.provider || body.provider === 'auto')) {
     return void res.status(400).json({ error: 'Choose a provider before selecting a specific model.' })
   }
+  if (body.executionPolicy !== undefined && body.executionPolicy !== 'single-attempt') {
+    return void res.status(400).json({ error: 'executionPolicy must be single-attempt when provided.' })
+  }
   const headerIdempotencyKey = req.header('idempotency-key')?.trim()
   if (body.idempotencyKey !== undefined && typeof body.idempotencyKey !== 'string') return void res.status(400).json({ error: 'idempotencyKey must be a string' })
   const bodyIdempotencyKey = body.idempotencyKey?.trim()
@@ -242,12 +302,66 @@ router.post('/run', async (req: Request, res: Response) => {
     const requestId = error && typeof error === 'object' && 'requestId' in error && typeof (error as { requestId?: unknown }).requestId === 'string'
       ? (error as { requestId: string }).requestId
       : undefined
+    const upstreamStatus = error && typeof error === 'object' && 'upstreamStatus' in error
+      && typeof (error as { upstreamStatus?: unknown }).upstreamStatus === 'number'
+      && Number.isInteger((error as { upstreamStatus: number }).upstreamStatus)
+      ? (error as { upstreamStatus: number }).upstreamStatus
+      : undefined
+    const failureDisposition = error && typeof error === 'object' && 'failureDisposition' in error
+      && typeof (error as { failureDisposition?: unknown }).failureDisposition === 'string'
+      ? (error as { failureDisposition: string }).failureDisposition
+      : undefined
+    const stage = error && typeof error === 'object' && 'stage' in error && typeof (error as { stage?: unknown }).stage === 'string'
+      ? (error as { stage: string }).stage
+      : undefined
+    const operationId = error && typeof error === 'object' && 'operationId' in error && typeof (error as { operationId?: unknown }).operationId === 'string'
+      ? (error as { operationId: string }).operationId
+      : undefined
+    const operationName = error && typeof error === 'object' && 'operationName' in error && typeof (error as { operationName?: unknown }).operationName === 'string'
+      ? (error as { operationName: string }).operationName
+      : undefined
+    const attemptCount = error && typeof error === 'object' && 'attemptCount' in error
+      && typeof (error as { attemptCount?: unknown }).attemptCount === 'number'
+      && Number.isSafeInteger((error as { attemptCount: number }).attemptCount)
+      ? (error as { attemptCount: number }).attemptCount
+      : undefined
+    const durationMs = error && typeof error === 'object' && 'durationMs' in error
+      && typeof (error as { durationMs?: unknown }).durationMs === 'number'
+      && Number.isFinite((error as { durationMs: number }).durationMs)
+      ? (error as { durationMs: number }).durationMs
+      : undefined
+    const rawProviderResponse = error && typeof error === 'object' && 'providerResponse' in error
+      && (error as { providerResponse?: unknown }).providerResponse
+      && typeof (error as { providerResponse: unknown }).providerResponse === 'object'
+      ? (error as { providerResponse: { status?: unknown; code?: unknown; type?: unknown; retryAfter?: unknown; nonRetryable?: unknown; providerRequestId?: unknown } }).providerResponse
+      : undefined
+    const providerResponse = rawProviderResponse ? {
+      ...(typeof rawProviderResponse.status === 'number' && Number.isInteger(rawProviderResponse.status) ? { status: rawProviderResponse.status } : {}),
+      ...(typeof rawProviderResponse.code === 'number' ||
+          (typeof rawProviderResponse.code === 'string' && /^[A-Za-z0-9._-]{1,100}$/.test(rawProviderResponse.code))
+        ? { code: rawProviderResponse.code }
+        : {}),
+      ...(typeof rawProviderResponse.type === 'string' && /^[A-Za-z0-9._-]{1,100}$/.test(rawProviderResponse.type) ? { type: rawProviderResponse.type } : {}),
+      ...(typeof rawProviderResponse.retryAfter === 'string' && rawProviderResponse.retryAfter.length <= 100 ? { retryAfter: rawProviderResponse.retryAfter } : {}),
+      ...(typeof rawProviderResponse.nonRetryable === 'boolean' ? { nonRetryable: rawProviderResponse.nonRetryable } : {}),
+      ...(typeof rawProviderResponse.providerRequestId === 'string' && /^[A-Za-z0-9._:-]{1,128}$/.test(rawProviderResponse.providerRequestId)
+        ? { providerRequestId: rawProviderResponse.providerRequestId }
+        : {}),
+    } : undefined
     const responseBase = {
       error: redactText(message),
       ...(runId ? { runId } : {}),
       ...(provider ? { provider } : {}),
       ...(model ? { model } : {}),
       ...(requestId ? { requestId } : {}),
+      ...(upstreamStatus !== undefined ? { upstreamStatus } : {}),
+      ...(stage ? { stage } : {}),
+      ...(operationId ? { operationId } : {}),
+      ...(operationName ? { operationName } : {}),
+      ...(attemptCount !== undefined ? { attemptCount } : {}),
+      ...(durationMs !== undefined ? { durationMs } : {}),
+      ...(failureDisposition ? { failureDisposition } : {}),
+      ...(providerResponse ? { providerResponse } : {}),
     }
     if (error instanceof GatewayBudgetExceededError || error instanceof IdempotencyConflictError) {
       res.status(error.status).json({ ...responseBase, code: error.code })

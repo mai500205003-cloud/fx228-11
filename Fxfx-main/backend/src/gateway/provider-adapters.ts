@@ -37,6 +37,8 @@ export interface ProviderErrorMetadata {
   code?: string | number
   type?: string
   retryAfter?: string
+  nonRetryable?: boolean
+  providerRequestId?: string
 }
 
 const PROVIDERS: Record<ProviderId, { label: ProviderLabel; endpoint?: string }> = {
@@ -46,7 +48,7 @@ const PROVIDERS: Record<ProviderId, { label: ProviderLabel; endpoint?: string }>
 }
 const DEFAULT_PROVIDER: ProviderId = 'groq'
 const DEFAULT_GROQ_MODEL = 'openai/gpt-oss-120b'
-const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash'
+const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite'
 const TASK_SUFFIX: Record<string, string> = {
   'candidate-generation': 'CANDIDATE_GENERATION',
   critique: 'CRITIQUE',
@@ -209,15 +211,101 @@ export function getProviderCostRates(provider = activeProvider()): { input: numb
 }
 
 export class ProviderRequestError extends Error {
+  durationMs?: number
+  timeoutClassified = false
+  readonly failureDisposition: 'provider-response' | 'transport-indeterminate' | 'timeout-indeterminate' | 'cancelled-indeterminate' | 'unclassified'
+
   constructor(
     readonly provider: ProviderLabel,
     readonly status?: number,
     message = `${provider} request failed${status ? ` (HTTP ${status})` : ''}.`,
     readonly responseMetadata?: ProviderErrorMetadata,
-    readonly retries = 0,
+    public retries = 0,
+    failureDisposition?: ProviderRequestError['failureDisposition'],
   ) {
     super(message)
     this.name = 'ProviderRequestError'
+    this.failureDisposition = failureDisposition || (status === undefined ? 'unclassified' : 'provider-response')
+  }
+}
+
+const NON_RETRYABLE_ERROR_MARKER = /insufficient_quota|billing_hard_limit|quota_exceeded|daily_limit|account_deactivated|invalid_api_key|permission_denied|billing_not_active|api_key_invalid/i
+
+function isNonRetryableErrorMetadata(code: unknown, type: unknown): boolean {
+  return (typeof code === 'string' && NON_RETRYABLE_ERROR_MARKER.test(code))
+    || (typeof type === 'string' && NON_RETRYABLE_ERROR_MARKER.test(type))
+}
+
+function parseGoogleRetryDelayToSecondsString(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined
+  const trimmed = value.trim()
+  const secMatch = trimmed.match(/^(\d+(?:\.\d+)?)s$/i)
+  if (secMatch) return secMatch[1]
+  const msMatch = trimmed.match(/^(\d+(?:\.\d+)?)ms$/i)
+  if (msMatch) return String(Math.max(0.001, Number(msMatch[1]) / 1000))
+  return undefined
+}
+
+function extractGeminiSafeMetadata(error: unknown, retryAfterHeader?: string): ProviderErrorMetadata | undefined {
+  let code: string | number | undefined
+  let type: string | undefined
+  let retryAfter = retryAfterHeader && retryAfterHeader.length <= 100 ? retryAfterHeader : undefined
+  let providerRequestId: string | undefined
+  let nonRetryable = false
+
+  if (error && typeof error === 'object' && 'headers' in error) {
+    const rawHeaders = (error as { headers?: unknown }).headers
+    if (rawHeaders && typeof (rawHeaders as Headers).get === 'function') {
+      if (!retryAfter) {
+        const value = (rawHeaders as Headers).get('retry-after')?.trim()
+        if (value && value.length <= 100) retryAfter = value
+      }
+      for (const headerName of ['x-goog-request-id', 'x-request-id', 'request-id']) {
+        const value = (rawHeaders as Headers).get(headerName)?.trim()
+        if (value && /^[A-Za-z0-9._:-]{1,128}$/.test(value)) {
+          providerRequestId = value
+          break
+        }
+      }
+    }
+  }
+
+  const message = error && typeof error === 'object' && 'message' in error && typeof error.message === 'string'
+    ? error.message
+    : ''
+  const jsonStart = message.indexOf('{')
+  if (jsonStart >= 0 && message.length - jsonStart <= 8192) {
+    try {
+      const parsed: unknown = JSON.parse(message.slice(jsonStart))
+      if (isRecord(parsed) && isRecord(parsed.error)) {
+        const err = parsed.error
+        if (typeof err.code === 'number' && Number.isSafeInteger(err.code)) code = err.code
+        else if (typeof err.code === 'string' && /^[a-zA-Z0-9_.-]{1,100}$/.test(err.code)) code = err.code
+        if (typeof err.status === 'string' && /^[a-zA-Z0-9_.-]{1,100}$/.test(err.status)) type = err.status
+        if (isNonRetryableErrorMetadata(code, type)) nonRetryable = true
+        if (Array.isArray(err.details)) {
+          for (const detail of err.details) {
+            if (!isRecord(detail)) continue
+            if (!retryAfter && typeof detail.retryDelay === 'string') {
+              retryAfter = parseGoogleRetryDelayToSecondsString(detail.retryDelay)
+            }
+            const reason = typeof detail.reason === 'string' ? detail.reason : undefined
+            if (reason && isNonRetryableErrorMetadata(reason, reason)) nonRetryable = true
+          }
+        }
+      }
+    } catch {
+      // Ignore unparseable body snippets; never expose raw upstream messages.
+    }
+  }
+
+  if (code === undefined && type === undefined && !retryAfter && !nonRetryable && !providerRequestId) return undefined
+  return {
+    ...(code !== undefined ? { code } : {}),
+    ...(type !== undefined ? { type } : {}),
+    ...(retryAfter ? { retryAfter } : {}),
+    ...(nonRetryable ? { nonRetryable } : {}),
+    ...(providerRequestId ? { providerRequestId } : {}),
   }
 }
 
@@ -258,7 +346,12 @@ export async function readProviderErrorMetadata(response: Response): Promise<Pro
     const type = typeof error.type === 'string' && /^[a-zA-Z0-9_.-]{1,100}$/.test(error.type)
       ? error.type
       : undefined
-    return code === undefined && type === undefined ? undefined : { code, type }
+    const providerRequestId = ['x-request-id', 'request-id']
+      .map(name => response.headers.get(name)?.trim())
+      .find(value => value && /^[A-Za-z0-9._:-]{1,128}$/.test(value))
+    return code === undefined && type === undefined && !providerRequestId
+      ? undefined
+      : { code, type, ...(providerRequestId ? { providerRequestId } : {}) }
   } catch {
     return undefined
   }
@@ -294,14 +387,19 @@ async function callOpenAICompatible(
     })
   } catch (error) {
     if (signal.aborted) throw error
-    throw new ProviderRequestError(candidate.label)
+    throw new ProviderRequestError(candidate.label, undefined, `${candidate.label} transport failed.`, undefined, 0, 'transport-indeterminate')
   }
 
   if (!response.ok) {
     const responseMetadata = await readProviderErrorMetadata(response)
     const retryAfter = response.headers.get('retry-after')?.trim()
-    const metadata = responseMetadata || retryAfter
-      ? { ...responseMetadata, ...(retryAfter && retryAfter.length <= 100 ? { retryAfter } : {}) }
+    const nonRetryable = responseMetadata ? isNonRetryableErrorMetadata(responseMetadata.code, responseMetadata.type) : false
+    const metadata = responseMetadata || retryAfter || nonRetryable
+      ? {
+        ...responseMetadata,
+        ...(retryAfter && retryAfter.length <= 100 ? { retryAfter } : {}),
+        ...(nonRetryable ? { nonRetryable: true } : {}),
+      }
       : undefined
     throw new ProviderRequestError(candidate.label, response.status, undefined, metadata)
   }
@@ -358,6 +456,21 @@ async function callGemini(
 ): Promise<AdapterResult> {
   const startedAt = Date.now()
   const client = new GoogleGenAI({ apiKey: candidate.apiKey })
+  let capturedRetryAfter: string | undefined
+  const apiClient = (client as unknown as {
+    apiClient?: { apiCall?: (url: string, init: RequestInit) => Promise<Response> }
+  }).apiClient
+  if (apiClient && typeof apiClient.apiCall === 'function') {
+    const originalApiCall = apiClient.apiCall.bind(apiClient)
+    apiClient.apiCall = async (url: string, init: RequestInit) => {
+      const res = await originalApiCall(url, init)
+      if (!res.ok) {
+        const value = res.headers.get('retry-after')?.trim()
+        if (value && value.length <= 100) capturedRetryAfter = value
+      }
+      return res
+    }
+  }
   let response
   try {
     response = await client.models.generateContent({
@@ -378,10 +491,14 @@ async function callGemini(
       && typeof error.status === 'number' && Number.isInteger(error.status)
       ? error.status
       : undefined
+    const metadata = extractGeminiSafeMetadata(error, capturedRetryAfter)
     throw new ProviderRequestError(
       candidate.label,
       status,
       status ? `Gemini request failed (HTTP ${status}).` : 'Gemini request failed.',
+      metadata,
+      0,
+      status === undefined ? 'transport-indeterminate' : 'provider-response',
     )
   }
 

@@ -59,12 +59,19 @@ export interface GatewayBudgetContext {
   requestId?: string
   promptVersion?: string
   task?: GatewayTask
+  stage?: string
+  operationId?: string
+  operationName?: string
+  executionPolicy?: GatewayExecutionPolicy
   providerId?: ProviderSelection
   model?: string
   signal?: AbortSignal
   runBudgetUsd: number
   callBudgetUsd: number
+  combinedBudgetUsd?: number
 }
+
+export type GatewayExecutionPolicy = 'single-attempt'
 
 export type GatewayTask = 'candidate-generation' | 'critique' | 'final-artifact' | 'utility'
 
@@ -85,6 +92,7 @@ interface BudgetReservation {
 interface RunBudgetState {
   limitUsd: number
   callLimitUsd: number
+  combinedLimitUsd: number
   chargedUsd: number
   reservedUsd: number
   lastActivityAt: number
@@ -97,6 +105,10 @@ export interface GatewayCallProvenance {
   provider: ProviderLabel
   model: string
   task: GatewayTask
+  stage?: string
+  operationId?: string
+  operationName?: string
+  combinedBudgetUsd?: number
   promptVersion?: string
   status: 'succeeded' | 'failed'
   usage?: GatewayResponse['usage']
@@ -104,8 +116,18 @@ export interface GatewayCallProvenance {
   estimatedCostUsd?: number
   chargedCostUsd: number
   retries: number
+  attemptCount?: number
+  durationMs?: number
+  timeoutClassified?: boolean
+  failureDisposition?: 'success' | 'provider-response' | 'transport-indeterminate' | 'timeout-indeterminate' | 'cancelled-indeterminate' | 'unclassified'
   providerResponse?: { status?: number } & ProviderErrorMetadata
   recordedAt: string
+}
+
+export interface GatewayOperationMetadata {
+  stage: string
+  operationId: string
+  operationName: string
 }
 
 export type ProviderHealthState = 'not-configured' | 'unknown' | 'healthy' | 'degraded' | 'unhealthy'
@@ -130,6 +152,7 @@ const health = new Map<string, ProviderHealth>()
 
 export function resetProviderHealthForTests(): void {
   health.clear()
+  providerPacerState.clear()
 }
 
 function getHealth(name: string): ProviderHealth {
@@ -207,6 +230,8 @@ let   activeCalls    = 0
 const queue: Array<() => void> = []
 const DEFAULT_RUN_BUDGET_USD = 10
 const DEFAULT_CALL_BUDGET_USD = 0.5
+const DEFAULT_COMBINED_BUDGET_USD = 16
+const MAX_PROVIDER_CANDIDATES = 3
 const MAX_BUDGET_RUNS = 1000
 const MAX_CALLS_PER_RUN = 1000
 const BUDGET_RUN_IDLE_MS = 24 * 60 * 60 * 1000
@@ -229,15 +254,37 @@ function readBudgetLimit(value: unknown, envName: string, fallback: number): num
   return parsed
 }
 
+function getBudgetLimitStatus(envName: string, fallback: number) {
+  const override = process.env[envName]
+  return {
+    limitUsd: readBudgetLimit(undefined, envName, fallback),
+    source: override ? 'environment' as const : 'default' as const,
+    environmentOverrideConfigured: Boolean(override),
+  }
+}
+
+function readCombinedBudgetLimit(): number {
+  const combinedLimit = Number(process.env.TEXTFX_COMBINED_RESERVATION_USD || DEFAULT_COMBINED_BUDGET_USD)
+  if (!Number.isFinite(combinedLimit) || combinedLimit <= 0) {
+    throw new GatewayBudgetExceededError('TEXTFX_COMBINED_RESERVATION_USD must be a positive finite USD amount.')
+  }
+  return combinedLimit
+}
+
 export function createGatewayBudgetContext(
   runId: string,
   overrides: {
     runBudgetUsd?: number
     callBudgetUsd?: number
+    combinedBudgetUsd?: number
     promptVersion?: string
+    executionPolicy?: GatewayExecutionPolicy
     providerId?: ProviderSelection
     model?: string
     signal?: AbortSignal
+    stage?: string
+    operationId?: string
+    operationName?: string
   } = {},
 ): GatewayBudgetContext {
   if (!runId.trim()) throw new Error('Gateway budget context requires a run ID.')
@@ -245,26 +292,44 @@ export function createGatewayBudgetContext(
     runId,
     promptVersion: overrides.promptVersion,
     task: 'final-artifact',
+    executionPolicy: overrides.executionPolicy,
     providerId: overrides.providerId,
     model: overrides.model,
     signal: overrides.signal,
+    stage: overrides.stage,
+    operationId: overrides.operationId,
+    operationName: overrides.operationName,
     runBudgetUsd: readBudgetLimit(overrides.runBudgetUsd, 'AI_RUN_BUDGET_USD', DEFAULT_RUN_BUDGET_USD),
     callBudgetUsd: readBudgetLimit(overrides.callBudgetUsd, 'AI_CALL_BUDGET_USD', DEFAULT_CALL_BUDGET_USD),
+    combinedBudgetUsd: readBudgetLimit(overrides.combinedBudgetUsd, 'TEXTFX_COMBINED_RESERVATION_USD', DEFAULT_COMBINED_BUDGET_USD),
   }
 }
 
-export function withGatewayTask(context: unknown, task: GatewayTask, requestId = randomUUID()): GatewayBudgetContext {
+export function withGatewayTask(context: unknown, task: GatewayTask, requestId = randomUUID(), operation?: GatewayOperationMetadata): GatewayBudgetContext {
   const base = context && typeof context === 'object' ? context as Partial<GatewayBudgetContext> : undefined
   return {
     runId: base?.runId || `gateway-${randomUUID()}`,
     requestId,
     promptVersion: base?.promptVersion,
     task,
+    executionPolicy: base?.executionPolicy,
     providerId: base?.providerId,
     model: base?.model,
     signal: base?.signal,
+    stage: operation?.stage || base?.stage,
+    operationId: operation?.operationId || base?.operationId,
+    operationName: operation?.operationName || base?.operationName,
     runBudgetUsd: readBudgetLimit(base?.runBudgetUsd, 'AI_RUN_BUDGET_USD', DEFAULT_RUN_BUDGET_USD),
     callBudgetUsd: readBudgetLimit(base?.callBudgetUsd, 'AI_CALL_BUDGET_USD', DEFAULT_CALL_BUDGET_USD),
+    combinedBudgetUsd: readBudgetLimit(base?.combinedBudgetUsd, 'TEXTFX_COMBINED_RESERVATION_USD', DEFAULT_COMBINED_BUDGET_USD),
+  }
+}
+
+export function getConfiguredGatewayBudgetLimits(): { runUsd: number; callUsd: number; combinedUsd: number } {
+  return {
+    runUsd: readBudgetLimit(undefined, 'AI_RUN_BUDGET_USD', DEFAULT_RUN_BUDGET_USD),
+    callUsd: readBudgetLimit(undefined, 'AI_CALL_BUDGET_USD', DEFAULT_CALL_BUDGET_USD),
+    combinedUsd: readBudgetLimit(undefined, 'TEXTFX_COMBINED_RESERVATION_USD', DEFAULT_COMBINED_BUDGET_USD),
   }
 }
 
@@ -303,7 +368,12 @@ function reserveBudget(context: GatewayBudgetContext, prompt: string, systemProm
   }
 
   const state = runBudgets.get(context.runId)
-  if (state && (state.limitUsd !== context.runBudgetUsd || state.callLimitUsd !== context.callBudgetUsd)) {
+  const combinedLimit = readBudgetLimit(context.combinedBudgetUsd, 'TEXTFX_COMBINED_RESERVATION_USD', DEFAULT_COMBINED_BUDGET_USD)
+  if (state && (
+    state.limitUsd !== context.runBudgetUsd ||
+    state.callLimitUsd !== context.callBudgetUsd ||
+    state.combinedLimitUsd !== combinedLimit
+  )) {
     throw new GatewayBudgetExceededError('Budget limits cannot change during a run.')
   }
   const inputTokens = Buffer.byteLength(systemPrompt + prompt, 'utf8') + 64
@@ -313,13 +383,19 @@ function reserveBudget(context: GatewayBudgetContext, prompt: string, systemProm
   ]))
   const reservedUsd = Object.values(candidateReservedUsd).reduce((sum, amount) => sum + amount, 0)
   if (reservedUsd > context.callBudgetUsd) throw new GatewayBudgetExceededError(`Estimated call reservation $${reservedUsd.toFixed(6)} exceeds the $${context.callBudgetUsd.toFixed(6)} call budget.`)
-  const current = state ?? { limitUsd: context.runBudgetUsd, callLimitUsd: context.callBudgetUsd, chargedUsd: 0, reservedUsd: 0, lastActivityAt: Date.now(), reservations: new Map<string, BudgetReservation>() }
+  const current = state ?? {
+    limitUsd: context.runBudgetUsd,
+    callLimitUsd: context.callBudgetUsd,
+    combinedLimitUsd: combinedLimit,
+    chargedUsd: 0,
+    reservedUsd: 0,
+    lastActivityAt: Date.now(),
+    reservations: new Map<string, BudgetReservation>(),
+  }
   if (current.reservations.size >= MAX_CALLS_PER_RUN) throw new GatewayBudgetExceededError(`Run exceeded the ${MAX_CALLS_PER_RUN}-call budget reservation limit.`)
   if (current.chargedUsd + current.reservedUsd + reservedUsd > current.limitUsd) {
     throw new GatewayBudgetExceededError(`Estimated reservation would exceed the $${current.limitUsd.toFixed(6)} run budget.`)
   }
-  const combinedLimit = Number(process.env.TEXTFX_COMBINED_RESERVATION_USD || '16')
-  if (!Number.isFinite(combinedLimit) || combinedLimit <= 0) throw new GatewayBudgetExceededError('TEXTFX_COMBINED_RESERVATION_USD must be a positive finite USD amount.')
   const combinedReservedOrCharged = [...runBudgets.values()].reduce(
     (sum, run) => sum + run.chargedUsd + run.reservedUsd,
     0,
@@ -358,14 +434,87 @@ function recordCallProvenance(item: GatewayCallProvenance): void {
 }
 
 export function getGatewayCallHistory(limit = 100): GatewayCallProvenance[] {
-  return callProvenance.slice(-Math.max(1, Math.min(MAX_CALL_PROVENANCE, Math.floor(limit)))).map(item => ({ ...item, usage: item.usage ? { ...item.usage } : undefined }))
+  return callProvenance.slice(-Math.max(1, Math.min(MAX_CALL_PROVENANCE, Math.floor(limit)))).map(item => ({
+    ...item,
+    usage: item.usage ? { ...item.usage } : undefined,
+    providerResponse: item.providerResponse ? { ...item.providerResponse } : undefined,
+  }))
+}
+
+export function restoreGatewayRunBudgetUsage(
+  runId: string,
+  calls: readonly GatewayCallProvenance[],
+  runBudgetUsd: number,
+  callBudgetUsd: number,
+  combinedBudgetUsd: number,
+): void {
+  if (!runId.trim()) throw new Error('Gateway budget context requires a run ID.')
+  const runLimit = readBudgetLimit(runBudgetUsd, 'AI_RUN_BUDGET_USD', DEFAULT_RUN_BUDGET_USD)
+  const callLimit = readBudgetLimit(callBudgetUsd, 'AI_CALL_BUDGET_USD', DEFAULT_CALL_BUDGET_USD)
+  const combinedLimit = readBudgetLimit(combinedBudgetUsd, 'TEXTFX_COMBINED_RESERVATION_USD', DEFAULT_COMBINED_BUDGET_USD)
+  const uniqueCalls = new Map<string, number>()
+  for (const call of calls) {
+    if (call.runId !== runId || !Number.isFinite(call.chargedCostUsd) || call.chargedCostUsd < 0) continue
+    uniqueCalls.set(`${call.requestId}:${call.provider}:${call.model}:${call.status}`, call.chargedCostUsd)
+  }
+  const restoredChargedUsd = [...uniqueCalls.values()].reduce((sum, amount) => sum + amount, 0)
+  const state = runBudgets.get(runId)
+  if (state) {
+    if (state.limitUsd !== runLimit || state.callLimitUsd !== callLimit || state.combinedLimitUsd !== combinedLimit) {
+      throw new GatewayBudgetExceededError('Budget limits cannot change during a run.')
+    }
+    if ([...state.reservations.values()].some(reservation => !reservation.settled)) {
+      throw new GatewayBudgetExceededError('Cannot restore budget usage while a request is active.')
+    }
+    state.chargedUsd = Math.max(state.chargedUsd, restoredChargedUsd)
+    state.lastActivityAt = Date.now()
+  } else {
+    if (runBudgets.size >= MAX_BUDGET_RUNS) pruneBudgetRuns()
+    runBudgets.set(runId, {
+      limitUsd: runLimit,
+      callLimitUsd: callLimit,
+      combinedLimitUsd: combinedLimit,
+      chargedUsd: restoredChargedUsd,
+      reservedUsd: 0,
+      lastActivityAt: Date.now(),
+      reservations: new Map<string, BudgetReservation>(),
+    })
+  }
+  if (restoredChargedUsd > runLimit + COST_EPSILON_USD) {
+    throw new GatewayBudgetExceededError('Persisted run usage exceeds the current run budget; resume was refused.')
+  }
 }
 
 function providerResponseMetadata(error: Error): GatewayCallProvenance['providerResponse'] {
   if (!(error instanceof ProviderRequestError)) return undefined
-  const { code, type } = error.responseMetadata || {}
-  if (error.status === undefined && code === undefined && type === undefined) return undefined
-  return { status: error.status, code, type }
+  const { code, type, retryAfter, nonRetryable, providerRequestId } = error.responseMetadata || {}
+  if (error.status === undefined && code === undefined && type === undefined && retryAfter === undefined && providerRequestId === undefined) return undefined
+  return {
+    ...(error.status !== undefined ? { status: error.status } : {}),
+    ...(code !== undefined ? { code } : {}),
+    ...(type !== undefined ? { type } : {}),
+    ...(retryAfter !== undefined ? { retryAfter } : {}),
+    ...(nonRetryable !== undefined ? { nonRetryable } : {}),
+    ...(providerRequestId !== undefined ? { providerRequestId } : {}),
+  }
+}
+
+function operationMetadata(context: GatewayBudgetContext): Pick<GatewayCallProvenance, 'stage' | 'operationId' | 'operationName'> {
+  return {
+    ...(context.stage ? { stage: context.stage } : {}),
+    ...(context.operationId ? { operationId: context.operationId } : {}),
+    ...(context.operationName ? { operationName: context.operationName } : {}),
+  }
+}
+
+function failureProvenance(error: Error): Pick<GatewayCallProvenance, 'attemptCount' | 'durationMs' | 'timeoutClassified' | 'failureDisposition'> {
+  const providerError = error instanceof ProviderRequestError ? error : undefined
+  return {
+    ...(providerError ? { attemptCount: providerError.retries + 1 } : {}),
+    ...(providerError?.durationMs !== undefined ? { durationMs: providerError.durationMs } : {}),
+    ...(providerError ? { timeoutClassified: providerError.timeoutClassified } : {}),
+    failureDisposition: providerError?.failureDisposition || 'unclassified',
+  }
 }
 
 function getBudgetStats() {
@@ -413,9 +562,17 @@ interface CachedResponse {
 const responseCache = new Map<string, CachedResponse>()
 const inflightRequests = new Map<string, Promise<GatewayResponse>>()
 
-function makeRequestKey(prompt: string, systemPrompt: string, candidates: ProviderCandidate[], maxTokens: number, temperature: number, runId: string): string {
+function makeRequestKey(
+  prompt: string,
+  systemPrompt: string,
+  candidates: ProviderCandidate[],
+  maxTokens: number,
+  temperature: number,
+  runId: string,
+  executionPolicy?: GatewayExecutionPolicy,
+): string {
   return createHash('sha256')
-    .update(JSON.stringify([runId, candidates.map(item => [item.id, item.model, item.task]), temperature, maxTokens, systemPrompt, prompt]))
+    .update(JSON.stringify([runId, executionPolicy || 'default', candidates.map(item => [item.id, item.model, item.task]), temperature, maxTokens, systemPrompt, prompt]))
     .digest('hex')
 }
 
@@ -442,6 +599,20 @@ export function getGatewayStats(): object {
       estimatedCostUsd:    +h.totalCostUsd.toFixed(6),
     }
   }
+  const pacing: Record<string, object> = {}
+  const nowMs = Date.now()
+  for (const id of ['groq', 'openrouter', 'gemini'] as const) {
+    const p = providerPacerState.get(id)
+    pacing[id] = {
+      maxConcurrent: providerMaxConcurrent(id),
+      minIntervalMs: providerMinIntervalMs(id),
+      active: p?.active ?? 0,
+      queued: p?.waiters.length ?? 0,
+      pacedDelays: p?.totalPacedDelays ?? 0,
+      rateLimitCooldowns: p?.totalRateLimitCooldowns ?? 0,
+      cooldownActive: (p?.cooldownUntil ?? 0) > nowMs,
+    }
+  }
   return {
     totalCalls:         gatewayTotalCalls,
     cacheHits:          gatewayCacheHits,
@@ -454,12 +625,205 @@ export function getGatewayStats(): object {
     budgets:            getBudgetStats(),
     routing:            getModelRoutingPolicy(),
     providers,
+    pacing,
   }
 }
 
-// ─── Individual provider calls ────────────────────────────────────────────────
+// ─── Provider rate control & Retry-After helpers ──────────────────────────────
 
 const DEFAULT_CALL_TIMEOUT_MS = 30_000
+const DEFAULT_GEMINI_MIN_INTERVAL_MS = 250
+const DEFAULT_GEMINI_MAX_CONCURRENT = 1
+const HTTP_503_RETRY_LIMIT = 2
+const HTTP_503_BASE_DELAY_MS = 250
+const HTTP_503_MAX_DELAY_MS = 2000
+const TRANSIENT_RETRY_LIMIT = 1
+const DEFAULT_429_RETRY_LIMIT = 2
+const MAX_429_RETRY_LIMIT = 5
+const DEFAULT_429_BASE_DELAY_MS = 250
+const DEFAULT_429_MAX_DELAY_MS = 10_000
+
+interface ProviderPacerState {
+  active: number
+  waiters: Array<() => void>
+  lastStartedAt: number
+  cooldownUntil: number
+  gateTail: Promise<void>
+  totalPacedDelays: number
+  totalRateLimitCooldowns: number
+}
+
+const providerPacerState = new Map<ProviderId, ProviderPacerState>()
+
+function getPacerState(providerId: ProviderId): ProviderPacerState {
+  let state = providerPacerState.get(providerId)
+  if (!state) {
+    state = {
+      active: 0,
+      waiters: [],
+      lastStartedAt: 0,
+      cooldownUntil: 0,
+      gateTail: Promise.resolve(),
+      totalPacedDelays: 0,
+      totalRateLimitCooldowns: 0,
+    }
+    providerPacerState.set(providerId, state)
+  }
+  return state
+}
+
+function readBoundedIntEnv(name: string, fallback: number, min: number, max: number): number {
+  const raw = process.env[name]?.trim()
+  if (!raw) return fallback
+  const parsed = Number(raw)
+  if (!Number.isSafeInteger(parsed) || parsed < min || parsed > max) {
+    throw new Error(`${name} must be an integer between ${min} and ${max}.`)
+  }
+  return parsed
+}
+
+function providerMinIntervalMs(providerId: ProviderId): number {
+  const specificKey = `AI_${providerId.toUpperCase()}_MIN_INTERVAL_MS`
+  if (process.env[specificKey]?.trim()) {
+    return readBoundedIntEnv(specificKey, 0, 0, 60_000)
+  }
+  if (process.env.AI_PROVIDER_MIN_INTERVAL_MS?.trim()) {
+    return readBoundedIntEnv('AI_PROVIDER_MIN_INTERVAL_MS', 0, 0, 60_000)
+  }
+  return providerId === 'gemini' ? DEFAULT_GEMINI_MIN_INTERVAL_MS : 0
+}
+
+function providerMaxConcurrent(providerId: ProviderId): number {
+  const specificKey = `AI_${providerId.toUpperCase()}_MAX_CONCURRENT`
+  if (process.env[specificKey]?.trim()) {
+    return readBoundedIntEnv(specificKey, MAX_CONCURRENT, 1, MAX_CONCURRENT)
+  }
+  if (process.env.AI_PROVIDER_MAX_CONCURRENT?.trim()) {
+    return readBoundedIntEnv('AI_PROVIDER_MAX_CONCURRENT', MAX_CONCURRENT, 1, MAX_CONCURRENT)
+  }
+  return providerId === 'gemini' ? DEFAULT_GEMINI_MAX_CONCURRENT : MAX_CONCURRENT
+}
+
+function get429RetryPolicy(): { limit: number; baseDelayMs: number; maxDelayMs: number } {
+  const limit = readBoundedIntEnv('AI_429_RETRY_LIMIT', DEFAULT_429_RETRY_LIMIT, 0, MAX_429_RETRY_LIMIT)
+  const baseDelayMs = readBoundedIntEnv('AI_429_BASE_DELAY_MS', DEFAULT_429_BASE_DELAY_MS, 0, 30_000)
+  const maxDelayMs = readBoundedIntEnv('AI_429_MAX_DELAY_MS', DEFAULT_429_MAX_DELAY_MS, baseDelayMs, 60_000)
+  return { limit, baseDelayMs, maxDelayMs }
+}
+
+function parseRetryAfterMs(retryAfter: string | undefined, now = Date.now()): number | undefined {
+  if (!retryAfter) return undefined
+  const trimmed = retryAfter.trim()
+  if (!trimmed) return undefined
+  if (/^\d+(?:\.\d+)?$/.test(trimmed)) {
+    const ms = Math.round(Number(trimmed) * 1000)
+    return Number.isFinite(ms) && ms >= 0 ? ms : undefined
+  }
+  const timestamp = Date.parse(trimmed)
+  if (Number.isFinite(timestamp)) {
+    return Math.max(0, timestamp - now)
+  }
+  return undefined
+}
+
+function recordProviderRateLimitCooldown(providerId: ProviderId, delayMs: number): void {
+  if (!Number.isFinite(delayMs) || delayMs <= 0) return
+  const state = getPacerState(providerId)
+  const nextCooldown = Date.now() + delayMs
+  if (nextCooldown > state.cooldownUntil) {
+    state.cooldownUntil = nextCooldown
+  }
+  state.totalRateLimitCooldowns++
+}
+
+async function acquireProviderSlot(providerId: ProviderId, signal?: AbortSignal): Promise<void> {
+  const maxConcurrent = providerMaxConcurrent(providerId)
+  const state = getPacerState(providerId)
+  if (signal?.aborted) throw new Error('Provider request cancelled.')
+  if (state.active < maxConcurrent) {
+    state.active++
+    return
+  }
+  await new Promise<void>((resolve, reject) => {
+    const onAbort = () => {
+      const idx = state.waiters.indexOf(wake)
+      if (idx >= 0) state.waiters.splice(idx, 1)
+      reject(new Error('Provider request cancelled.'))
+    }
+    const wake = () => {
+      signal?.removeEventListener('abort', onAbort)
+      resolve()
+    }
+    state.waiters.push(wake)
+    signal?.addEventListener('abort', onAbort, { once: true })
+  })
+}
+
+function releaseProviderSlot(providerId: ProviderId): void {
+  const state = getPacerState(providerId)
+  state.active = Math.max(0, state.active - 1)
+  const maxConcurrent = providerMaxConcurrent(providerId)
+  while (state.active < maxConcurrent && state.waiters.length > 0) {
+    const next = state.waiters.shift()
+    if (next) {
+      state.active++
+      next()
+    }
+  }
+}
+
+async function awaitProviderTurn(providerId: ProviderId, signal?: AbortSignal): Promise<void> {
+  const state = getPacerState(providerId)
+  const previousTail = state.gateTail
+  let releaseTail!: () => void
+  state.gateTail = new Promise<void>(resolve => { releaseTail = resolve })
+  try {
+    await previousTail
+    if (signal?.aborted) throw new Error('Provider request cancelled.')
+    const minIntervalMs = providerMinIntervalMs(providerId)
+    while (true) {
+      const nextIntervalAt = minIntervalMs > 0 && state.lastStartedAt > 0
+        ? state.lastStartedAt + minIntervalMs
+        : 0
+      const targetAt = Math.max(nextIntervalAt, state.cooldownUntil)
+      const waitMs = targetAt - Date.now()
+      if (waitMs <= 0) break
+      state.totalPacedDelays++
+      await waitForRetry(waitMs, signal)
+      if (signal?.aborted) throw new Error('Provider request cancelled.')
+    }
+    state.lastStartedAt = Date.now()
+  } finally {
+    releaseTail()
+  }
+}
+
+async function withProviderRateGate<T>(
+  providerId: ProviderId,
+  signal: AbortSignal | undefined,
+  fn: () => Promise<T>,
+): Promise<T> {
+  await acquireProviderSlot(providerId, signal)
+  try {
+    await awaitProviderTurn(providerId, signal)
+    return await fn()
+  } finally {
+    releaseProviderSlot(providerId)
+  }
+}
+
+function waitForRetry(delayMs: number, signal?: AbortSignal): Promise<void> {
+  if (signal?.aborted) return Promise.resolve()
+  return new Promise(resolve => {
+    const done = () => {
+      clearTimeout(timer)
+      signal?.removeEventListener('abort', done)
+      resolve()
+    }
+    const timer = setTimeout(done, delayMs)
+    signal?.addEventListener('abort', done, { once: true })
+  })
+}
 function getCallTimeoutMs(): number {
   const parsed = Number(process.env.AI_PROVIDER_TIMEOUT_MS || DEFAULT_CALL_TIMEOUT_MS)
   if (!Number.isSafeInteger(parsed) || parsed < 1000 || parsed > 600_000) {
@@ -467,6 +831,73 @@ function getCallTimeoutMs(): number {
   }
   return parsed
 }
+
+function getOutputTokenCeiling(): number {
+  const outputTokenSetting = process.env.AI_MAX_OUTPUT_TOKENS || String(MAX_OUTPUT_TOKENS)
+  if (!/^[1-9]\d*$/.test(outputTokenSetting)) throw new Error(`AI_MAX_OUTPUT_TOKENS must be an integer between 1 and ${MAX_OUTPUT_TOKENS}.`)
+  const outputTokenCeiling = Number(outputTokenSetting)
+  if (!Number.isSafeInteger(outputTokenCeiling) || outputTokenCeiling > MAX_OUTPUT_TOKENS) {
+    throw new Error(`AI_MAX_OUTPUT_TOKENS must be an integer between 1 and ${MAX_OUTPUT_TOKENS}.`)
+  }
+  return outputTokenCeiling
+}
+
+export function getGatewayExecutionSettings() {
+  const retry429Policy = get429RetryPolicy()
+  const maxRetriesPerProvider = Math.max(TRANSIENT_RETRY_LIMIT, HTTP_503_RETRY_LIMIT, retry429Policy.limit)
+  const maxProviderRequestsPerCall = Math.max(
+    (TRANSIENT_RETRY_LIMIT + 1) * MAX_PROVIDER_CANDIDATES,
+    HTTP_503_RETRY_LIMIT + 1,
+    retry429Policy.limit + 1,
+  )
+  const outputTokenCeiling = getOutputTokenCeiling()
+  return {
+    providerAttempts: {
+      scope: 'per-gateway-call' as const,
+      default: {
+        retries: {
+          transientNetworkOrTimeout: TRANSIENT_RETRY_LIMIT,
+          http503: HTTP_503_RETRY_LIMIT,
+          http429: retry429Policy.limit,
+        },
+        retrySources: {
+          transientNetworkOrTimeout: 'built-in-policy' as const,
+          http503: 'built-in-policy' as const,
+          http429: process.env.AI_429_RETRY_LIMIT ? 'environment' as const : 'default' as const,
+        },
+        maxAttemptsPerProvider: maxRetriesPerProvider + 1,
+        maxProviderRequestsPerGatewayCall: maxProviderRequestsPerCall,
+        maximumAutoProviderCandidates: MAX_PROVIDER_CANDIDATES,
+      },
+      singleAttempt: {
+        source: 'request-scoped' as const,
+        maxProviderRequestsPerGatewayCall: 1,
+        maximumProviderCandidates: 1,
+        retriesEnabled: false,
+      },
+    },
+    requestTimeout: {
+      milliseconds: getCallTimeoutMs(),
+      source: process.env.AI_PROVIDER_TIMEOUT_MS ? 'environment' as const : 'default' as const,
+    },
+    outputTokens: {
+      globalCeiling: outputTokenCeiling,
+      source: process.env.AI_MAX_OUTPUT_TOKENS ? 'environment' as const : 'default' as const,
+      effectivePerTask: Object.fromEntries(
+        Object.entries(TASK_OUTPUT_TOKENS).map(([task, taskLimit]) => [task, Math.min(outputTokenCeiling, taskLimit)]),
+      ) as Record<GatewayTask, number>,
+    },
+    budget: {
+      enforcement: 'estimated-cost-reservations' as const,
+      scope: 'process-local' as const,
+      providerBillingHardCap: { status: 'not-enforced-by-application' as const, observable: false as const },
+      perRun: getBudgetLimitStatus('AI_RUN_BUDGET_USD', DEFAULT_RUN_BUDGET_USD),
+      perCall: getBudgetLimitStatus('AI_CALL_BUDGET_USD', DEFAULT_CALL_BUDGET_USD),
+      combined: getBudgetLimitStatus('TEXTFX_COMBINED_RESERVATION_USD', DEFAULT_COMBINED_BUDGET_USD),
+    },
+  }
+}
+
 async function callProvider(
   candidate: ProviderCandidate,
   prompt: string,
@@ -477,6 +908,7 @@ async function callProvider(
 ): Promise<GatewayResponse> {
   if (parentSignal?.aborted) throw new Error('Provider request cancelled before it started.')
   const callTimeoutMs = getCallTimeoutMs()
+  const startedAt = Date.now()
   const controller = new AbortController()
   const abortFromParent = () => controller.abort(parentSignal?.reason)
   parentSignal?.addEventListener('abort', abortFromParent, { once: true })
@@ -507,12 +939,27 @@ async function callProvider(
       usageEstimated: !usageAvailable,
     }
   } catch (error) {
-    if (parentSignal?.aborted) throw new Error('Provider request cancelled.')
-    if (controller.signal.aborted) {
-      throw new ProviderRequestError(candidate.label, undefined, `${candidate.label} request timed out after ${callTimeoutMs}ms.`)
+    const durationMs = Date.now() - startedAt
+    if (parentSignal?.aborted) {
+      const cancelled = new ProviderRequestError(candidate.label, undefined, 'Provider request cancelled.', undefined, 0, 'cancelled-indeterminate')
+      cancelled.durationMs = durationMs
+      throw cancelled
     }
-    if (error instanceof Error) throw error
-    throw new ProviderRequestError(candidate.label)
+    if (controller.signal.aborted) {
+      const timeout = new ProviderRequestError(candidate.label, undefined, `${candidate.label} request timed out after ${callTimeoutMs}ms.`, undefined, 0, 'timeout-indeterminate')
+      timeout.durationMs = durationMs
+      timeout.timeoutClassified = true
+      throw timeout
+    }
+    if (error instanceof ProviderRequestError) {
+      error.durationMs = durationMs
+      throw error
+    }
+    const failure = error instanceof Error
+      ? new ProviderRequestError(candidate.label, undefined, `${candidate.label} transport failed.`, undefined, 0, 'transport-indeterminate')
+      : new ProviderRequestError(candidate.label, undefined, `${candidate.label} request failed.`, undefined, 0, 'unclassified')
+    failure.durationMs = durationMs
+    throw failure
   } finally {
     clearTimeout(timer)
     parentSignal?.removeEventListener('abort', abortFromParent)
@@ -538,18 +985,16 @@ export async function callLLM(
   const callBudgetUsd = readBudgetLimit(context.callBudgetUsd, 'AI_CALL_BUDGET_USD', DEFAULT_CALL_BUDGET_USD)
   const task = context.task || 'final-artifact'
   if (!['candidate-generation', 'critique', 'final-artifact', 'utility'].includes(task)) throw new Error('Gateway task is not supported.')
-  const aiOutputSetting = process.env.AI_MAX_OUTPUT_TOKENS
-  const outputTokenSetting = aiOutputSetting || String(MAX_OUTPUT_TOKENS)
-  if (!/^[1-9]\d*$/.test(outputTokenSetting)) throw new Error(`AI_MAX_OUTPUT_TOKENS must be an integer between 1 and ${MAX_OUTPUT_TOKENS}.`)
-  const outputTokenCeiling = Number(outputTokenSetting)
-  if (!Number.isSafeInteger(outputTokenCeiling) || outputTokenCeiling > MAX_OUTPUT_TOKENS) throw new Error(`AI_MAX_OUTPUT_TOKENS must be an integer between 1 and ${MAX_OUTPUT_TOKENS}.`)
+  const outputTokenCeiling = getOutputTokenCeiling()
   const maxTokens = Math.min(outputTokenCeiling, TASK_OUTPUT_TOKENS[task])
   const temperature = Number(process.env.AI_TEMPERATURE || '0.8')
   if (!Number.isFinite(temperature) || temperature < 0 || temperature > 2) throw new Error('AI_TEMPERATURE must be between 0 and 2.')
-  const candidates = resolveProviderCandidates(context.providerId, context.model, task)
+  const allCandidates = resolveProviderCandidates(context.providerId, context.model, task)
+  const singleAttempt = context.executionPolicy === 'single-attempt'
+  const candidates = singleAttempt ? allCandidates.slice(0, 1) : allCandidates
   const requestId = context.requestId || randomUUID()
   const callContext = { ...context, requestId }
-  const requestKey = makeRequestKey(prompt, systemPrompt, candidates, maxTokens, temperature, context.runId)
+  const requestKey = makeRequestKey(prompt, systemPrompt, candidates, maxTokens, temperature, context.runId, context.executionPolicy)
   pruneExpiredCache()
   const cached = responseCache.get(requestKey)
   if (cached) {
@@ -587,10 +1032,17 @@ export async function callLLM(
 
         providerHealth.totalCalls++
         attemptedCandidates.add(candidate.id)
-        const transientRetryLimit = 1
-        for (let attempt = 0; attempt <= transientRetryLimit; attempt++) {
+        const transientRetryLimit = singleAttempt ? 0 : TRANSIENT_RETRY_LIMIT
+        const http503RetryLimit = singleAttempt ? 0 : HTTP_503_RETRY_LIMIT
+        const retry429Policy = singleAttempt ? { ...get429RetryPolicy(), limit: 0 } : get429RetryPolicy()
+        const maxAttempts = Math.max(transientRetryLimit, http503RetryLimit, retry429Policy.limit)
+        for (let attempt = 0; attempt <= maxAttempts; attempt++) {
           try {
-            response = await callProvider(candidate, prompt, systemPrompt, temperature, maxTokens, context.signal)
+            response = await withProviderRateGate(
+              candidate.id,
+              context.signal,
+              () => callProvider(candidate, prompt, systemPrompt, temperature, maxTokens, context.signal),
+            )
             response.retries = attempt
             selectedCandidate = candidate
             const candidateReservation = reservation.candidateReservedUsd[candidate.id]
@@ -602,21 +1054,85 @@ export async function callLLM(
             markSuccess(candidate.label)
             providerHealth.totalTokens += response.usage.totalTokens
             providerHealth.totalCostUsd += response.estimatedCostUsd
+            const priorFailure = failedAttempts.findIndex(item => item.candidate.id === candidate.id)
+            if (priorFailure >= 0) failedAttempts.splice(priorFailure, 1)
             break
           } catch (error) {
             const failure = error instanceof Error ? error : new Error('Provider request failed.')
             const providerError = failure instanceof ProviderRequestError ? failure : undefined
-            const stopForStatus = providerError?.status === 429 || providerError?.status === 503
-            const transientStatus = providerError?.status === 402
+            const providerStatus = providerError?.status
+            const is429 = providerStatus === 429
+            const is503 = providerStatus === 503
+            const nonRetryableMeta = Boolean(providerError?.responseMetadata?.nonRetryable)
+            const stopForStatus = is429 || is503
+            const transientStatus = !nonRetryableMeta && (
+              providerStatus === 402
               || stopForStatus
               || /timed out|timeout|network|abort/i.test(failure.message)
+            )
+            if (providerError) providerError.retries = attempt
             markFailure(candidate.label, failure.message.includes('timed out'))
             const priorAttempt = failedAttempts.findIndex(item => item.candidate.id === candidate.id)
             if (priorAttempt >= 0) failedAttempts.splice(priorAttempt, 1)
             failedAttempts.push({ candidate, error: failure })
             lastError = failure
+
+            if (is429) {
+              const callTimeoutMs = getCallTimeoutMs()
+              const retryAfterMs = parseRetryAfterMs(providerError?.responseMetadata?.retryAfter)
+              const delayCeilingMs = Math.min(retry429Policy.maxDelayMs, Math.max(0, callTimeoutMs - 250))
+              const retryAfterSafe = retryAfterMs === undefined || retryAfterMs <= delayCeilingMs
+              const canRetry429 = !nonRetryableMeta
+                && !context.signal?.aborted
+                && attempt < retry429Policy.limit
+                && retryAfterSafe
+              if (canRetry429) {
+                const baseDelay = retryAfterMs !== undefined
+                  ? retryAfterMs
+                  : Math.min(delayCeilingMs, retry429Policy.baseDelayMs * 2 ** attempt)
+                const jitterMs = baseDelay > 0 ? Math.min(25, Math.round(Math.random() * 25)) : 0
+                const delayMs = retryAfterMs !== undefined
+                  ? Math.min(delayCeilingMs, baseDelay + jitterMs)
+                  : Math.min(delayCeilingMs, baseDelay + jitterMs)
+                recordProviderRateLimitCooldown(candidate.id, delayMs)
+                providerHealth.totalRetries++
+                console.warn(`[GatewayRetry] ${JSON.stringify({
+                  retryCount: attempt + 1,
+                  maxRetries: retry429Policy.limit,
+                  statusCode: providerStatus,
+                  provider: candidate.label,
+                  model: candidate.model,
+                  requestId,
+                  delayMs,
+                  ...(retryAfterMs !== undefined ? { retryAfterMs } : {}),
+                })}`)
+                await waitForRetry(delayMs, context.signal)
+                if (context.signal?.aborted) throw new Error('Provider request cancelled.')
+                continue
+              }
+              stopAfterProviderError = true
+              break
+            }
+
+            const retryable503 = is503 && !nonRetryableMeta && attempt < http503RetryLimit
+            if (retryable503) {
+              const delayMs = Math.min(HTTP_503_MAX_DELAY_MS, HTTP_503_BASE_DELAY_MS * 2 ** attempt)
+              providerHealth.totalRetries++
+              console.warn(`[GatewayRetry] ${JSON.stringify({
+                retryCount: attempt + 1,
+                maxRetries: http503RetryLimit,
+                statusCode: providerStatus,
+                provider: candidate.label,
+                model: candidate.model,
+                requestId,
+                delayMs,
+              })}`)
+              await waitForRetry(delayMs, context.signal)
+              if (context.signal?.aborted) throw new Error('Provider request cancelled.')
+              continue
+            }
             if (stopForStatus) stopAfterProviderError = true
-            if (providerError?.status === 402 || stopForStatus || attempt >= transientRetryLimit || !transientStatus) break
+            if (nonRetryableMeta || providerStatus === 402 || stopForStatus || attempt >= transientRetryLimit || !transientStatus) break
           }
         }
         if (response && selectedCandidate) break
@@ -633,6 +1149,8 @@ export async function callLLM(
           requestId, runId: context.runId, provider: failed.candidate.label, model: failed.candidate.model,
           task, promptVersion: context.promptVersion, status: 'failed', usageEstimated: true,
           chargedCostUsd, retries: failed.error instanceof ProviderRequestError ? failed.error.retries : 0,
+           ...operationMetadata(context),
+           ...failureProvenance(failed.error),
           providerResponse: providerResponseMetadata(failed.error),
           recordedAt: new Date().toISOString(),
         })
@@ -647,6 +1165,11 @@ export async function callLLM(
         promptVersion: context.promptVersion, status: 'succeeded', usage: response.usage,
         usageEstimated: response.usageEstimated,
         estimatedCostUsd: response.estimatedCostUsd, chargedCostUsd: successfulCostUsd, retries: response.retries,
+         ...operationMetadata(context),
+         attemptCount: response.retries + 1,
+         durationMs: response.latencyMs,
+         timeoutClassified: false,
+         failureDisposition: 'success',
         recordedAt: new Date().toISOString(),
       })
 
@@ -676,6 +1199,8 @@ export async function callLLM(
           task, promptVersion: context.promptVersion, status: 'failed',
           usageEstimated: true, chargedCostUsd: failedCostUsd,
           retries: failed.error instanceof ProviderRequestError ? failed.error.retries : 0,
+           ...operationMetadata(context),
+           ...failureProvenance(failed.error),
           providerResponse: providerResponseMetadata(failed.error),
           recordedAt: new Date().toISOString(),
         })
@@ -687,6 +1212,8 @@ export async function callLLM(
           usageEstimated: true,
           chargedCostUsd: reservation.candidateReservedUsd[selectedCandidate.id],
           retries: finalError instanceof ProviderRequestError ? finalError.retries : 0,
+           ...operationMetadata(context),
+           ...failureProvenance(finalError),
           providerResponse: providerResponseMetadata(finalError),
           recordedAt: new Date().toISOString(),
         })
@@ -715,9 +1242,9 @@ export const gateway = {
     prompt:       string,
     systemPrompt: string,
     config?:      unknown,
-  ): Promise<{ text: string; provider: ProviderLabel; model: string; usage?: { promptTokens: number; completionTokens: number; totalTokens: number } }> => {
+  ): Promise<GatewayResponse> => {
     const resp = await callLLM(prompt, systemPrompt, config as GatewayBudgetContext | undefined)
-    return { text: resp.text, provider: resp.provider, model: resp.model, usage: resp.usage }
+    return resp
   },
 }
 
